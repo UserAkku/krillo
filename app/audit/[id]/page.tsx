@@ -6,6 +6,7 @@ import { AuditProgressView } from "@/components/audit/AuditProgressView";
 import { AuditReportClient } from "./AuditReportClient";
 import { PillarReport, readPillars } from "@/components/audit/PillarReport";
 import { isStalled } from "@/lib/audit-freshness";
+import { prisma } from "@/lib/prisma";
 
 export default async function AuditPage({ params }: { params: { id: string } }) {
   const session = await auth();
@@ -65,7 +66,13 @@ export default async function AuditPage({ params }: { params: { id: string } }) 
   // before it carry the six legacy category scores. Render each as what it is.
   const pillars = readPillars(serializedAudit);
   if (pillars) {
-    return <PillarReport audit={serializedAudit} pillars={pillars} />;
+    // The proof behind the numbers: one row per check, with what it read.
+    const checks = await prisma.checkResult.findMany({
+      where: { auditId: audit.id },
+      include: { evidence: true, check: true },
+      orderBy: { measuredAt: "asc" },
+    });
+    return <PillarReport audit={serializedAudit} pillars={pillars} checks={checks as any} />;
   }
 
   return <AuditReportClient audit={serializedAudit} currentUserId={session?.user?.id} />;

@@ -16,7 +16,27 @@ export function readPillars(audit: any): StoredPillar[] | null {
   return pillars.filter((p) => typeof p.score === "number");
 }
 
-export function PillarReport({ audit, pillars }: { audit: any; pillars: StoredPillar[] }) {
+type StoredCheck = {
+  id: string;
+  checkId: string;
+  pillar: string;
+  conclusion: string;
+  measuredAt: string;
+  summary?: string | null;
+  check?: { label?: string; measures?: string; reads?: string } | null;
+  evidence?: Array<{ id: string; kind: string; source: string; excerpt?: string | null; capturedAt: string; status?: number | null; bytes?: number | null }>;
+};
+
+export function PillarReport({
+  audit,
+  pillars,
+  checks = [],
+}: {
+  audit: any;
+  pillars: StoredPillar[];
+  checks?: StoredCheck[];
+}) {
+  const byCheckId = new Map(checks.map((c) => [c.checkId, c]));
   const grade = (audit.uxData as { grade?: string } | null)?.grade ?? "";
   const headline = (audit.securityData as { headline?: string } | null)?.headline ?? "";
   const verdict = (audit.securityData as { verdict?: string } | null)?.verdict ?? "";
@@ -77,6 +97,9 @@ export function PillarReport({ audit, pillars }: { audit: any; pillars: StoredPi
                   />
                 </span>
                 {p.line && <span className="pt">{p.line}</span>}
+                <span className="pc">
+                  {checks.filter((c) => c.pillar === (p.pillar ?? "")).length} checks recorded
+                </span>
               </div>
             ))}
           </div>
@@ -104,6 +127,24 @@ export function PillarReport({ audit, pillars }: { audit: any; pillars: StoredPi
                   <p className="fc-why">{issue.fixSuggestion}</p>
                 </div>
               )}
+              {(() => {
+                const check = byCheckId.get(issue.id);
+                if (!check) {
+                  return <p className="ev-missing">No stored check backs this finding. Treat the number as unverified.</p>;
+                }
+                const ev = check.evidence?.[0];
+                return (
+                  <details className="ev">
+                    <summary>
+                      Check <code>{check.checkId}</code>
+                      {ev?.source ? <span className="ev-src"> · {ev.source}</span> : null}
+                      {ev?.capturedAt ? <span className="ev-at"> · {new Date(ev.capturedAt).toLocaleString("en-IN")}</span> : null}
+                    </summary>
+                    {check.check?.measures && <p className="ev-measures">What it measures: {check.check.measures}</p>}
+                    {ev?.excerpt && <pre className="ev-excerpt">{ev.excerpt}</pre>}
+                  </details>
+                );
+              })()}
             </article>
           ))}
           <div className="rep-actions">
