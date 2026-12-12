@@ -11,6 +11,8 @@ type AuditRow = {
   hostname: string;
   faviconUrl: string | null;
   status: string;
+  displayStatus: string;
+  stalled: boolean;
   progress: number;
   overallScore: number;
   performanceScore: number;
@@ -94,10 +96,12 @@ function AuditCard({ audit, index }: { audit: AuditRow & { revision?: number }; 
             <h3 className="text-xl sm:text-2xl font-display uppercase truncate text-brutal-black max-w-full">
               {audit.hostname}
             </h3>
-            {audit.status === "complete" ? (
+            {audit.displayStatus === "complete" ? (
               <span className="bg-white border-2 border-brutal-black px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-bold uppercase rounded-full">Done</span>
-            ) : audit.status === "error" ? (
-              <span className="bg-[#FF4444] text-white border-2 border-brutal-black px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-bold uppercase rounded-full">Failed</span>
+            ) : audit.displayStatus === "error" || audit.displayStatus === "stalled" ? (
+              <span className="bg-[#FF4444] text-white border-2 border-brutal-black px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-bold uppercase rounded-full">
+                {audit.displayStatus === "stalled" ? "Did not finish" : "Failed"}
+              </span>
             ) : (
               <span className="bg-yellow-300 border-2 border-brutal-black px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-bold uppercase rounded-full animate-pulse">Running {audit.progress}%</span>
             )}
@@ -163,8 +167,8 @@ export function DashboardClient({ user, audits, stats }: Props) {
         return matchHost || matchTitle;
       });
     }
-    if (filter === "complete") list = list.filter((a) => a.status === "complete");
-    if (filter === "running") list = list.filter((a) => a.status === "running" || a.status === "pending");
+    if (filter === "complete") list = list.filter((a) => a.displayStatus === "complete");
+    if (filter === "running") list = list.filter((a) => ["running", "pending"].includes(a.displayStatus));
     if (sortBy === "score") list = [...list].sort((a, b) => b.overallScore - a.overallScore);
     return list;
   }, [auditsWithRevisions, search, filter, sortBy]);

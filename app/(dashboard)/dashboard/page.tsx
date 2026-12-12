@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
+import { displayStatus, isStalled } from "@/lib/audit-freshness";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -36,6 +37,8 @@ export default async function DashboardPage() {
         isPublic: true,
         isGuest: true,
         createdAt: true,
+        updatedAt: true,
+        jobStartedAt: true,
         jobCompletedAt: true,
         _count: { select: { issues: true } },
       },
@@ -48,10 +51,12 @@ export default async function DashboardPage() {
     ? Math.round(completedAudits.reduce((s, a) => s + a.overallScore, 0) / completedAudits.length)
     : 0;
   const totalIssues = audits.reduce((s, a) => s + (a._count?.issues ?? 0), 0);
-  const runningAudits = audits.filter((a) => a.status === "running" || a.status === "pending");
+  const runningAudits = audits.filter((a) => ["running", "pending"].includes(displayStatus(a)));
 
   const serialized = audits.map((a) => ({
     ...a,
+    stalled: isStalled(a),
+    displayStatus: displayStatus(a),
     techStack: a.techStack as Record<string, string> | null,
     createdAt: a.createdAt.toISOString(),
     jobCompletedAt: a.jobCompletedAt?.toISOString() ?? null,
