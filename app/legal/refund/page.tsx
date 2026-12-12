@@ -4,16 +4,15 @@ export default function RefundPolicy() {
       <h1 className="font-display text-4xl uppercase mb-8">Refund Policy</h1>
       <div className="prose prose-brutal max-w-none">
         <p className="font-bold">Last updated: {new Date().toLocaleDateString()}</p>
-        
-        <h2 className="font-display text-2xl uppercase mt-8 mb-4">1. Subscription Cancellations</h2>
-        <p>You can cancel your Pro subscription at any time. If you cancel, you will retain access to Pro features until the end of your current billing period. We do not provide prorated refunds for mid-cycle cancellations.</p>
-        
-        <h2 className="font-display text-2xl uppercase mt-8 mb-4">2. Refunds</h2>
-        <p>We offer a 7-day money-back guarantee for initial subscription purchases. If you are not satisfied with Krillo Pro within the first 7 days of your first payment, please contact us for a full refund.</p>
-        <p>After 7 days, or for renewal payments, refunds are generally not provided, subject to our discretion in exceptional circumstances.</p>
 
-        <h2 className="font-display text-2xl uppercase mt-8 mb-4">3. Contact for Refunds</h2>
-        <p>To request a refund within the eligible period, please contact us at: <a href="mailto:akhileshkumaroffical@gmail.com" className="underline">akhileshkumaroffical@gmail.com</a></p>
+        <h2 className="font-display text-2xl uppercase mt-8 mb-4">1. There is nothing to pay for</h2>
+        <p>Krillo is free to use. There is no paid plan, no subscription and no checkout, so there is nothing to cancel and nothing to refund.</p>
+
+        <h2 className="font-display text-2xl uppercase mt-8 mb-4">2. If a paid plan launches</h2>
+        <p>If we introduce a paid plan, this page will state the price, the billing period and the refund terms before anything is charged. We will not take a payment under terms that are not published here first.</p>
+
+        <h2 className="font-display text-2xl uppercase mt-8 mb-4">3. Questions</h2>
+        <p>To ask about billing or this policy, write to us at: <a href="mailto:akhileshkumaroffical@gmail.com" className="underline">akhileshkumaroffical@gmail.com</a></p>
       </div>
     </div>
   );
