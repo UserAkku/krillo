@@ -7,7 +7,7 @@ import type { Ctx, Page } from '../context';
  */
 
 function got(status: number, error?: string): string {
-  if (status === 0) return `no response (${error ?? 'the request failed'})`;
+  if (status === 0) return `no response: ${error ?? 'the connection failed'}`;
   return `HTTP ${status}`;
 }
 

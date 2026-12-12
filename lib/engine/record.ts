@@ -155,11 +155,27 @@ export class Ev {
     return this.at(a, idx);
   }
 
-  /** The body line containing a character offset (for parsed tags, whose index we know). */
+  /**
+   * A parsed tag, cited exactly: from its "<" to the end of the element (the
+   * closing tag for short text elements such as title, h1 and a), so the excerpt
+   * shows the thing the check read and nothing after it. The locator still gives
+   * the line, for finding it in the full response.
+   */
   offset(ref: string | undefined, index: number): EvidenceRef | null {
     const a = ref ? this.store.get(ref) : undefined;
     if (!a || !a.body || index < 0 || index >= a.body.length) return null;
-    return this.at(a, index);
+    const base = this.at(a, index);
+    const name = a.body.slice(index, index + 20).match(/^<([a-zA-Z][a-zA-Z0-9-]*)/)?.[1]?.toLowerCase();
+    if (!name) return base;
+    let end = a.body.indexOf('>', index);
+    if (end < 0) return base;
+    end += 1;
+    if (['title', 'h1', 'a', 'button'].includes(name)) {
+      const close = a.body.toLowerCase().indexOf(`</${name}>`, end);
+      if (close > 0 && close - index < MAX_EXCERPT) end = close + name.length + 3;
+    }
+    const excerpt = a.body.slice(index, Math.min(end, index + MAX_EXCERPT)).trim();
+    return { ...base, excerpt };
   }
 
   private at(a: Artefact, idx: number): EvidenceRef {

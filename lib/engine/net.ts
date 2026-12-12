@@ -41,6 +41,38 @@ export function normalizeInput(input: string): string {
   return 'https://' + s;
 }
 
+/** A network failure in words a site owner understands, never Node's bare "fetch failed". */
+export function describeFetchError(err: unknown, timeoutMs?: number): string {
+  if (err instanceof Error && err.name === 'AbortError') return timeoutMs ? `it did not answer within ${Math.round(timeoutMs / 1000)} seconds` : 'it did not answer in time';
+  const cause = (err as { cause?: { code?: string; message?: string } })?.cause;
+  const code = cause?.code ?? (err as { code?: string })?.code ?? '';
+  switch (code) {
+    case 'ENOTFOUND':
+    case 'EAI_AGAIN':
+      return 'the domain name does not resolve to a server';
+    case 'ECONNREFUSED':
+      return 'the server refused the connection';
+    case 'ECONNRESET':
+    case 'UND_ERR_SOCKET':
+      return 'the server closed the connection';
+    case 'ETIMEDOUT':
+    case 'UND_ERR_CONNECT_TIMEOUT':
+    case 'UND_ERR_HEADERS_TIMEOUT':
+      return 'it did not answer in time';
+    case 'CERT_HAS_EXPIRED':
+      return 'its TLS certificate has expired';
+    case 'ERR_TLS_CERT_ALTNAME_INVALID':
+      return 'its TLS certificate is for a different domain';
+    case 'DEPTH_ZERO_SELF_SIGNED_CERT':
+    case 'SELF_SIGNED_CERT_IN_CHAIN':
+    case 'UNABLE_TO_VERIFY_LEAF_SIGNATURE':
+      return 'its TLS certificate is not trusted';
+  }
+  if (code) return `the connection failed (${code})`;
+  const message = cause?.message ?? (err instanceof Error ? err.message : String(err));
+  return message && message !== 'fetch failed' ? `the connection failed (${message.slice(0, 80)})` : 'the connection failed';
+}
+
 function headersToObject(h: Headers): Record<string, string> {
   const out: Record<string, string> = {};
   h.forEach((v, k) => { out[k.toLowerCase()] = v; });
@@ -125,7 +157,7 @@ export async function fetchDoc(
       ms: Date.now() - started,
       redirects,
       contentType: '',
-      error: err instanceof Error ? err.message : String(err),
+      error: describeFetchError(err, timeoutMs),
       ua,
       fetchedAt,
     };
@@ -157,7 +189,7 @@ export async function head(url: string, timeoutMs = 12000, opts: { compressed?: 
       fetchedAt,
     };
   } catch (err) {
-    return { url, status: 0, contentType: '', contentLength: 0, cacheControl: '', encoding: '', ms: Date.now() - started, error: err instanceof Error ? err.message : String(err), headers: {}, ua: UA_CHROME, fetchedAt };
+    return { url, status: 0, contentType: '', contentLength: 0, cacheControl: '', encoding: '', ms: Date.now() - started, error: describeFetchError(err, timeoutMs), headers: {}, ua: UA_CHROME, fetchedAt };
   }
 }
 

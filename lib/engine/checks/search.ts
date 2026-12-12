@@ -176,7 +176,7 @@ export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
   });
 
   await r.check('search.no-robots', () => {
-    const gap = fileUnreadable(`${ctx.origin}/robots.txt`, ctx.robots.status);
+    const gap = fileUnreadable(`${ctx.origin}/robots.txt`, ctx.robots.status, r.store.get(ctx.robots.artefact)?.error);
     if (gap) return notMeasured(gap, ev.status(ctx.robots.artefact));
     if (ctx.robots.found) return pass({ found: true }, ev.status(ctx.robots.artefact), ev.line(ctx.robots.artefact, /\S/));
     return failed(
@@ -359,7 +359,7 @@ export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
 
   await r.check('search.http-served', () => {
     const status = ctx.httpRedirect;
-    if (status === 0) return notMeasured(`Our request for http://${ctx.host}/ got no response, so we cannot say how plain http is handled.`, ev.status(ctx.httpArtefact));
+    if (status === 0) return notMeasured(`Our request for http://${ctx.host}/ got no response (${r.store.get(ctx.httpArtefact)?.error ?? 'the connection failed'}), so we cannot say how plain http is handled.`, ev.status(ctx.httpArtefact));
     const evidence = [ev.status(ctx.httpArtefact), status >= 300 && status < 400 ? ev.header(ctx.httpArtefact, 'location') : null];
     if (status !== 200) return pass({ status }, ...evidence);
     return failed(

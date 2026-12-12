@@ -74,8 +74,8 @@ export function summarisePillars(rows: PillarRow[]): PillarSummary[] {
 /** The sentence a pillar shows. Never contains a score. */
 export function pillarLine(s: PillarSummary): string {
   if (s.state === 'not_measured') {
-    if (s.measured === 0) return 'Not measured: none of its checks could run on this scan.';
-    return `Not measured: only ${s.measured} of ${s.total} checks could run, and a pillar needs ${MIN_MEASURED}.`;
+    if (s.measured === 0) return 'None of its checks could run on this scan.';
+    return `Only ${s.measured} of ${s.total} checks could run, and a pillar needs ${MIN_MEASURED}.`;
   }
   return `${s.passed} of ${s.measured} measured checks passed`;
 }

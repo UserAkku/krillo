@@ -33,7 +33,7 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
   const homePath = '/';
   const homeGap = homeUnreadable(ctx);
   const pages = readablePages(ctx);
-  const robotsGap = fileUnreadable(`${ctx.origin}/robots.txt`, robots.status);
+  const robotsGap = fileUnreadable(`${ctx.origin}/robots.txt`, robots.status, r.store.get(robots.artefact)?.error);
 
   const allBlocked = robots.found && !isAllowed(groups, '*', homePath) && !isAllowed(groups, 'Googlebot', homePath);
 
@@ -321,7 +321,7 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
   });
 
   await r.check('ai.no-llms-txt', () => {
-    const gap = fileUnreadable(`${ctx.origin}/llms.txt`, ctx.llms.status);
+    const gap = fileUnreadable(`${ctx.origin}/llms.txt`, ctx.llms.status, r.store.get(ctx.llms.artefact)?.error);
     if (gap) return notMeasured(gap, ev.status(ctx.llms.artefact));
     if (ctx.llms.found) return pass({ found: true, bytes: ctx.llms.bytes }, ev.status(ctx.llms.artefact), ev.line(ctx.llms.artefact, /\S/));
     return failed(

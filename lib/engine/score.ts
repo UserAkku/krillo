@@ -49,7 +49,7 @@ export function buildVerdict(pillars: PillarSummary[], findings: Finding[], top:
   const unmeasured = pillars.filter((p) => p.state === 'not_measured');
 
   let headline: string;
-  if (measured === 0) headline = 'We could not measure this site.';
+  if (measured === 0) headline = 'We could not measure this site, so this report has no findings.';
   else if (findings.length === 0) headline = `Every one of the ${measured} checks we could measure passed.`;
   else if (critical > 0) headline = `${plural(findings.length, 'problem', 'problems')} found, ${critical} of them critical.`;
   else headline = `${plural(findings.length, 'problem', 'problems')} found, none critical.`;
