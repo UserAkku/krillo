@@ -106,11 +106,10 @@ function examplePanel(sample: AuditResult | null): string {
   return `<div class="panel">
     <div class="panel-head">
       <div><div class="lbl">Leak score</div><div class="score">${sample.score}<small>/100</small></div></div>
-      <div class="panel-right"><div class="lbl">A real audit of</div><div class="host">${esc(sample.host)}</div>
-        <div class="sub">${sample.facts.pagesCrawled} pages &middot; ${sample.findings.length} findings</div></div>
+      <div class="panel-right"><div class="lbl">${sample.findings.length} findings</div>
+        <div class="sub">${sample.grade} &middot; audited in ${(sample.durationMs / 1000).toFixed(1)}s</div></div>
     </div>
     <div class="ev-grid"><div>${pillars}</div><div class="fixcol">${fixes}</div></div>
-    <div class="panel-note">Live example, not a mockup</div>
   </div>`;
 }
 
@@ -149,7 +148,6 @@ export function pageHome(sample: AuditResult | null): string {
 <main>
 <section class="wrap hero" id="audit">
   <div class="hero-copy">
-    <span class="eyebrow mono"><i class="dot"></i>Site audit for people who don't do SEO</span>
     <h1>Your site is leaking customers. <em>Find where.</em></h1>
     <p class="lede">Three things cost you money: pages AI assistants cannot cite, pages Google will not rank, pages visitors abandon. Krillo measures all three and hands you the fix.</p>
     ${auditForm()}
@@ -164,7 +162,7 @@ export function pageHome(sample: AuditResult | null): string {
 </section>
 
 <section class="band" id="checks"><div class="wrap">
-  <div class="lbl">What we actually measure</div>
+  <div class="lbl" style="text-align:center">What we actually measure</div>
   <h2 class="h2" style="margin-top:10px">Four questions decide whether the site earns.</h2>
   <p class="sub">No 200-item checklist. Every check here either costs you money or it is not on the report.</p>
   <div class="grid3 four">${cards}</div>
@@ -172,7 +170,7 @@ export function pageHome(sample: AuditResult | null): string {
 
 <section class="band ink wait" id="monitoring"><div class="wrap wait-grid">
   <div>
-    <div class="lbl">Weekly monitoring</div>
+    
     <h2 style="margin-top:10px">Know before your traffic does.</h2>
     <p>Krillo re-scans your site every Monday, watches the checks that matter most, and emails you only when something breaks. Free while it is in beta.</p>
     <p class="mono" style="font-size:11.5px;opacity:.45;margin-top:16px;letter-spacing:.08em;text-transform:uppercase">${sample ? sample.findings.length + ' checks ran on the last example audit' : 'Monitoring opens in beta'}</p>

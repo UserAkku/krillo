@@ -6,6 +6,7 @@ await build({ ...common, entryPoints: ['src/cli.ts'], outfile: 'dist/cli.mjs' })
 if (!cliOnly) {
   await build({ ...common, platform: 'node', entryPoints: ['src/server/server.ts'], outfile: 'dist/server.mjs' });
   await build({ ...common, entryPoints: ['src/server/worker.ts'], outfile: 'dist/worker.mjs' });
+    await build({ ...common, platform: 'node', format: 'esm', entryPoints: ['src/server/vercel.ts'], outfile: 'api/index.js' });
   await build({ ...common, entryPoints: ['src/assets/client.ts'], outfile: 'public/app.js', format: 'iife', minify: true });
 }
 console.log('built');

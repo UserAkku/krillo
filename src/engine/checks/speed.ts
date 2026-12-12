@@ -98,18 +98,22 @@ export function speedChecks(ctx: Ctx): Finding[] {
     });
   }
 
-  if (ctx.home.ms > 900) {
+  // Judge server time on the median of every page we fetched, never on one cold request:
+  // a single fetch also carries the network distance between our edge and the site.
+  const timings = ctx.pages.map((p) => p.ms).filter((m) => m > 0).sort((a, b) => a - b);
+  const medianMs = timings.length ? timings[Math.floor(timings.length / 2)] : 0;
+  if (medianMs > 1200) {
     out.push({
       id: 'speed.slow-server',
       pillar: 'speed',
-      severity: ctx.home.ms > 2000 ? 'high' : 'medium',
-      title: `The homepage HTML takes ${(ctx.home.ms / 1000).toFixed(1)}s to arrive`,
-      evidence: `Fetching ${ctx.origin}/ took ${ctx.home.ms}ms end to end, before a single image or script.`,
-      why: 'Everything else waits behind this. Server time is the one part of performance you fully control.',
+      severity: medianMs > 3000 ? 'high' : 'medium',
+      title: `Pages take ${(medianMs / 1000).toFixed(1)}s to start arriving`,
+      evidence: `Across ${timings.length} pages the median response was ${medianMs}ms, measured from our edge to yours, before a single image or script.`,
+      why: 'Everything else waits behind this. Server time is the part of performance you control, though some of this number is the distance between our server and yours.',
       fix: ['Cache the HTML at the edge, and check for slow database queries or upstream calls on the homepage.'],
       effortMinutes: 60,
       impact: 3,
-      confidence: 0.85,
+      confidence: 0.7,
     });
   }
 
