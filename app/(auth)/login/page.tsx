@@ -7,14 +7,17 @@ import { Button } from "@/components/shared/button";
 import { Card } from "@/components/shared/card";
 import { Input } from "@/components/shared/input";
 import { googleLoginAction } from "@/lib/actions";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+
+/** Where to land after sign-in: the ?next= path when it is a local one, else the dashboard. */
+function nextTarget(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const raw = new URLSearchParams(window.location.search).get("next") || "/dashboard";
+  return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const params = useSearchParams();
-  const rawNext = params?.get("next") || "/dashboard";
-  // Only ever bounce to a local path: no protocol-relative or absolute redirects.
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -69,7 +72,7 @@ export default function LoginPage() {
         throw new Error("Invalid or expired code");
       }
 
-      router.push(next as Parameters<typeof router.push>[0]);
+      router.push(nextTarget() as Parameters<typeof router.push>[0]);
       router.refresh();
     } catch (err: any) {
       setError(err.message);
