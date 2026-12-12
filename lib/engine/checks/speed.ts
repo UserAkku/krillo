@@ -156,7 +156,7 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
 
   // Judge server time on the median of every page we fetched, never on one cold request.
   await r.check('speed.slow-server', () => {
-    const pages = readablePages(ctx).filter((p) => p.ms > 0);
+    const pages = readablePages(ctx);
     if (!pages.length) return notMeasured(homeGap ?? 'No page could be read, so there is no response time to report.', ev.status(ctx.home.artefact));
     const sorted = [...pages].sort((a, b) => a.ms - b.ms);
     const medianMs = sorted[Math.floor(sorted.length / 2)].ms;

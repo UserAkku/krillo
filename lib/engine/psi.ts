@@ -52,6 +52,16 @@ function keep(data: any): unknown {
   };
 }
 
+/** PageSpeed's error, in words. Its raw JSON is kept in the stored artefact. */
+export function psiErrorText(status: number, body: string): string {
+  let message = '';
+  try { message = String(JSON.parse(body)?.error?.message ?? ''); } catch { message = body; }
+  if (/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|NO_FCP|DNS_FAILURE/i.test(message)) return 'Google could not load the page either';
+  if (status === 429 || /quota/i.test(message)) return "Google's request quota for this server is used up";
+  if (status === 400 && /key/i.test(message)) return 'Google refused the API key';
+  return `Google answered HTTP ${status}${message ? `: ${message.replace(/\s+/g, ' ').slice(0, 100)}` : ''}`;
+}
+
 export async function runPsi(url: string, opts: PsiOptions = {}): Promise<PsiRun> {
   const timeoutMs = opts.timeoutMs ?? 45000;
   const started = Date.now();
@@ -68,7 +78,7 @@ export async function runPsi(url: string, opts: PsiOptions = {}): Promise<PsiRun
     const res = await fetch(endpoint, { signal: ctrl.signal, headers: { accept: 'application/json' } });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      return { metrics: { source: 'lab', error: `PageSpeed ${res.status} ${text.slice(0, 120)}` }, url: publicUrl, status: res.status, fetchedAt, ms: Date.now() - started, body: text.slice(0, 4000) };
+      return { metrics: { source: 'lab', error: psiErrorText(res.status, text) }, url: publicUrl, status: res.status, fetchedAt, ms: Date.now() - started, body: text.slice(0, 4000) };
     }
     const data: any = await res.json();
     const audits = data?.lighthouseResult?.audits ?? {};
