@@ -1,9 +1,19 @@
+import Link from "next/link";
+
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-      <p className="text-xs uppercase tracking-[0.18em] text-foreground/55">404</p>
-      <h1 className="mt-4 font-display text-4xl uppercase">Record Not Found</h1>
-      <p className="mt-4 text-foreground/70">The requested audit record is missing or not available to your account.</p>
-    </div>
+    <section className="band legal">
+      <div className="wrap legal-wrap">
+        <p className="lbl">404</p>
+        <h1 className="legal-title">That page is not here.</h1>
+        <p className="legal-lead">
+          The link may be old, or the report may belong to another account. Nothing is lost: every report you have run is on your dashboard.
+        </p>
+        <div className="legal-actions">
+          <Link className="btn" href="/#audit">Run an audit</Link>
+          <Link className="btn ghost" href="/dashboard">Your dashboard</Link>
+        </div>
+      </div>
+    </section>
   );
 }
