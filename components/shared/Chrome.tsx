@@ -1,11 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
-import { Navbar } from "@/components/shared/Navbar";
-import { Footer } from "@/components/shared/Footer";
 
 function OrangeNav({ session }: { session: Session | null }) {
   return (
@@ -46,7 +43,7 @@ function OrangeNav({ session }: { session: Session | null }) {
   );
 }
 
-function OrangeFooter() {
+function OrangeFooter({ session }: { session: Session | null }) {
   return (
     <footer className="site-foot">
       <div className="wrap foot-grid">
@@ -86,15 +83,11 @@ function OrangeFooter() {
   );
 }
 
-/** The landing page carries its own chrome; every other page keeps the app's. */
+/** One chrome for the whole product. */
 export function ChromeNav({ session }: { session: Session | null }) {
-  const pathname = usePathname();
-  if (pathname === "/") return <OrangeNav session={session} />;
-  return <Navbar session={session} />;
+  return <OrangeNav session={session} />;
 }
 
 export function ChromeFooter({ session }: { session: Session | null }) {
-  const pathname = usePathname();
-  if (pathname === "/") return <OrangeFooter />;
-  return <Footer session={session} />;
+  return <OrangeFooter session={session} />;
 }

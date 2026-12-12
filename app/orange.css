@@ -400,3 +400,19 @@ ul,ol{margin:0;padding:0;list-style:none}
   .hero h1{line-height:1.06}
   .hero h1 em{text-underline-offset:.17em;text-decoration-thickness:.05em;text-decoration-skip-ink:auto}
 }
+
+/* ---------- sign in ---------- */
+.signin-band{min-height:calc(100vh - 220px);display:flex;align-items:center}
+.signin{max-width:520px}
+.signin .lbl{margin-bottom:10px}
+.signin-title{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.035em;line-height:.98}
+.signin .sub{margin-top:12px}
+.signin-form{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.signin-form .btn{width:100%}
+.signin-alt{align-self:flex-start;background:none;border:0;padding:6px 0;font:inherit;font-size:13.5px;color:inherit;opacity:.65;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.signin-or{display:flex;align-items:center;gap:12px;margin:22px 0;opacity:.5}
+.signin-or::before,.signin-or::after{content:"";height:1px;flex:1;background:var(--line-2)}
+.signin-or span{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.signin-google{width:100%}
+.notice.ok{border-color:var(--line-2);background:rgba(243,237,228,.5)}
+.notice.bad{border-color:var(--ink);background:rgba(22,18,14,.06)}
