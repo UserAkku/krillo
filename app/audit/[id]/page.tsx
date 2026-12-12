@@ -2,78 +2,55 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getAuditForViewer } from "@/lib/audit-access";
-import { AuditProgressView } from "@/components/audit/AuditProgressView";
-import { AuditReportClient } from "./AuditReportClient";
-import { PillarReport, readPillars } from "@/components/audit/PillarReport";
-import { isStalled } from "@/lib/audit-freshness";
-import { prisma } from "@/lib/prisma";
+import { loadEvidenceReport } from "@/lib/report/load";
+import { EvidenceReport } from "@/components/report/EvidenceReport";
+import { LegacyReport } from "@/components/report/LegacyReport";
+import { reportDate } from "@/lib/report/load";
 
 export default async function AuditPage({ params }: { params: { id: string } }) {
   const session = await auth();
-  const audit = await getAuditForViewer(params.id, session?.user?.id);
+  const viewerId = session?.user?.id ?? null;
+  const audit = await getAuditForViewer(params.id, viewerId);
+  if (!audit) notFound();
 
-  if (!audit) {
-    notFound();
-  }
-
-  // A scan that stopped reporting is shown as failed, not as a progress bar that
-  // never moves.
-  if (audit.status !== "complete" && isStalled(audit)) {
+  // Scans run to completion inside the request that starts them, so a row that
+  // is not complete never finished. Say so; never show a progress bar that
+  // cannot move.
+  if (audit.status !== "complete") {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 md:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground/60">Audit</p>
-        <h1 className="font-display mt-2 text-4xl uppercase leading-none sm:text-5xl">{audit.hostname}</h1>
-        <p className="mt-6 max-w-xl text-lg">
-          This scan stopped before it finished, so there is no report to show. Nothing was measured, and no score is stored for it.
-        </p>
-        <p className="mt-3 max-w-xl text-sm text-foreground/70">
-          Started {new Date(audit.jobStartedAt ?? audit.createdAt).toLocaleString("en-IN")}. Run it again and it should complete in under a minute.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/dashboard" className="font-display rounded-xl border-[2.5px] border-brutal-black bg-brutal-black px-5 py-3 text-sm uppercase text-white">
-            Back to dashboard
-          </Link>
-          <Link href="/#audit" className="font-display rounded-xl border-[2.5px] border-brutal-black px-5 py-3 text-sm uppercase">
-            Run a new audit
-          </Link>
-        </div>
+      <div className="report r2">
+        <section className="report-head">
+          <div className="wrap">
+            <p className="lbl">Audit report</p>
+            <h1 className="r-host">{audit.hostname}</h1>
+            <p className="r-headline">This scan did not finish, so there is no report.</p>
+            <p className="r-summary">
+              Started {reportDate((audit.jobStartedAt ?? audit.createdAt).toISOString())}. Nothing was measured and nothing is
+              stored for it. Run it again; it takes under a minute.
+            </p>
+            <div className="r-head-actions">
+              <Link className="btn on-ink" href="/#audit">Run a new audit</Link>
+              <Link className="btn ghost on-dark" href="/dashboard">Back to dashboard</Link>
+            </div>
+          </div>
+        </section>
       </div>
     );
   }
 
-  // If the audit is not complete, show the live progress view
-  if (audit.status !== "complete") {
-    return (
-      <AuditProgressView
-        auditId={audit.id}
-        hostname={audit.hostname}
-        initialProgress={audit.progress}
-        initialStatus={audit.status}
-        initialStep={audit.currentStep}
-      />
-    );
-  }
+  const report = await loadEvidenceReport(audit.id);
+  if (report) return <EvidenceReport report={report} viewerId={viewerId} />;
 
-  // If complete, serialize the date and pass to the client component
-  const serializedAudit = {
-    ...audit,
-    createdAt: audit.createdAt.toISOString(),
-    jobStartedAt: audit.jobStartedAt?.toISOString() ?? null,
-    jobCompletedAt: audit.jobCompletedAt?.toISOString() ?? null,
-  };
-
-  // Two report shapes: the current engine measures four pillars, audits created
-  // before it carry the six legacy category scores. Render each as what it is.
-  const pillars = readPillars(serializedAudit);
-  if (pillars) {
-    // The proof behind the numbers: one row per check, with what it read.
-    const checks = await prisma.checkResult.findMany({
-      where: { auditId: audit.id },
-      include: { evidence: true, check: true },
-      orderBy: { measuredAt: "asc" },
-    });
-    return <PillarReport audit={serializedAudit} pillars={pillars} checks={checks as any} />;
-  }
-
-  return <AuditReportClient audit={serializedAudit} currentUserId={session?.user?.id} />;
+  return (
+    <LegacyReport
+      isOwner={!!viewerId && viewerId === audit.userId}
+      audit={{
+        id: audit.id,
+        hostname: audit.hostname,
+        url: audit.url,
+        createdAt: audit.createdAt.toISOString(),
+        issues: audit.issues.map((i) => ({ id: i.id, severity: i.severity, title: i.title, description: i.description, fixSuggestion: i.fixSuggestion, category: i.category })),
+      }}
+    />
+  );
 }

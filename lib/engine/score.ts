@@ -1,106 +1,66 @@
-import { PILLAR_LABEL, PILLAR_WEIGHT, SEVERITY_PENALTY, type Finding, type Pillar, type PillarResult } from './types';
+import { SEVERITY_PENALTY, type Finding, type Pillar } from './types';
+import { MIN_MEASURED, type PillarSummary } from './pillar';
 
-function penalty(f: Finding): number {
-  return SEVERITY_PENALTY[f.severity] * (0.6 + 0.1 * Math.min(5, Math.max(1, f.impact))) * Math.max(0.3, Math.min(1, f.confidence));
+/**
+ * Ordering and the one-line verdict. There is deliberately no score here: the
+ * report says how many named checks passed, and which did not run.
+ * Everything below is a pure function of the findings, so the same scan always
+ * produces the same order and the same words.
+ */
+
+function value(f: Finding): number {
+  return (f.impact * SEVERITY_PENALTY[f.severity] * f.confidence) / (1 + f.effortMinutes / 40);
 }
 
-export function scorePillar(findings: Finding[]): number {
-  if (!findings.length) return 100;
-  const sorted = [...findings].sort((a, b) => penalty(b) - penalty(a));
-  let deduction = 0;
-  sorted.forEach((f, i) => {
-    const factor = i < 3 ? 1 : i < 6 ? 0.55 : 0.22;
-    deduction += penalty(f) * factor;
-  });
-  deduction = Math.min(deduction, 93);
-  return Math.max(7, Math.round(100 - deduction));
-}
-
-function shorten(s: string): string {
-  return s.length > 62 ? s.slice(0, 59).trimEnd() + '...' : s;
-}
-
-export function pillarLine(pillar: Pillar, score: number, findings: Finding[]): string {
-  const worst = [...findings].sort((a, b) => penalty(b) - penalty(a))[0];
-  if (score >= 85) return pillar === 'ai' ? 'Readable by assistants' : 'Nothing serious';
-  if (score >= 65) return worst ? shorten(worst.title) : 'Mostly fine';
-  if (score >= 45) return worst ? shorten(worst.title) : 'Needs work';
-  return worst ? shorten(worst.title) : 'Critical';
-}
-
-export function buildPillars(findings: Finding[]): PillarResult[] {
-  const pillars: Pillar[] = ['ai', 'search', 'speed', 'trust'];
-  return pillars.map((p) => {
-    const pf = findings.filter((f) => f.pillar === p);
-    const score = scorePillar(pf);
-    return { pillar: p, label: PILLAR_LABEL[p], score, findings: pf, line: pillarLine(p, score, pf) };
-  });
-}
-
-export function overallScore(pillars: PillarResult[]): number {
-  let total = 0;
-  let weight = 0;
-  for (const p of pillars) {
-    const w = PILLAR_WEIGHT[p.pillar];
-    total += p.score * w;
-    weight += w;
-  }
-  return Math.round(total / (weight || 1));
+/** Highest value first; ties broken by check id so the order never changes between renders. */
+export function orderFindings(findings: Finding[]): Finding[] {
+  return [...findings].sort((a, b) => value(b) - value(a) || a.id.localeCompare(b.id));
 }
 
 export function rankFindings(findings: Finding[], count = 3): Finding[] {
-  const eligible = findings.filter((f) => f.confidence >= 0.65 && f.severity !== 'low');
-  const scored = eligible.map((f) => ({
-    f,
-    value: (f.impact * SEVERITY_PENALTY[f.severity] * f.confidence) / (1 + f.effortMinutes / 40),
-  })).sort((a, b) => b.value - a.value);
+  const eligible = orderFindings(findings.filter((f) => f.confidence >= 0.65 && f.severity !== 'low'));
   const picked: Finding[] = [];
   const usedPillars = new Set<Pillar>();
-  for (const { f } of scored) {
+  for (const f of eligible) {
     if (picked.length >= count) break;
-    if (usedPillars.has(f.pillar) && scored.length > count * 2) continue;
+    if (usedPillars.has(f.pillar) && eligible.length > count * 2) continue;
     picked.push(f);
     usedPillars.add(f.pillar);
   }
-  for (const { f } of scored) {
+  for (const f of eligible) {
     if (picked.length >= count) break;
     if (!picked.includes(f)) picked.push(f);
   }
   return picked.slice(0, count);
 }
 
-export function grade(score: number): string {
-  if (score >= 88) return 'Solid';
-  if (score >= 74) return 'Holding up';
-  if (score >= 58) return 'Leaking';
-  if (score >= 40) return 'Losing customers';
-  return 'Critical';
-}
-
 function lower(s: string): string {
   return s.charAt(0).toLowerCase() + s.slice(1);
 }
 
-export function buildVerdict(score: number, pillars: PillarResult[], top: Finding[]): { headline: string; verdict: string } {
-  const weakest = [...pillars].sort((a, b) => a.score - b.score)[0];
-  const totalMinutes = top.reduce((s, f) => s + f.effortMinutes, 0);
-  const criticalCount = pillars.reduce((s, p) => s + p.findings.filter((f) => f.severity === 'critical').length, 0);
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
 
-  const headline = score >= 88
-    ? 'Your site is in good shape, with a few leaks left.'
-    : score >= 74
-      ? 'Your site holds up, but it is leaking in a few places.'
-      : score >= 58
-        ? 'Your site is leaking customers in several places.'
-        : score >= 40
-          ? 'Your site is losing customers in the places that matter most.'
-          : 'Your site is leaking badly on every front.';
+export function buildVerdict(pillars: PillarSummary[], findings: Finding[], top: Finding[]): { headline: string; verdict: string } {
+  const measured = pillars.reduce((s, p) => s + p.measured, 0);
+  const total = pillars.reduce((s, p) => s + p.total, 0);
+  const critical = findings.filter((f) => f.severity === 'critical').length;
+  const unmeasured = pillars.filter((p) => p.state === 'not_measured');
 
-  const first = top[0];
+  let headline: string;
+  if (measured === 0) headline = 'We could not measure this site, so this report has no findings.';
+  else if (findings.length === 0) headline = `Every one of the ${measured} checks we could measure passed.`;
+  else if (critical > 0) headline = `${plural(findings.length, 'problem', 'problems')} found, ${critical} of them critical.`;
+  else headline = `${plural(findings.length, 'problem', 'problems')} found, none critical.`;
+
   const parts: string[] = [];
-  if (first) parts.push(`The costliest problem is ${lower(first.title)}.`);
-  if (weakest && weakest.score < 65) parts.push(`${weakest.label} is your weakest pillar at ${weakest.score}/100.`);
-  if (criticalCount > 0) parts.push(`${criticalCount} finding${criticalCount > 1 ? 's are' : ' is'} critical.`);
-  if (top.length) parts.push(`The ${top.length} fixes below take about ${totalMinutes} minutes and move the score the most.`);
+  parts.push(`${measured} of ${total} checks could be measured on this scan.`);
+  if (unmeasured.length) {
+    parts.push(
+      `${unmeasured.map((p) => p.label).join(', ')} ${unmeasured.length === 1 ? 'has' : 'have'} fewer than ${MIN_MEASURED} measured checks, so ${unmeasured.length === 1 ? 'it is' : 'they are'} shown as not measured.`,
+    );
+  }
+  if (top[0]) parts.push(`The first thing to fix is ${lower(top[0].title)}.`);
   return { headline, verdict: parts.join(' ') };
 }

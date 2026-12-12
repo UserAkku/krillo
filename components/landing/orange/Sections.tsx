@@ -48,8 +48,8 @@ export function Proof({ host }: { host: string }) {
           <span className="lbl">The evidence</span>
           <h2>A real audit, unedited.</h2>
           <p className="sub">
-            This is {host}, run through the same engine you just used. Every number on the card is measured, and every
-            finding is on the report with its fix.
+            This is {host}, run through the same engine you would use. Every count on the card opens to the checks behind it,
+            and every finding on the report carries the response it came from and its fix.
           </p>
         </div>
         <div className="proof-row">

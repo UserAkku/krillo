@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/mail";
+import { loadEvidenceReport } from "@/lib/report/load";
 
 export async function POST(
   req: Request,
@@ -26,62 +27,37 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Since we don't have a reliable way to generate the exact PDF on the server 
-    // without Puppeteer which is heavy, we'll send a beautiful HTML summary email.
-    
-    // New-shape scans measure four pillars; the six legacy columns are zero for those
-    // audits, so render what was actually measured instead of printing zeros.
-    type StoredPillar = { label?: string; score?: number };
-    const storedPillars = (audit.seoData as { pillars?: StoredPillar[] } | null)?.pillars;
-    const scoreRows = Array.isArray(storedPillars) && storedPillars.length
-      ? storedPillars
-          .filter((p) => typeof p.score === "number")
-          .map((p) => `<li><strong>${p.label ?? "Pillar"}:</strong> ${p.score} / 100</li>`)
+    // No score: the email says what the report says, counted check by check from
+    // the stored results, and links to the report where every count opens up.
+    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const report = await loadEvidenceReport(audit.id);
+    const rows = report
+      ? report.pillars
+          .map((p) => `<li><strong>${esc(p.label)}:</strong> ${p.state === "measured" ? `${p.passed} of ${p.measured} measured checks passed` : "not measured on this scan"}</li>`)
           .join("")
-      : [
-          ["Performance", audit.performanceScore],
-          ["SEO", audit.seoScore],
-          ["Security", audit.securityScore],
-          ["Accessibility", audit.accessibilityScore],
-          ["UX / UI", audit.uxScore],
-          ["Technical", audit.technicalScore],
-        ]
-          .map(([label, score]) => `<li><strong>${label}:</strong> ${score} / 100</li>`)
-          .join("");
+      : `<li>This report was made before Krillo kept its evidence, so it carries no counts. Run a new audit for a report with evidence.</li>`;
+    const findingCount = report ? report.findings.length : audit.issues.length;
+    const link = `${process.env.NEXTAUTH_URL}/audit/${audit.id}`;
 
     const htmlContent = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2D2323;">
-        <div style="background-color: #E7F664; padding: 30px; text-align: center; border-bottom: 4px solid #2D2323;">
-          <h1 style="text-transform: uppercase; letter-spacing: 2px; margin: 0;">Krillo Audit Report</h1>
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #16120E;">
+        <div style="background-color: #D9562A; padding: 24px 28px;">
+          <h1 style="margin: 0; font-size: 22px;">Krillo audit: ${esc(audit.hostname)}</h1>
         </div>
-        
-        <div style="padding: 30px; background-color: #FAFAFA; border: 4px solid #2D2323; margin-top: 20px;">
-          <h2 style="margin-top: 0;">${audit.url}</h2>
-          <div style="background-color: #C4F0FF; padding: 20px; border: 3px solid #2D2323; text-align: center; margin: 20px 0;">
-            <p style="margin: 0; font-size: 14px; font-weight: bold; text-transform: uppercase;">Overall Score</p>
-            <p style="margin: 10px 0 0 0; font-size: 64px; font-weight: bold;">${audit.overallScore}%</p>
-          </div>
-          
-          <h3>Summary of Findings:</h3>
-          <ul>${scoreRows}</ul>
-          
-          <p style="margin-top: 30px; font-weight: bold;">
-            We found ${audit.issues.length} areas for improvement. 
-          </p>
-          <a href="${process.env.NEXTAUTH_URL}/audit/${audit.id}" style="display: inline-block; background-color: #2D2323; color: white; padding: 15px 25px; text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; border-radius: 5px;">
-            View Full Report & Download PDF
+        <div style="padding: 24px 28px; background-color: #F3EDE4;">
+          ${report?.headline ? `<p style="font-size: 17px; font-weight: bold; margin-top: 0;">${esc(report.headline)}</p>` : ""}
+          <ul style="padding-left: 18px; line-height: 1.6;">${rows}</ul>
+          <p>${findingCount} finding${findingCount === 1 ? "" : "s"}${report ? ", each with the response it came from and the fix" : ""}.</p>
+          <a href="${link}" style="display: inline-block; background-color: #16120E; color: #F3EDE4; padding: 14px 22px; text-decoration: none; font-weight: bold; border-radius: 8px;">
+            Open the report
           </a>
-        </div>
-        
-        <div style="margin-top: 30px; text-align: center; font-size: 12px; color: #666;">
-          <p>© ${new Date().getFullYear()} Krillo. All rights reserved.</p>
         </div>
       </div>
     `;
 
     const emailResponse = await sendEmail({
       to: session.user.email,
-      subject: `Audit Report for ${audit.hostname} - Score: ${audit.overallScore}%`,
+      subject: `Your Krillo audit of ${audit.hostname}`,
       htmlContent,
     });
 
@@ -89,7 +65,7 @@ export async function POST(
       throw new Error(emailResponse.error);
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, to: session.user.email });
   } catch (error) {
     console.error("Email report error:", error);
     return NextResponse.json(

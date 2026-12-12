@@ -1,1 +1,3546 @@
-{"id":"y8llo7ff","url":"https://krillo.tech","host":"www.krillo.tech","createdAt":"2026-12-12T13:10:14.140Z","durationMs":1511,"score":81,"grade":"Holding up","verdict":"The costliest problem is 1 title is shared by several pages. The 3 fixes below take about 55 minutes and move the score the most.","headline":"Your site holds up, but it is leaking in a few places.","pillars":[{"pillar":"ai","label":"AI visibility","score":73,"findings":[{"id":"ai.no-organization-schema","pillar":"ai","severity":"high","title":"No Organization schema, so machines have no facts about your business","evidence":"None of the 5 pages crawled carries Organization or LocalBusiness structured data (JSON-LD types found: none).","why":"Search engines and AI assistants use Organization schema to confirm who you are, what you are called and where you are. Without it they guess, and often attribute your content to a competitor or a directory.","fix":["Add one JSON-LD block to the site layout so it appears on every page.","Fill name, url, logo, description, sameAs (your social and profile links) and address if you serve customers locally.","Validate with the Rich Results test."],"code":{"lang":"html","file":"<head> of your layout","body":"<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Organization\",\n  \"name\": \"Your Business Name\",\n  \"url\": \"https://www.krillo.tech\",\n  \"logo\": \"https://www.krillo.tech/logo.png\",\n  \"description\": \"One sentence on what you sell and to whom.\",\n  \"sameAs\": [\n    \"https://www.linkedin.com/company/your-handle\",\n    \"https://x.com/your-handle\"\n  ]\n}\n</script>"},"effortMinutes":20,"impact":4,"confidence":0.9,"docs":"https://schema.org/Organization"},{"id":"ai.no-content-schema","pillar":"ai","severity":"medium","title":"No page-level schema: nothing marks your pages as answers, products or articles","evidence":"Across 5 pages, none carries FAQPage, Article, Product or HowTo markup.","why":"Answer engines lift the passage that is clearly marked as the answer. FAQ and Article markup is the difference between being quoted with a link and being ignored.","fix":["Add FAQPage markup to any page that answers questions, and Product or Offer markup to every product page.","Keep the marked-up text identical to the visible text."],"code":{"lang":"html","body":"<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [{\n    \"@type\": \"Question\",\n    \"name\": \"How long does delivery take?\",\n    \"acceptedAnswer\": { \"@type\": \"Answer\", \"text\": \"Two to four working days across India.\" }\n  }]\n}\n</script>"},"effortMinutes":30,"impact":4,"confidence":0.85,"docs":"https://developers.google.com/search/docs/appearance/structured-data/faqpage"},{"id":"ai.thin-content","pillar":"ai","severity":"medium","title":"Pages average 162 words, so there is little for an engine to quote","evidence":"Across 5 crawled pages the average is 162 words of visible text.","why":"AI answers quote a sentence or two that answers the question outright. Thin pages give an engine nothing to lift, so the answer comes from a competitor with a fuller page.","fix":["Give each important page a direct answer in the first 100 words.","Add the specifics people ask about: prices, delivery, sizes, timelines, locations."],"effortMinutes":60,"impact":3,"confidence":0.75},{"id":"ai.no-llms-txt","pillar":"ai","severity":"low","title":"No llms.txt","evidence":"A request to https://www.krillo.tech/llms.txt returns HTTP 404.","why":"llms.txt is an emerging convention that gives AI tools a short map of your site and what matters. It is cheap to add and harmless if a crawler ignores it.","fix":["Publish a plain-text llms.txt at the site root that links your key pages with one line each."],"code":{"lang":"txt","file":"/llms.txt","body":"# Your Business\n\n> One sentence on what you do.\n\n## Main pages\n- [Products](https://www.krillo.tech/products): What we sell and prices\n- [About](https://www.krillo.tech/about): Who we are\n- [Contact](https://www.krillo.tech/contact): How to reach us\n"},"effortMinutes":15,"impact":2,"confidence":0.6,"docs":"https://llmstxt.org/"}],"line":"No Organization schema, so machines have no facts about you..."},{"pillar":"search","label":"Search","score":71,"findings":[{"id":"search.duplicate-titles","pillar":"search","severity":"high","title":"1 title is shared by several pages","evidence":"\"krillo | website audit tool\" appears on 5 pages.","why":"Identical titles make pages compete with each other in search, and Google often picks the wrong one to show.","fix":["Write a distinct title for each page that names the specific thing on it."],"effortMinutes":20,"impact":4,"confidence":0.95,"pages":["/","/","/sample","/login","/login"]},{"id":"search.missing-canonical","pillar":"search","severity":"medium","title":"5 pages have no canonical tag","evidence":"No rel=\"canonical\" on: /, /, /sample, /login and 1 more.","why":"Without a canonical, tracking parameters and www/non-www variants get indexed as separate pages and split whatever ranking you have.","fix":["Add a self-referencing canonical to every page, using the absolute URL you want indexed."],"code":{"lang":"html","body":"<link rel=\"canonical\" href=\"https://yourdomain.com/exact-path\" />"},"effortMinutes":20,"impact":3,"confidence":0.9,"pages":["/","/","/sample","/login","/login"]},{"id":"search.weak-open-graph","pillar":"search","severity":"medium","title":"No social preview image on the homepage","evidence":"og:image is missing, so every share on WhatsApp, LinkedIn, Slack or X shows a bare link or a random image.","why":"Shared links are how a small brand gets passed around. A blank card cuts clicks on every share.","fix":["Add og:title, og:description and a 1200x630 og:image to the site layout.","Use a real screenshot or product photo, not a logo on white."],"code":{"lang":"html","body":"<meta property=\"og:title\" content=\"Your page title\" />\n<meta property=\"og:description\" content=\"One line that makes someone click.\" />\n<meta property=\"og:image\" content=\"https://www.krillo.tech/og.png\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" />"},"effortMinutes":20,"impact":3,"confidence":0.95}],"line":"1 title is shared by several pages"},{"pillar":"speed","label":"Speed","score":98,"findings":[{"id":"speed.no-field-data","pillar":"speed","severity":"low","title":"Speed is measured from your files, not from visitor data","evidence":"Real-user field data needs a Google API key and enough traffic (no-api-key). Every speed number here was measured from what your page actually serves.","why":"Google only reports real-user data once a site has enough traffic, so a new or low-traffic site is judged on lab tests instead.","fix":["Nothing to fix. Treat the measured file sizes and blocking counts as the source of truth until field data exists."],"effortMinutes":0,"impact":1,"confidence":1}],"line":"Nothing serious"},{"pillar":"trust","label":"Trust","score":87,"findings":[{"id":"trust.no-csp","pillar":"trust","severity":"medium","title":"No Content-Security-Policy","evidence":"content-security-policy is absent.","why":"CSP is the main defence that stops an injected script from stealing card details or session cookies. Every payment review asks about it.","fix":["Start in report-only mode with a policy that lists your real script and image sources, then enforce it."],"code":{"lang":"txt","body":"Content-Security-Policy-Report-Only: default-src 'self'; img-src 'self' data: https:; script-src 'self'"},"effortMinutes":60,"impact":3,"confidence":0.95},{"id":"trust.no-contact","pillar":"trust","severity":"medium","title":"No visible way to contact you","evidence":"No mailto or tel link and no contact page link was found on the homepage.","why":"A visitor who cannot find a phone number or email assumes the business is not real, and leaves without telling you.","fix":["Put a contact link in the header or footer, with a real email or phone number."],"effortMinutes":15,"impact":3,"confidence":0.8}],"line":"Nothing serious"}],"top":[{"id":"search.duplicate-titles","pillar":"search","severity":"high","title":"1 title is shared by several pages","evidence":"\"krillo | website audit tool\" appears on 5 pages.","why":"Identical titles make pages compete with each other in search, and Google often picks the wrong one to show.","fix":["Write a distinct title for each page that names the specific thing on it."],"effortMinutes":20,"impact":4,"confidence":0.95,"pages":["/","/","/sample","/login","/login"]},{"id":"ai.no-organization-schema","pillar":"ai","severity":"high","title":"No Organization schema, so machines have no facts about your business","evidence":"None of the 5 pages crawled carries Organization or LocalBusiness structured data (JSON-LD types found: none).","why":"Search engines and AI assistants use Organization schema to confirm who you are, what you are called and where you are. Without it they guess, and often attribute your content to a competitor or a directory.","fix":["Add one JSON-LD block to the site layout so it appears on every page.","Fill name, url, logo, description, sameAs (your social and profile links) and address if you serve customers locally.","Validate with the Rich Results test."],"code":{"lang":"html","file":"<head> of your layout","body":"<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Organization\",\n  \"name\": \"Your Business Name\",\n  \"url\": \"https://www.krillo.tech\",\n  \"logo\": \"https://www.krillo.tech/logo.png\",\n  \"description\": \"One sentence on what you sell and to whom.\",\n  \"sameAs\": [\n    \"https://www.linkedin.com/company/your-handle\",\n    \"https://x.com/your-handle\"\n  ]\n}\n</script>"},"effortMinutes":20,"impact":4,"confidence":0.9,"docs":"https://schema.org/Organization"},{"id":"trust.no-contact","pillar":"trust","severity":"medium","title":"No visible way to contact you","evidence":"No mailto or tel link and no contact page link was found on the homepage.","why":"A visitor who cannot find a phone number or email assumes the business is not real, and leaves without telling you.","fix":["Put a contact link in the header or footer, with a real email or phone number."],"effortMinutes":15,"impact":3,"confidence":0.8}],"findings":[{"id":"ai.no-organization-schema","pillar":"ai","severity":"high","title":"No Organization schema, so machines have no facts about your business","evidence":"None of the 5 pages crawled carries Organization or LocalBusiness structured data (JSON-LD types found: none).","why":"Search engines and AI assistants use Organization schema to confirm who you are, what you are called and where you are. Without it they guess, and often attribute your content to a competitor or a directory.","fix":["Add one JSON-LD block to the site layout so it appears on every page.","Fill name, url, logo, description, sameAs (your social and profile links) and address if you serve customers locally.","Validate with the Rich Results test."],"code":{"lang":"html","file":"<head> of your layout","body":"<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Organization\",\n  \"name\": \"Your Business Name\",\n  \"url\": \"https://www.krillo.tech\",\n  \"logo\": \"https://www.krillo.tech/logo.png\",\n  \"description\": \"One sentence on what you sell and to whom.\",\n  \"sameAs\": [\n    \"https://www.linkedin.com/company/your-handle\",\n    \"https://x.com/your-handle\"\n  ]\n}\n</script>"},"effortMinutes":20,"impact":4,"confidence":0.9,"docs":"https://schema.org/Organization"},{"id":"ai.no-content-schema","pillar":"ai","severity":"medium","title":"No page-level schema: nothing marks your pages as answers, products or articles","evidence":"Across 5 pages, none carries FAQPage, Article, Product or HowTo markup.","why":"Answer engines lift the passage that is clearly marked as the answer. FAQ and Article markup is the difference between being quoted with a link and being ignored.","fix":["Add FAQPage markup to any page that answers questions, and Product or Offer markup to every product page.","Keep the marked-up text identical to the visible text."],"code":{"lang":"html","body":"<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [{\n    \"@type\": \"Question\",\n    \"name\": \"How long does delivery take?\",\n    \"acceptedAnswer\": { \"@type\": \"Answer\", \"text\": \"Two to four working days across India.\" }\n  }]\n}\n</script>"},"effortMinutes":30,"impact":4,"confidence":0.85,"docs":"https://developers.google.com/search/docs/appearance/structured-data/faqpage"},{"id":"ai.thin-content","pillar":"ai","severity":"medium","title":"Pages average 162 words, so there is little for an engine to quote","evidence":"Across 5 crawled pages the average is 162 words of visible text.","why":"AI answers quote a sentence or two that answers the question outright. Thin pages give an engine nothing to lift, so the answer comes from a competitor with a fuller page.","fix":["Give each important page a direct answer in the first 100 words.","Add the specifics people ask about: prices, delivery, sizes, timelines, locations."],"effortMinutes":60,"impact":3,"confidence":0.75},{"id":"ai.no-llms-txt","pillar":"ai","severity":"low","title":"No llms.txt","evidence":"A request to https://www.krillo.tech/llms.txt returns HTTP 404.","why":"llms.txt is an emerging convention that gives AI tools a short map of your site and what matters. It is cheap to add and harmless if a crawler ignores it.","fix":["Publish a plain-text llms.txt at the site root that links your key pages with one line each."],"code":{"lang":"txt","file":"/llms.txt","body":"# Your Business\n\n> One sentence on what you do.\n\n## Main pages\n- [Products](https://www.krillo.tech/products): What we sell and prices\n- [About](https://www.krillo.tech/about): Who we are\n- [Contact](https://www.krillo.tech/contact): How to reach us\n"},"effortMinutes":15,"impact":2,"confidence":0.6,"docs":"https://llmstxt.org/"},{"id":"search.duplicate-titles","pillar":"search","severity":"high","title":"1 title is shared by several pages","evidence":"\"krillo | website audit tool\" appears on 5 pages.","why":"Identical titles make pages compete with each other in search, and Google often picks the wrong one to show.","fix":["Write a distinct title for each page that names the specific thing on it."],"effortMinutes":20,"impact":4,"confidence":0.95,"pages":["/","/","/sample","/login","/login"]},{"id":"search.missing-canonical","pillar":"search","severity":"medium","title":"5 pages have no canonical tag","evidence":"No rel=\"canonical\" on: /, /, /sample, /login and 1 more.","why":"Without a canonical, tracking parameters and www/non-www variants get indexed as separate pages and split whatever ranking you have.","fix":["Add a self-referencing canonical to every page, using the absolute URL you want indexed."],"code":{"lang":"html","body":"<link rel=\"canonical\" href=\"https://yourdomain.com/exact-path\" />"},"effortMinutes":20,"impact":3,"confidence":0.9,"pages":["/","/","/sample","/login","/login"]},{"id":"search.weak-open-graph","pillar":"search","severity":"medium","title":"No social preview image on the homepage","evidence":"og:image is missing, so every share on WhatsApp, LinkedIn, Slack or X shows a bare link or a random image.","why":"Shared links are how a small brand gets passed around. A blank card cuts clicks on every share.","fix":["Add og:title, og:description and a 1200x630 og:image to the site layout.","Use a real screenshot or product photo, not a logo on white."],"code":{"lang":"html","body":"<meta property=\"og:title\" content=\"Your page title\" />\n<meta property=\"og:description\" content=\"One line that makes someone click.\" />\n<meta property=\"og:image\" content=\"https://www.krillo.tech/og.png\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" />"},"effortMinutes":20,"impact":3,"confidence":0.95},{"id":"speed.no-field-data","pillar":"speed","severity":"low","title":"Speed is measured from your files, not from visitor data","evidence":"Real-user field data needs a Google API key and enough traffic (no-api-key). Every speed number here was measured from what your page actually serves.","why":"Google only reports real-user data once a site has enough traffic, so a new or low-traffic site is judged on lab tests instead.","fix":["Nothing to fix. Treat the measured file sizes and blocking counts as the source of truth until field data exists."],"effortMinutes":0,"impact":1,"confidence":1},{"id":"trust.no-csp","pillar":"trust","severity":"medium","title":"No Content-Security-Policy","evidence":"content-security-policy is absent.","why":"CSP is the main defence that stops an injected script from stealing card details or session cookies. Every payment review asks about it.","fix":["Start in report-only mode with a policy that lists your real script and image sources, then enforce it."],"code":{"lang":"txt","body":"Content-Security-Policy-Report-Only: default-src 'self'; img-src 'self' data: https:; script-src 'self'"},"effortMinutes":60,"impact":3,"confidence":0.95},{"id":"trust.no-contact","pillar":"trust","severity":"medium","title":"No visible way to contact you","evidence":"No mailto or tel link and no contact page link was found on the homepage.","why":"A visitor who cannot find a phone number or email assumes the business is not real, and leaves without telling you.","fix":["Put a contact link in the header or footer, with a real email or phone number."],"effortMinutes":15,"impact":3,"confidence":0.8}],"facts":{"pagesFound":5,"pagesCrawled":5,"assetsScanned":11,"totalWeight":54610,"title":"Krillo | Website Audit Tool","description":"Mission-critical website audits with exact fixes.","tech":["Next.js","Vercel"],"psi":{"source":"lab","error":"no-api-key"},"robotsFound":true,"sitemapFound":true,"https":true}}
+{
+ "kind": "evidence",
+ "audit": {
+  "id": "sample",
+  "host": "nodejs.org",
+  "url": "https://nodejs.org/en",
+  "createdAt": "2026-12-12T18:29:43.049Z",
+  "isPublic": true,
+  "userId": null
+ },
+ "engineVersion": "2026.12.1",
+ "headline": "10 problems found, none critical.",
+ "verdict": "40 of 52 checks could be measured on this scan. The first thing to fix is 1 title is shared by several pages.",
+ "fetchRegion": "local",
+ "durationMs": 1390,
+ "pillars": [
+  {
+   "pillar": "ai",
+   "label": "AI visibility",
+   "state": "measured",
+   "total": 10,
+   "measured": 9,
+   "passed": 6,
+   "warned": 2,
+   "failed": 1,
+   "notApplicable": 1,
+   "unmeasured": []
+  },
+  {
+   "pillar": "search",
+   "label": "Search",
+   "state": "measured",
+   "total": 16,
+   "measured": 16,
+   "passed": 15,
+   "warned": 0,
+   "failed": 1,
+   "notApplicable": 0,
+   "unmeasured": []
+  },
+  {
+   "pillar": "speed",
+   "label": "Speed",
+   "state": "measured",
+   "total": 16,
+   "measured": 6,
+   "passed": 4,
+   "warned": 2,
+   "failed": 0,
+   "notApplicable": 5,
+   "unmeasured": [
+    {
+     "checkId": "speed.lcp-poor",
+     "status": "not_measured",
+     "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
+    },
+    {
+     "checkId": "speed.lcp-slow",
+     "status": "not_measured",
+     "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
+    },
+    {
+     "checkId": "speed.inp-slow",
+     "status": "not_measured",
+     "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
+    },
+    {
+     "checkId": "speed.cls-shift",
+     "status": "not_measured",
+     "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
+    },
+    {
+     "checkId": "speed.no-field-data",
+     "status": "not_measured",
+     "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
+    }
+   ]
+  },
+  {
+   "pillar": "trust",
+   "label": "Trust",
+   "state": "measured",
+   "total": 10,
+   "measured": 9,
+   "passed": 5,
+   "warned": 4,
+   "failed": 0,
+   "notApplicable": 1,
+   "unmeasured": []
+  }
+ ],
+ "checks": [
+  {
+   "id": "sample-c0",
+   "checkId": "ai.robots-blocks-all",
+   "pillar": "ai",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "robotsFound": true,
+    "blocksAll": false
+   },
+   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "catalog": {
+    "id": "ai.robots-blocks-all",
+    "version": 1,
+    "pillar": "ai",
+    "title": "robots.txt does not block every crawler",
+    "reads": "robots.txt at the site root",
+    "proves": "Whether the wildcard and Googlebot groups in robots.txt both disallow the homepage path.",
+    "doesNotProve": "Whether crawlers actually obey the file, or whether a firewall blocks them anyway.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c0-e0",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/robots.txt -> HTTP 200, 199 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    },
+    {
+     "id": "sample-c0-e1",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "User-Agent: *",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c1",
+   "checkId": "ai.robots-blocks-ai-bots",
+   "pillar": "ai",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "robotsFound": true,
+    "blocked": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "catalog": {
+    "id": "ai.robots-blocks-ai-bots",
+    "version": 1,
+    "pillar": "ai",
+    "title": "robots.txt lets the main AI crawlers in",
+    "reads": "robots.txt at the site root",
+    "proves": "Whether robots.txt disallows the homepage path for GPTBot, OAI-SearchBot, ClaudeBot or PerplexityBot.",
+    "doesNotProve": "Whether the site appears in AI answers. A rule for a training crawler (GPTBot) does not control the search crawler (OAI-SearchBot), and this check does not yet tell the two apart.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c1-e0",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/robots.txt -> HTTP 200, 199 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    },
+    {
+     "id": "sample-c1-e1",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "User-Agent: *",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    },
+    {
+     "id": "sample-c1-e2",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "User-Agent: *",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c2",
+   "checkId": "ai.firewall-blocks-ai",
+   "pillar": "ai",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "browserBytes": 512483,
+    "probes": [
+     {
+      "agent": "GPTBot",
+      "status": 200,
+      "bytes": 512483
+     },
+     {
+      "agent": "ClaudeBot",
+      "status": 200,
+      "bytes": 512483
+     }
+    ]
+   },
+   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "catalog": {
+    "id": "ai.firewall-blocks-ai",
+    "version": 1,
+    "pillar": "ai",
+    "title": "AI crawlers get the same homepage as a browser",
+    "reads": "The homepage fetched three times: as a browser, as GPTBot and as ClaudeBot",
+    "proves": "Whether the GPTBot or ClaudeBot request got an error, or under a quarter of the bytes a browser got.",
+    "doesNotProve": "What the real crawlers get from their own IP ranges. A CDN that verifies crawler IPs may treat our request differently from theirs.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c2-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c2-e1",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/ as GPTBot -> HTTP 200, 512483 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.315Z"
+    },
+    {
+     "id": "sample-c2-e2",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/ as ClaudeBot -> HTTP 200, 512483 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.315Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c3",
+   "checkId": "ai.content-not-in-html",
+   "pillar": "ai",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "words": 425,
+    "scripts": 31
+   },
+   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "catalog": {
+    "id": "ai.content-not-in-html",
+    "version": 1,
+    "pillar": "ai",
+    "title": "The homepage text is in the HTML",
+    "reads": "The homepage HTML as served, without running JavaScript",
+    "proves": "How many words of visible text the raw HTML contains (300 or more passes).",
+    "doesNotProve": "What the page shows after JavaScript runs. Crawlers that render JavaScript may see more.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c3-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "425 words of visible text in 512483 bytes of HTML, with 31 script tags",
+     "locator": {
+      "derived": "visible words in the served HTML, scripts and styles removed"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c3-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<body><div hidden=\"\"><!--$--><!--/$--></div><script>((a,b,c,d,e,f,g,h)=>{let i=document.documentElement,j=[\"light\",\"dark\"];function k(b){var c;(Array.isArray(a)?a:[a]).forEach(a=>{let c=\"class\"===a,d=c&&f?e.map(a=>f[a]||a):e;c?(i.classList.remove(...d),i.classList.add(f&&f[b]?f[b]:b)):i.setAttribute(a,b)}),c=b,h&&j.includes(c)&&(i.style.colorScheme=c)}if(d)k(d);else try{let a=localStorage.getItem(b)||c,d=g&&\"system\"===a?window.matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\":a;k",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c4",
+   "checkId": "ai.no-organization-schema",
+   "pillar": "ai",
+   "status": "fail",
+   "reason": null,
+   "value": {
+    "types": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "catalog": {
+    "id": "ai.no-organization-schema",
+    "version": 1,
+    "pillar": "ai",
+    "title": "Organization structured data is present",
+    "reads": "JSON-LD blocks in the HTML of every crawled page",
+    "proves": "Whether any crawled page declares an Organization, LocalBusiness, Corporation, Store, OnlineStore or ProfessionalService node.",
+    "doesNotProve": "That the markup is valid against Google's rules, or that the facts in it are correct. JSON-LD injected by JavaScript is not seen.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c4-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "/en: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c4-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "/en/download/alpha: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/download/alpha"
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c4-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "/en/blog/npm: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/blog/npm"
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c4-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "/en/blog/all/page/181: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c4-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "/en/blog/year-2022/page/9: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c5",
+   "checkId": "ai.schema-no-sameas",
+   "pillar": "ai",
+   "status": "not_applicable",
+   "reason": "No Organization structured data was found, so there is no sameAs property to check.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "catalog": {
+    "id": "ai.schema-no-sameas",
+    "version": 1,
+    "pillar": "ai",
+    "title": "Organization structured data links your other profiles",
+    "reads": "The Organization JSON-LD node found on the crawled pages",
+    "proves": "Whether the Organization node has a non-empty sameAs property.",
+    "doesNotProve": "That the linked profiles exist or belong to you.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c6",
+   "checkId": "ai.no-content-schema",
+   "pillar": "ai",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "types": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "catalog": {
+    "id": "ai.no-content-schema",
+    "version": 1,
+    "pillar": "ai",
+    "title": "Pages carry page-level structured data",
+    "reads": "JSON-LD blocks in the HTML of every crawled page",
+    "proves": "Whether any crawled page declares FAQPage, Article, BlogPosting, Product, HowTo, Recipe, Service or Offer.",
+    "doesNotProve": "That the markup matches the visible text or qualifies for rich results.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c6-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "/en: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c6-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "/en/download/alpha: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/download/alpha"
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c6-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "/en/blog/npm: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/blog/npm"
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c6-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "/en/blog/all/page/181: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c6-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "/en/blog/year-2022/page/9: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+     "locator": {
+      "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c7",
+   "checkId": "ai.thin-content",
+   "pillar": "ai",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "averageWords": 278,
+    "pages": 5
+   },
+   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "catalog": {
+    "id": "ai.thin-content",
+    "version": 1,
+    "pillar": "ai",
+    "title": "Pages have enough text to quote",
+    "reads": "The HTML of every crawled page",
+    "proves": "The average number of visible words per crawled page (300 or more passes).",
+    "doesNotProve": "Whether the text is useful or answers what people ask. Word count is a floor, not a quality measure.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c7-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "/en: 425 words of visible text",
+     "locator": {
+      "derived": "visible words in /en"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c7-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "/en/download/alpha: 321 words of visible text",
+     "locator": {
+      "derived": "visible words in /en/download/alpha"
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c7-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "/en/blog/npm: 228 words of visible text",
+     "locator": {
+      "derived": "visible words in /en/blog/npm"
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c7-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "/en/blog/all/page/181: 190 words of visible text",
+     "locator": {
+      "derived": "visible words in /en/blog/all/page/181"
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c7-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "/en/blog/year-2022/page/9: 228 words of visible text",
+     "locator": {
+      "derived": "visible words in /en/blog/year-2022/page/9"
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c8",
+   "checkId": "ai.no-llms-txt",
+   "pillar": "ai",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "found": true,
+    "bytes": 15010
+   },
+   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "catalog": {
+    "id": "ai.no-llms-txt",
+    "version": 1,
+    "pillar": "ai",
+    "title": "llms.txt is published",
+    "reads": "/llms.txt at the site root",
+    "proves": "Whether /llms.txt answers 200 with a text or markdown body over 40 characters.",
+    "doesNotProve": "That any AI system reads it. llms.txt is a convention, not a standard.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c8-e0",
+     "artefactId": null,
+     "kind": "llms_txt",
+     "source": "https://nodejs.org/llms.txt",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/llms.txt -> HTTP 200, 15010 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.252Z"
+    },
+    {
+     "id": "sample-c8-e1",
+     "artefactId": null,
+     "kind": "llms_txt",
+     "source": "https://nodejs.org/llms.txt",
+     "status": 200,
+     "excerpt": "# Node.js Documentation",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.252Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c9",
+   "checkId": "ai.noindex-pages",
+   "pillar": "ai",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "noindex": [],
+    "pages": 5
+   },
+   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "catalog": {
+    "id": "ai.noindex-pages",
+    "version": 1,
+    "pillar": "ai",
+    "title": "No crawled page tells crawlers to stay out",
+    "reads": "The robots meta tag on every crawled page",
+    "proves": "Which crawled pages carry noindex in a robots meta tag.",
+    "doesNotProve": "Anything about pages we did not crawl, or about an X-Robots-Tag response header.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c9-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<meta name=\"robots\" content=\"index, follow\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c9-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "<meta name=\"robots\" content=\"index, follow\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c9-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<meta name=\"robots\" content=\"index, follow\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c9-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<meta name=\"robots\" content=\"index, follow\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c9-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<meta name=\"robots\" content=\"index, follow\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c10",
+   "checkId": "search.missing-title",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "pages": 5,
+    "missing": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.421Z",
+   "catalog": {
+    "id": "search.missing-title",
+    "version": 1,
+    "pillar": "search",
+    "title": "Every page has a title",
+    "reads": "The title element of every crawled page",
+    "proves": "Which crawled pages have no title text.",
+    "doesNotProve": "What Google will show; it can rewrite titles.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c10-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<title>Node.js — Run JavaScript Everywhere</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c10-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "<title>Node.js — Download Node.js®</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c10-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c10-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c10-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c11",
+   "checkId": "search.title-too-long",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "titles": [
+     {
+      "path": "/en",
+      "length": 35
+     },
+     {
+      "path": "/en/download/alpha",
+      "length": 27
+     },
+     {
+      "path": "/en/blog/npm",
+      "length": 7
+     },
+     {
+      "path": "/en/blog/all/page/181",
+      "length": 7
+     },
+     {
+      "path": "/en/blog/year-2022/page/9",
+      "length": 7
+     }
+    ]
+   },
+   "measuredAt": "2026-12-12T18:29:44.423Z",
+   "catalog": {
+    "id": "search.title-too-long",
+    "version": 1,
+    "pillar": "search",
+    "title": "Titles fit in a search result",
+    "reads": "The title element of every crawled page",
+    "proves": "Which titles are longer than 65 characters.",
+    "doesNotProve": "Exact truncation. Google cuts by pixel width, not characters.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c11-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<title>Node.js — Run JavaScript Everywhere</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c11-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "<title>Node.js — Download Node.js®</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c11-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c11-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c11-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c12",
+   "checkId": "search.duplicate-titles",
+   "pillar": "search",
+   "status": "fail",
+   "reason": null,
+   "value": {
+    "pages": 5,
+    "duplicates": [
+     {
+      "title": "node.js",
+      "paths": [
+       "/en/blog/npm",
+       "/en/blog/all/page/181",
+       "/en/blog/year-2022/page/9"
+      ]
+     }
+    ]
+   },
+   "measuredAt": "2026-12-12T18:29:44.425Z",
+   "catalog": {
+    "id": "search.duplicate-titles",
+    "version": 1,
+    "pillar": "search",
+    "title": "Titles are unique",
+    "reads": "The title element of every crawled page",
+    "proves": "Which titles appear on more than one crawled page.",
+    "doesNotProve": "Duplicates among pages we did not crawl.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c12-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c12-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c12-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<title>Node.js</title>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c13",
+   "checkId": "search.missing-description",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "pages": 5,
+    "missing": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.425Z",
+   "catalog": {
+    "id": "search.missing-description",
+    "version": 1,
+    "pillar": "search",
+    "title": "Every page has a meta description",
+    "reads": "The meta description of every crawled page",
+    "proves": "Which crawled pages have no meta description.",
+    "doesNotProve": "What snippet Google shows; it often writes its own.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c13-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<meta name=\"description\" content=\"Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c13-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "<meta name=\"description\" content=\"Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c13-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<meta name=\"description\" content=\"Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c13-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<meta name=\"description\" content=\"Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c13-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<meta name=\"description\" content=\"Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c14",
+   "checkId": "search.missing-canonical",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "pages": 5,
+    "missing": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.425Z",
+   "catalog": {
+    "id": "search.missing-canonical",
+    "version": 1,
+    "pillar": "search",
+    "title": "Pages declare a canonical URL",
+    "reads": "The link rel=canonical tag of every crawled page",
+    "proves": "Which crawled pages have no canonical link.",
+    "doesNotProve": "That existing canonicals point at the right URL.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c14-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<link rel=\"canonical\" href=\"https://nodejs.org/en\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c14-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "<link rel=\"canonical\" href=\"https://nodejs.org/en/download/alpha\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c14-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<link rel=\"canonical\" href=\"https://nodejs.org/en/blog/npm\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c14-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<link rel=\"canonical\" href=\"https://nodejs.org/en/blog/all/page/181\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c14-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<link rel=\"canonical\" href=\"https://nodejs.org/en/blog/year-2022/page/9\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c15",
+   "checkId": "search.h1-problem",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "counts": [
+     {
+      "path": "/en",
+      "h1": 1
+     },
+     {
+      "path": "/en/download/alpha",
+      "h1": 1
+     },
+     {
+      "path": "/en/blog/npm",
+      "h1": 1
+     },
+     {
+      "path": "/en/blog/all/page/181",
+      "h1": 1
+     },
+     {
+      "path": "/en/blog/year-2022/page/9",
+      "h1": 1
+     }
+    ]
+   },
+   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "catalog": {
+    "id": "search.h1-problem",
+    "version": 1,
+    "pillar": "search",
+    "title": "Each page has exactly one H1",
+    "reads": "H1 elements in the HTML of every crawled page",
+    "proves": "Which crawled pages have zero or several H1 elements in the served HTML.",
+    "doesNotProve": "Headings added by JavaScript after load.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c15-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<h1 class=\"special\">Run JavaScript Everywhere</h1>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c15-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "<h1>Download Node.js®</h1>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c15-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "<h1>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c15-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "<h1>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c15-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "<h1>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c16",
+   "checkId": "search.no-robots",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "found": true
+   },
+   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "catalog": {
+    "id": "search.no-robots",
+    "version": 1,
+    "pillar": "search",
+    "title": "robots.txt is published",
+    "reads": "/robots.txt at the site root",
+    "proves": "Whether /robots.txt answers 200 with a non-empty body.",
+    "doesNotProve": "That its rules are what you intend; that is what the AI crawler checks look at.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c16-e0",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/robots.txt -> HTTP 200, 199 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    },
+    {
+     "id": "sample-c16-e1",
+     "artefactId": null,
+     "kind": "robots_txt",
+     "source": "https://nodejs.org/robots.txt",
+     "status": 200,
+     "excerpt": "User-Agent: *",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.251Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c17",
+   "checkId": "search.no-sitemap",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "found": true,
+    "url": "https://nodejs.org/sitemap.xml",
+    "urls": 1690
+   },
+   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "catalog": {
+    "id": "search.no-sitemap",
+    "version": 1,
+    "pillar": "search",
+    "title": "A sitemap can be read",
+    "reads": "Sitemaps declared in robots.txt, or /sitemap.xml and /sitemap_index.xml",
+    "proves": "Whether any of those URLs returned XML containing at least one loc entry.",
+    "doesNotProve": "That the sitemap lists every public page, or that Google has read it.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c17-e0",
+     "artefactId": null,
+     "kind": "sitemap",
+     "source": "https://nodejs.org/sitemap.xml",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/sitemap.xml -> HTTP 200, 1680927 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.497Z"
+    },
+    {
+     "id": "sample-c17-e1",
+     "artefactId": null,
+     "kind": "sitemap",
+     "source": "https://nodejs.org/sitemap.xml",
+     "status": 200,
+     "excerpt": "<loc>https://nodejs.org/en/download/alpha</loc>",
+     "locator": {
+      "line": 4
+     },
+     "capturedAt": "2026-12-12T18:29:43.497Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c18",
+   "checkId": "search.empty-sitemap",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "urls": 1690
+   },
+   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "catalog": {
+    "id": "search.empty-sitemap",
+    "version": 1,
+    "pillar": "search",
+    "title": "The sitemap lists pages",
+    "reads": "The sitemap that was found",
+    "proves": "Whether the sitemap yielded at least one page URL.",
+    "doesNotProve": "That the listed URLs are live or indexable.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c18-e0",
+     "artefactId": null,
+     "kind": "sitemap",
+     "source": "https://nodejs.org/sitemap.xml",
+     "status": 200,
+     "excerpt": "https://nodejs.org/sitemap.xml: 1690 page URLs listed",
+     "locator": {
+      "derived": "loc entries in the sitemap"
+     },
+     "capturedAt": "2026-12-12T18:29:43.497Z"
+    },
+    {
+     "id": "sample-c18-e1",
+     "artefactId": null,
+     "kind": "sitemap",
+     "source": "https://nodejs.org/sitemap.xml",
+     "status": 200,
+     "excerpt": "<loc>https://nodejs.org/en/download/alpha</loc>",
+     "locator": {
+      "line": 4
+     },
+     "capturedAt": "2026-12-12T18:29:43.497Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c19",
+   "checkId": "search.few-internal-links",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "internalLinks": 11
+   },
+   "measuredAt": "2026-12-12T18:29:44.433Z",
+   "catalog": {
+    "id": "search.few-internal-links",
+    "version": 1,
+    "pillar": "search",
+    "title": "The homepage links to your other pages",
+    "reads": "Anchor tags in the homepage HTML",
+    "proves": "How many distinct same-host links the homepage HTML contains (5 or more passes).",
+    "doesNotProve": "Links added by JavaScript, or how well the rest of the site is linked.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c19-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "11 distinct internal links in the homepage HTML",
+     "locator": {
+      "derived": "distinct same-host anchor hrefs in the homepage HTML"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c19-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<a class=\"HIXkoW_nodeIconWrapper\" aria-label=\"Home\" href=\"/en\">",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c19-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<a href=\"https://nodejs.org/learn\" class=\"EJ526G_navItem EJ526G_nav\"><span class=\"EJ526G_label\">Learn</span></a>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c19-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<a class=\"EJ526G_navItem EJ526G_nav\" href=\"/en/about\"><span class=\"EJ526G_label\">About</span></a>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c20",
+   "checkId": "search.broken-links",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "followed": 11,
+    "noResponse": 0,
+    "broken": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "catalog": {
+    "id": "search.broken-links",
+    "version": 1,
+    "pillar": "search",
+    "title": "Homepage links lead somewhere",
+    "reads": "Up to 14 internal links from the homepage, each requested once",
+    "proves": "Which of those links answered with an error status or no response.",
+    "doesNotProve": "Links beyond the first 14, or links on other pages. A one-off timeout can look like a broken link.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c20-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en",
+     "status": 206,
+     "excerpt": "GET https://nodejs.org/en -> HTTP 206, 512483 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.231Z"
+    },
+    {
+     "id": "sample-c20-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/learn",
+     "status": 206,
+     "excerpt": "GET https://nodejs.org/learn -> HTTP 206, 64967 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.232Z"
+    },
+    {
+     "id": "sample-c20-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/about",
+     "status": 206,
+     "excerpt": "GET https://nodejs.org/en/about -> HTTP 206, 304535 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.232Z"
+    },
+    {
+     "id": "sample-c20-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download",
+     "status": 206,
+     "excerpt": "GET https://nodejs.org/en/download -> HTTP 206, 298256 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.232Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c21",
+   "checkId": "search.weak-open-graph",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "ogTitle": true,
+    "ogImage": true
+   },
+   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "catalog": {
+    "id": "search.weak-open-graph",
+    "version": 1,
+    "pillar": "search",
+    "title": "Shared links get a preview card",
+    "reads": "og:title and og:image meta tags on the homepage",
+    "proves": "Whether the homepage declares both og:title and og:image.",
+    "doesNotProve": "That the image loads or looks right on each platform.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c21-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<meta property=\"og:title\" content=\"Node.js — Run JavaScript Everywhere\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c21-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<meta property=\"og:image\" content=\"https://nodejs.org/en/next-data/og/announcement/Node.js%20%E2%80%94%20Run%20JavaScript%20Everywhere\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c22",
+   "checkId": "search.redirect-chain",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "redirects": 1,
+    "chain": [
+     "https://nodejs.org/",
+     "https://nodejs.org/en"
+    ]
+   },
+   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "catalog": {
+    "id": "search.redirect-chain",
+    "version": 1,
+    "pillar": "search",
+    "title": "The homepage loads in at most one redirect",
+    "reads": "Each redirect hop when requesting the homepage",
+    "proves": "How many redirects happened before the homepage answered.",
+    "doesNotProve": "Redirect chains on other pages.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c22-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "1 redirect: https://nodejs.org/ -> https://nodejs.org/en",
+     "locator": {
+      "derived": "redirect hops followed for the homepage"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c22-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c23",
+   "checkId": "search.http-served",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "status": 308
+   },
+   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "catalog": {
+    "id": "search.http-served",
+    "version": 1,
+    "pillar": "search",
+    "title": "Plain http redirects to https",
+    "reads": "http:// version of the homepage, without following redirects",
+    "proves": "Whether the http:// homepage answered 200 instead of redirecting.",
+    "doesNotProve": "Behaviour on other paths or subdomains.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c23-e0",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "http://nodejs.org/",
+     "status": 308,
+     "excerpt": "GET http://nodejs.org/ -> HTTP 308, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.252Z"
+    },
+    {
+     "id": "sample-c23-e1",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "http://nodejs.org/",
+     "status": 308,
+     "excerpt": "location: https://nodejs.org/",
+     "locator": {
+      "header": "location"
+     },
+     "capturedAt": "2026-12-12T18:29:43.252Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c24",
+   "checkId": "search.no-lang",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "lang": "en-GB"
+   },
+   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "catalog": {
+    "id": "search.no-lang",
+    "version": 1,
+    "pillar": "search",
+    "title": "The page declares its language",
+    "reads": "The html element of the homepage",
+    "proves": "Whether the html element has a lang attribute.",
+    "doesNotProve": "That the declared language matches the content.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c24-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<html data-dpl-id=\"dpl_2wygupSJYsHFTFjFtm1RyUQPLxn1\" class=\"_3uH8Nq_variable pAAqPq_variable\" dir=\"ltr\" lang=\"en-GB\">",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c25",
+   "checkId": "search.no-viewport",
+   "pillar": "search",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "viewport": "width=device-width, initial-scale=1.0"
+   },
+   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "catalog": {
+    "id": "search.no-viewport",
+    "version": 1,
+    "pillar": "search",
+    "title": "The page is set up for phones",
+    "reads": "The meta viewport tag of the homepage",
+    "proves": "Whether the homepage declares a viewport meta tag.",
+    "doesNotProve": "That the layout actually works on a phone.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c25-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c26",
+   "checkId": "speed.lcp-poor",
+   "pillar": "speed",
+   "status": "not_measured",
+   "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "catalog": {
+    "id": "speed.lcp-poor",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Main content appears within 4 seconds",
+    "reads": "Google PageSpeed Insights for the homepage on mobile (real-user data when Google has it, otherwise a lab run)",
+    "proves": "Whether Largest Contentful Paint is over 4.0s.",
+    "doesNotProve": "Speed on desktop or on other pages. A lab run is one simulated load, not your visitors.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c26-e0",
+     "artefactId": null,
+     "kind": "psi_json",
+     "source": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance",
+     "status": 0,
+     "excerpt": "GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance -> no response (no-api-key)",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.049Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c27",
+   "checkId": "speed.lcp-slow",
+   "pillar": "speed",
+   "status": "not_measured",
+   "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "catalog": {
+    "id": "speed.lcp-slow",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Main content appears within 2.5 seconds",
+    "reads": "Google PageSpeed Insights for the homepage on mobile",
+    "proves": "Whether Largest Contentful Paint is between 2.5s and 4.0s.",
+    "doesNotProve": "Speed on desktop or on other pages.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c27-e0",
+     "artefactId": null,
+     "kind": "psi_json",
+     "source": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance",
+     "status": 0,
+     "excerpt": "GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance -> no response (no-api-key)",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.049Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c28",
+   "checkId": "speed.inp-slow",
+   "pillar": "speed",
+   "status": "not_measured",
+   "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "catalog": {
+    "id": "speed.inp-slow",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Taps respond within 200 ms",
+    "reads": "Google PageSpeed Insights real-user data for the homepage",
+    "proves": "Whether Interaction to Next Paint is over 200ms.",
+    "doesNotProve": "Anything when Google has no real-user data: lab runs cannot measure this, so the check is then not measured.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c28-e0",
+     "artefactId": null,
+     "kind": "psi_json",
+     "source": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance",
+     "status": 0,
+     "excerpt": "GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance -> no response (no-api-key)",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.049Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c29",
+   "checkId": "speed.cls-shift",
+   "pillar": "speed",
+   "status": "not_measured",
+   "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "catalog": {
+    "id": "speed.cls-shift",
+    "version": 1,
+    "pillar": "speed",
+    "title": "The page does not jump while loading",
+    "reads": "Google PageSpeed Insights for the homepage on mobile",
+    "proves": "Whether Cumulative Layout Shift is over 0.1.",
+    "doesNotProve": "Shifts caused by interaction later in the visit, when only lab data exists.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c29-e0",
+     "artefactId": null,
+     "kind": "psi_json",
+     "source": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance",
+     "status": 0,
+     "excerpt": "GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance -> no response (no-api-key)",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.049Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c30",
+   "checkId": "speed.slow-server",
+   "pillar": "speed",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "medianMs": 112,
+    "pages": 5
+   },
+   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "catalog": {
+    "id": "speed.slow-server",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Pages start arriving within 1.2 seconds",
+    "reads": "Response time of every crawled page, from our server to yours",
+    "proves": "The median time to fetch a crawled page's HTML (1200ms or less passes).",
+    "doesNotProve": "Server time for your visitors. Part of this number is the network distance from our server.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c30-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/download/alpha",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/en/download/alpha took 66ms",
+     "locator": {
+      "derived": "request start to last byte, from our server"
+     },
+     "capturedAt": "2026-12-12T18:29:43.642Z"
+    },
+    {
+     "id": "sample-c30-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/en/blog/year-2022/page/9 took 102ms",
+     "locator": {
+      "derived": "request start to last byte, from our server"
+     },
+     "capturedAt": "2026-12-12T18:29:43.738Z"
+    },
+    {
+     "id": "sample-c30-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/all/page/181",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/en/blog/all/page/181 took 112ms",
+     "locator": {
+      "derived": "request start to last byte, from our server"
+     },
+     "capturedAt": "2026-12-12T18:29:43.722Z"
+    },
+    {
+     "id": "sample-c30-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/en/blog/npm",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/en/blog/npm took 113ms",
+     "locator": {
+      "derived": "request start to last byte, from our server"
+     },
+     "capturedAt": "2026-12-12T18:29:43.710Z"
+    },
+    {
+     "id": "sample-c30-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/ took 197ms",
+     "locator": {
+      "derived": "request start to last byte, from our server"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c31",
+   "checkId": "speed.page-weight",
+   "pillar": "speed",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "totalBytes": 545963,
+    "htmlBytes": 512483,
+    "assetsSized": 2,
+    "assetsRequested": 24
+   },
+   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "catalog": {
+    "id": "speed.page-weight",
+    "version": 1,
+    "pillar": "speed",
+    "title": "The homepage weighs under 2.5 MB",
+    "reads": "Size headers of up to 28 assets referenced by the homepage, plus the HTML",
+    "proves": "The total bytes of the assets we could size, plus the HTML.",
+    "doesNotProve": "Assets loaded by JavaScript, or assets whose size the server did not report.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c31-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "Homepage HTML: 512483 bytes",
+     "locator": {
+      "derived": "bytes of the homepage HTML as received"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c31-e1",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/media/open_sans-s.p.1fv0ljb2xxwp5.woff2",
+     "status": 206,
+     "excerpt": "content-range: bytes 0-0/18668",
+     "locator": {
+      "header": "content-range"
+     },
+     "capturedAt": "2026-12-12T18:29:43.913Z"
+    },
+    {
+     "id": "sample-c31-e2",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/media/ibm_plex_mono-s.p.3b79ptryv7i2h.woff2",
+     "status": 206,
+     "excerpt": "content-range: bytes 0-0/14812",
+     "locator": {
+      "header": "content-range"
+     },
+     "capturedAt": "2026-12-12T18:29:43.912Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c32",
+   "checkId": "speed.heavy-images",
+   "pillar": "speed",
+   "status": "not_applicable",
+   "reason": "The homepage HTML references no images.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.heavy-images",
+    "version": 1,
+    "pillar": "speed",
+    "title": "No image is over 400 KB",
+    "reads": "Size headers of images referenced by the homepage",
+    "proves": "Which homepage images report more than 400 KB.",
+    "doesNotProve": "Images loaded by JavaScript or CSS.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c33",
+   "checkId": "speed.legacy-image-format",
+   "pillar": "speed",
+   "status": "not_applicable",
+   "reason": "The homepage HTML references no images.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.legacy-image-format",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Large images use a modern format",
+    "reads": "File extension and size of images referenced by the homepage",
+    "proves": "Which images over 150 KB are JPEG, PNG or GIF by extension.",
+    "doesNotProve": "What the server actually sends; some CDNs convert formats on the fly.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c34",
+   "checkId": "speed.no-compression",
+   "pillar": "speed",
+   "status": "not_applicable",
+   "reason": "Every external script and stylesheet is under 2 KB, so compression barely matters.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.no-compression",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Scripts and stylesheets are compressed",
+    "reads": "content-encoding response header of homepage scripts and stylesheets, requested with gzip, br and zstd accepted",
+    "proves": "Which scripts or stylesheets over 2 KB came back with no content-encoding.",
+    "doesNotProve": "Compression of the HTML itself or of other pages.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c35",
+   "checkId": "speed.weak-cache",
+   "pillar": "speed",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "checked": 2,
+    "weak": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.weak-cache",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Static files are cached for at least a day",
+    "reads": "cache-control response header of homepage assets",
+    "proves": "Which sized assets have no max-age or one under 86400 seconds (fewer than 3 passes).",
+    "doesNotProve": "CDN edge caching, which can differ from the header the browser sees.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c35-e0",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/media/ibm_plex_mono-s.p.3b79ptryv7i2h.woff2",
+     "status": 206,
+     "excerpt": "cache-control: public,max-age=31536000,immutable",
+     "locator": {
+      "header": "cache-control"
+     },
+     "capturedAt": "2026-12-12T18:29:43.912Z"
+    },
+    {
+     "id": "sample-c35-e1",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/media/open_sans-s.p.1fv0ljb2xxwp5.woff2",
+     "status": 206,
+     "excerpt": "cache-control: public,max-age=31536000,immutable",
+     "locator": {
+      "header": "cache-control"
+     },
+     "capturedAt": "2026-12-12T18:29:43.913Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c36",
+   "checkId": "speed.render-blocking",
+   "pillar": "speed",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "blockingScripts": 1,
+    "stylesheets": 4
+   },
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.render-blocking",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Few files block the first paint",
+    "reads": "Script and stylesheet tags in the homepage HTML",
+    "proves": "How many external scripts lack async, defer or type=module, plus how many stylesheets are linked (2 or fewer passes).",
+    "doesNotProve": "Whether those files actually delay paint; a small cached stylesheet costs little.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c36-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "1 blocking script tags and 4 stylesheet links in the homepage HTML",
+     "locator": {
+      "derived": "script tags without async/defer/module plus stylesheet links"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c36-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<script src=\"/_next/static/immutable/chunks/0c0hxoamwjsbw.js\" noModule=\"\">",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c36-e2",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/3yw064nwti5-2.css\" data-precedence=\"next\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c36-e3",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/3chmj2xy1nd4o.css\" data-precedence=\"next\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c36-e4",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/3y8cnrd-sqz5s.css\" data-precedence=\"next\"/>",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c37",
+   "checkId": "speed.third-party",
+   "pillar": "speed",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "thirdPartyHosts": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.third-party",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Few third-party domains load with the page",
+    "reads": "Hosts of assets referenced by the homepage HTML",
+    "proves": "How many distinct third-party hosts the homepage HTML references (8 or fewer passes).",
+    "doesNotProve": "Third parties loaded later by tag managers or scripts.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c37-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "0 third-party hosts: none",
+     "locator": {
+      "derived": "distinct hosts of assets referenced by the homepage HTML, other than the site itself"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c38",
+   "checkId": "speed.images-no-dimensions",
+   "pillar": "speed",
+   "status": "not_applicable",
+   "reason": "The homepage HTML has no img tags.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.images-no-dimensions",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Images reserve their space",
+    "reads": "img tags in the homepage HTML",
+    "proves": "How many img tags set neither width and height nor an aspect-ratio style (fewer than 2 passes).",
+    "doesNotProve": "Sizes set in a stylesheet, which this check cannot see.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c39",
+   "checkId": "speed.no-lazy-loading",
+   "pillar": "speed",
+   "status": "not_applicable",
+   "reason": "The homepage has 0 img tags; lazy loading matters from about six.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.no-lazy-loading",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Below-the-fold images load lazily",
+    "reads": "img tags in the homepage HTML",
+    "proves": "How many img tags declare neither loading nor fetchpriority, on pages with 6 or more images.",
+    "doesNotProve": "Which images are actually below the fold.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c40",
+   "checkId": "speed.large-html",
+   "pillar": "speed",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "htmlBytes": 512483
+   },
+   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "catalog": {
+    "id": "speed.large-html",
+    "version": 1,
+    "pillar": "speed",
+    "title": "The HTML document is under 120 KB",
+    "reads": "The homepage HTML as served",
+    "proves": "The byte size of the homepage HTML.",
+    "doesNotProve": "How fast it parses on a phone.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c40-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "Homepage HTML: 512483 bytes (500 KB)",
+     "locator": {
+      "derived": "bytes of the homepage HTML as received"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    },
+    {
+     "id": "sample-c40-e1",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c41",
+   "checkId": "speed.no-field-data",
+   "pillar": "speed",
+   "status": "not_measured",
+   "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "speed.no-field-data",
+    "version": 1,
+    "pillar": "speed",
+    "title": "Google's PageSpeed data could be read",
+    "reads": "Google PageSpeed Insights API response",
+    "proves": "Whether the PageSpeed request succeeded, and whether it held real-user data.",
+    "doesNotProve": "Anything about your site's speed by itself; it says which source the other speed checks used.",
+    "deterministic": false
+   },
+   "evidence": [
+    {
+     "id": "sample-c41-e0",
+     "artefactId": null,
+     "kind": "psi_json",
+     "source": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance",
+     "status": 0,
+     "excerpt": "GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fnodejs.org&strategy=mobile&category=performance -> no response (no-api-key)",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:43.049Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c42",
+   "checkId": "trust.no-hsts",
+   "pillar": "trust",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "hsts": "max-age=31536000; includeSubDomains; preload"
+   },
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.no-hsts",
+    "version": 1,
+    "pillar": "trust",
+    "title": "HSTS is sent",
+    "reads": "Homepage response headers",
+    "proves": "Whether a strict-transport-security header is present.",
+    "doesNotProve": "That the max-age is long enough or that the site is on the preload list.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c42-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "strict-transport-security: max-age=31536000; includeSubDomains; preload",
+     "locator": {
+      "header": "strict-transport-security"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c43",
+   "checkId": "trust.no-csp",
+   "pillar": "trust",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "csp": false,
+    "reportOnly": false
+   },
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.no-csp",
+    "version": 1,
+    "pillar": "trust",
+    "title": "A Content-Security-Policy is sent",
+    "reads": "Homepage response headers",
+    "proves": "Whether a content-security-policy header is present.",
+    "doesNotProve": "That the policy is strict enough to stop an injected script.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c43-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "No content-security-policy header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+     "locator": {
+      "headers": "all"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c44",
+   "checkId": "trust.no-nosniff",
+   "pillar": "trust",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "nosniff": "nosniff"
+   },
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.no-nosniff",
+    "version": 1,
+    "pillar": "trust",
+    "title": "nosniff is sent",
+    "reads": "Homepage response headers",
+    "proves": "Whether x-content-type-options is present.",
+    "doesNotProve": "Headers on other responses such as uploads.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c44-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "x-content-type-options: nosniff",
+     "locator": {
+      "header": "x-content-type-options"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c45",
+   "checkId": "trust.no-frame-protection",
+   "pillar": "trust",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "xFrameOptions": null,
+    "frameAncestors": false
+   },
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.no-frame-protection",
+    "version": 1,
+    "pillar": "trust",
+    "title": "The site cannot be framed by others",
+    "reads": "Homepage response headers",
+    "proves": "Whether x-frame-options or a CSP frame-ancestors rule is present.",
+    "doesNotProve": "Protection on the login or checkout pages specifically.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c45-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "No x-frame-options header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+     "locator": {
+      "headers": "all"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c46",
+   "checkId": "trust.mixed-content",
+   "pillar": "trust",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "insecure": []
+   },
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.mixed-content",
+    "version": 1,
+    "pillar": "trust",
+    "title": "Nothing loads over plain http",
+    "reads": "src and href attributes of scripts, images, frames and stylesheets in the homepage HTML",
+    "proves": "Which resources an https homepage loads from an http:// URL. Ordinary links to other sites are not counted.",
+    "doesNotProve": "Insecure URLs inside CSS files or loaded by JavaScript.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c46-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "No script, image, stylesheet or frame in the homepage HTML loads over http://",
+     "locator": {
+      "derived": "src and href attributes of loaded resources in the homepage HTML"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c47",
+   "checkId": "trust.exposed-files",
+   "pillar": "trust",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "probed": [
+     {
+      "path": "/.env",
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8"
+     },
+     {
+      "path": "/.git/config",
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8"
+     },
+     {
+      "path": "/package.json",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+     },
+     {
+      "path": "/.DS_Store",
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8"
+     }
+    ]
+   },
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.exposed-files",
+    "version": 1,
+    "pillar": "trust",
+    "title": "Private files are not readable",
+    "reads": "/.env, /.git/config, /package.json and /.DS_Store, one request each",
+    "proves": "Which of those paths answered 200 with a non-HTML content type.",
+    "doesNotProve": "What the file contains; we read only the status and type, never the body.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c47-e0",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "https://nodejs.org/.env",
+     "status": 403,
+     "excerpt": "GET https://nodejs.org/.env -> HTTP 403, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.133Z"
+    },
+    {
+     "id": "sample-c47-e1",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "https://nodejs.org/.git/config",
+     "status": 403,
+     "excerpt": "GET https://nodejs.org/.git/config -> HTTP 403, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.133Z"
+    },
+    {
+     "id": "sample-c47-e2",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "https://nodejs.org/package.json",
+     "status": 404,
+     "excerpt": "GET https://nodejs.org/package.json -> HTTP 404, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.134Z"
+    },
+    {
+     "id": "sample-c47-e3",
+     "artefactId": null,
+     "kind": "probe",
+     "source": "https://nodejs.org/.DS_Store",
+     "status": 403,
+     "excerpt": "GET https://nodejs.org/.DS_Store -> HTTP 403, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-12T18:29:44.134Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c48",
+   "checkId": "trust.cookie-flags",
+   "pillar": "trust",
+   "status": "not_applicable",
+   "reason": "The homepage response set no cookies.",
+   "value": null,
+   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "catalog": {
+    "id": "trust.cookie-flags",
+    "version": 1,
+    "pillar": "trust",
+    "title": "Cookies set by the homepage are Secure",
+    "reads": "set-cookie header on the homepage response",
+    "proves": "Whether a set-cookie header is present without the Secure attribute.",
+    "doesNotProve": "Cookies set later by JavaScript or on other pages.",
+    "deterministic": true
+   },
+   "evidence": []
+  },
+  {
+   "id": "sample-c49",
+   "checkId": "trust.no-contact",
+   "pillar": "trust",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "contactLink": null,
+    "mentionsContact": false
+   },
+   "measuredAt": "2026-12-12T18:29:44.438Z",
+   "catalog": {
+    "id": "trust.no-contact",
+    "version": 1,
+    "pillar": "trust",
+    "title": "There is a visible way to get in touch",
+    "reads": "Links and text in the homepage HTML",
+    "proves": "Whether the homepage has a mailto or tel link, or the word contact.",
+    "doesNotProve": "That the email or phone actually works.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c49-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "48 links on the homepage; none is mailto:, tel: or a contact page, and the word \"contact\" does not appear",
+     "locator": {
+      "derived": "anchor hrefs and visible text of the homepage"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c50",
+   "checkId": "trust.no-privacy",
+   "pillar": "trust",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "privacyLink": "https://privacy-policy.openjsf.org/"
+   },
+   "measuredAt": "2026-12-12T18:29:44.438Z",
+   "catalog": {
+    "id": "trust.no-privacy",
+    "version": 1,
+    "pillar": "trust",
+    "title": "A privacy policy is linked",
+    "reads": "Links and text in the homepage HTML",
+    "proves": "Whether the homepage links to a URL containing privacy, or mentions a privacy policy.",
+    "doesNotProve": "What the policy says or whether it is legally sufficient.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c50-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "<a href=\"https://privacy-policy.openjsf.org/\" class=\"EJ526G_navItem EJ526G_footer\"><span class=\"EJ526G_label\">Privacy Policy</span></a>",
+     "locator": {
+      "line": 68
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c51",
+   "checkId": "trust.no-cta",
+   "pillar": "trust",
+   "status": "warn",
+   "reason": null,
+   "value": {
+    "action": false
+   },
+   "measuredAt": "2026-12-12T18:29:44.438Z",
+   "catalog": {
+    "id": "trust.no-cta",
+    "version": 1,
+    "pillar": "trust",
+    "title": "The homepage offers a next step",
+    "reads": "Buttons, links and text in the homepage HTML",
+    "proves": "Whether the homepage HTML contains an action label such as buy, book, order, get started or contact.",
+    "doesNotProve": "That the next step is easy to find or works.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c51-e0",
+     "artefactId": null,
+     "kind": "http_response",
+     "source": "https://nodejs.org/",
+     "status": 200,
+     "excerpt": "No link or button label and no phrase in the homepage HTML matches buy, book, order, get started, contact or a quote",
+     "locator": {
+      "derived": "labels of links and buttons, and the visible text, of the homepage"
+     },
+     "capturedAt": "2026-12-12T18:29:43.050Z"
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "sample-f1",
+   "checkId": "ai.no-organization-schema",
+   "severity": "high",
+   "title": "No Organization schema, so machines have no facts about your business",
+   "measured": "None of the 5 pages crawled carries Organization or LocalBusiness structured data (JSON-LD types found: none).",
+   "why": "Search engines and AI assistants use Organization schema to confirm who you are, what you are called and where you are. Without it they guess, and often attribute your content to a competitor or a directory.",
+   "fix": [
+    "Add one JSON-LD block to the site layout so it appears on every page.",
+    "Fill name, url, logo, description, sameAs (your social and profile links) and address if you serve customers locally.",
+    "Validate with the Rich Results test."
+   ],
+   "code": {
+    "lang": "html",
+    "file": "<head> of your layout",
+    "body": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Organization\",\n  \"name\": \"Your Business Name\",\n  \"url\": \"https://nodejs.org\",\n  \"logo\": \"https://nodejs.org/logo.png\",\n  \"description\": \"One sentence on what you sell and to whom.\",\n  \"sameAs\": [\n    \"https://www.linkedin.com/company/your-handle\",\n    \"https://x.com/your-handle\"\n  ]\n}\n</script>"
+   },
+   "docs": "https://schema.org/Organization",
+   "effortMinutes": 20,
+   "pages": [],
+   "check": {
+    "id": "sample-c4",
+    "checkId": "ai.no-organization-schema",
+    "pillar": "ai",
+    "status": "fail",
+    "reason": null,
+    "value": {
+     "types": []
+    },
+    "measuredAt": "2026-12-12T18:29:44.418Z",
+    "catalog": {
+     "id": "ai.no-organization-schema",
+     "version": 1,
+     "pillar": "ai",
+     "title": "Organization structured data is present",
+     "reads": "JSON-LD blocks in the HTML of every crawled page",
+     "proves": "Whether any crawled page declares an Organization, LocalBusiness, Corporation, Store, OnlineStore or ProfessionalService node.",
+     "doesNotProve": "That the markup is valid against Google's rules, or that the facts in it are correct. JSON-LD injected by JavaScript is not seen.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c4-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "/en: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c4-e1",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/download/alpha",
+      "status": 200,
+      "excerpt": "/en/download/alpha: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/download/alpha"
+      },
+      "capturedAt": "2026-12-12T18:29:43.642Z"
+     },
+     {
+      "id": "sample-c4-e2",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/npm",
+      "status": 200,
+      "excerpt": "/en/blog/npm: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/blog/npm"
+      },
+      "capturedAt": "2026-12-12T18:29:43.710Z"
+     },
+     {
+      "id": "sample-c4-e3",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/all/page/181",
+      "status": 200,
+      "excerpt": "/en/blog/all/page/181: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
+      },
+      "capturedAt": "2026-12-12T18:29:43.722Z"
+     },
+     {
+      "id": "sample-c4-e4",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/year-2022/page/9",
+      "status": 200,
+      "excerpt": "/en/blog/year-2022/page/9: 0 JSON-LD blocks, types none; no Organization or LocalBusiness node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
+      },
+      "capturedAt": "2026-12-12T18:29:43.738Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f0",
+   "checkId": "search.duplicate-titles",
+   "severity": "high",
+   "title": "1 title is shared by several pages",
+   "measured": "\"node.js\" appears on 3 pages.",
+   "why": "Identical titles make pages compete with each other in search, and Google often picks the wrong one to show.",
+   "fix": [
+    "Write a distinct title for each page that names the specific thing on it."
+   ],
+   "code": null,
+   "docs": null,
+   "effortMinutes": 20,
+   "pages": [
+    "/en/blog/npm",
+    "/en/blog/all/page/181",
+    "/en/blog/year-2022/page/9"
+   ],
+   "check": {
+    "id": "sample-c12",
+    "checkId": "search.duplicate-titles",
+    "pillar": "search",
+    "status": "fail",
+    "reason": null,
+    "value": {
+     "pages": 5,
+     "duplicates": [
+      {
+       "title": "node.js",
+       "paths": [
+        "/en/blog/npm",
+        "/en/blog/all/page/181",
+        "/en/blog/year-2022/page/9"
+       ]
+      }
+     ]
+    },
+    "measuredAt": "2026-12-12T18:29:44.425Z",
+    "catalog": {
+     "id": "search.duplicate-titles",
+     "version": 1,
+     "pillar": "search",
+     "title": "Titles are unique",
+     "reads": "The title element of every crawled page",
+     "proves": "Which titles appear on more than one crawled page.",
+     "doesNotProve": "Duplicates among pages we did not crawl.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c12-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/npm",
+      "status": 200,
+      "excerpt": "<title>Node.js</title>",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.710Z"
+     },
+     {
+      "id": "sample-c12-e1",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/all/page/181",
+      "status": 200,
+      "excerpt": "<title>Node.js</title>",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.722Z"
+     },
+     {
+      "id": "sample-c12-e2",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/year-2022/page/9",
+      "status": 200,
+      "excerpt": "<title>Node.js</title>",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.738Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f2",
+   "checkId": "ai.no-content-schema",
+   "severity": "medium",
+   "title": "No page-level schema: nothing marks your pages as answers, products or articles",
+   "measured": "Across 5 pages, none carries FAQPage, Article, Product or HowTo markup.",
+   "why": "Answer engines lift the passage that is clearly marked as the answer. FAQ and Article markup is the difference between being quoted with a link and being ignored.",
+   "fix": [
+    "Add FAQPage markup to any page that answers questions, and Product or Offer markup to every product page.",
+    "Keep the marked-up text identical to the visible text."
+   ],
+   "code": {
+    "lang": "html",
+    "body": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [{\n    \"@type\": \"Question\",\n    \"name\": \"How long does delivery take?\",\n    \"acceptedAnswer\": { \"@type\": \"Answer\", \"text\": \"Two to four working days across India.\" }\n  }]\n}\n</script>"
+   },
+   "docs": "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
+   "effortMinutes": 30,
+   "pages": [],
+   "check": {
+    "id": "sample-c6",
+    "checkId": "ai.no-content-schema",
+    "pillar": "ai",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "types": []
+    },
+    "measuredAt": "2026-12-12T18:29:44.418Z",
+    "catalog": {
+     "id": "ai.no-content-schema",
+     "version": 1,
+     "pillar": "ai",
+     "title": "Pages carry page-level structured data",
+     "reads": "JSON-LD blocks in the HTML of every crawled page",
+     "proves": "Whether any crawled page declares FAQPage, Article, BlogPosting, Product, HowTo, Recipe, Service or Offer.",
+     "doesNotProve": "That the markup matches the visible text or qualifies for rich results.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c6-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "/en: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c6-e1",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/download/alpha",
+      "status": 200,
+      "excerpt": "/en/download/alpha: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/download/alpha"
+      },
+      "capturedAt": "2026-12-12T18:29:43.642Z"
+     },
+     {
+      "id": "sample-c6-e2",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/npm",
+      "status": 200,
+      "excerpt": "/en/blog/npm: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/blog/npm"
+      },
+      "capturedAt": "2026-12-12T18:29:43.710Z"
+     },
+     {
+      "id": "sample-c6-e3",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/all/page/181",
+      "status": 200,
+      "excerpt": "/en/blog/all/page/181: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
+      },
+      "capturedAt": "2026-12-12T18:29:43.722Z"
+     },
+     {
+      "id": "sample-c6-e4",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/year-2022/page/9",
+      "status": 200,
+      "excerpt": "/en/blog/year-2022/page/9: 0 JSON-LD blocks, types none; no FAQPage, Article, Product or HowTo node",
+      "locator": {
+       "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
+      },
+      "capturedAt": "2026-12-12T18:29:43.738Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f8",
+   "checkId": "ai.thin-content",
+   "severity": "medium",
+   "title": "Pages average 278 words, so there is little for an engine to quote",
+   "measured": "Across 5 crawled pages the average is 278 words of visible text.",
+   "why": "AI answers quote a sentence or two that answers the question outright. Thin pages give an engine nothing to lift, so the answer comes from a competitor with a fuller page.",
+   "fix": [
+    "Give each important page a direct answer in the first 100 words.",
+    "Add the specifics people ask about: prices, delivery, sizes, timelines, locations."
+   ],
+   "code": null,
+   "docs": null,
+   "effortMinutes": 60,
+   "pages": [],
+   "check": {
+    "id": "sample-c7",
+    "checkId": "ai.thin-content",
+    "pillar": "ai",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "averageWords": 278,
+     "pages": 5
+    },
+    "measuredAt": "2026-12-12T18:29:44.418Z",
+    "catalog": {
+     "id": "ai.thin-content",
+     "version": 1,
+     "pillar": "ai",
+     "title": "Pages have enough text to quote",
+     "reads": "The HTML of every crawled page",
+     "proves": "The average number of visible words per crawled page (300 or more passes).",
+     "doesNotProve": "Whether the text is useful or answers what people ask. Word count is a floor, not a quality measure.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c7-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "/en: 425 words of visible text",
+      "locator": {
+       "derived": "visible words in /en"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c7-e1",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/download/alpha",
+      "status": 200,
+      "excerpt": "/en/download/alpha: 321 words of visible text",
+      "locator": {
+       "derived": "visible words in /en/download/alpha"
+      },
+      "capturedAt": "2026-12-12T18:29:43.642Z"
+     },
+     {
+      "id": "sample-c7-e2",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/npm",
+      "status": 200,
+      "excerpt": "/en/blog/npm: 228 words of visible text",
+      "locator": {
+       "derived": "visible words in /en/blog/npm"
+      },
+      "capturedAt": "2026-12-12T18:29:43.710Z"
+     },
+     {
+      "id": "sample-c7-e3",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/all/page/181",
+      "status": 200,
+      "excerpt": "/en/blog/all/page/181: 190 words of visible text",
+      "locator": {
+       "derived": "visible words in /en/blog/all/page/181"
+      },
+      "capturedAt": "2026-12-12T18:29:43.722Z"
+     },
+     {
+      "id": "sample-c7-e4",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/en/blog/year-2022/page/9",
+      "status": 200,
+      "excerpt": "/en/blog/year-2022/page/9: 228 words of visible text",
+      "locator": {
+       "derived": "visible words in /en/blog/year-2022/page/9"
+      },
+      "capturedAt": "2026-12-12T18:29:43.738Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f9",
+   "checkId": "speed.large-html",
+   "severity": "medium",
+   "title": "The HTML itself is 500 KB",
+   "measured": "The homepage document is 500 KB before any asset is fetched.",
+   "why": "A large document delays the first paint and usually means content is being inlined that should be fetched or rendered on the server.",
+   "fix": [
+    "Move inline data to a JSON endpoint or an island that loads after paint.",
+    "Check for inlined base64 images in the HTML."
+   ],
+   "code": null,
+   "docs": null,
+   "effortMinutes": 45,
+   "pages": [],
+   "check": {
+    "id": "sample-c40",
+    "checkId": "speed.large-html",
+    "pillar": "speed",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "htmlBytes": 512483
+    },
+    "measuredAt": "2026-12-12T18:29:44.436Z",
+    "catalog": {
+     "id": "speed.large-html",
+     "version": 1,
+     "pillar": "speed",
+     "title": "The HTML document is under 120 KB",
+     "reads": "The homepage HTML as served",
+     "proves": "The byte size of the homepage HTML.",
+     "doesNotProve": "How fast it parses on a phone.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c40-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "Homepage HTML: 512483 bytes (500 KB)",
+      "locator": {
+       "derived": "bytes of the homepage HTML as received"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c40-e1",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+      "locator": {
+       "status": true
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f5",
+   "checkId": "speed.render-blocking",
+   "severity": "medium",
+   "title": "5 files block the first paint",
+   "measured": "1 script tags without async or defer, plus 4 stylesheets.",
+   "why": "A blocking file in the head means the browser draws nothing until it has downloaded and parsed it.",
+   "fix": [
+    "Add defer to scripts that are not needed for the first paint.",
+    "Inline the small critical CSS and load the rest without blocking."
+   ],
+   "code": {
+    "lang": "html",
+    "body": "<script src=\"/app.js\" defer></script>"
+   },
+   "docs": null,
+   "effortMinutes": 30,
+   "pages": [],
+   "check": {
+    "id": "sample-c36",
+    "checkId": "speed.render-blocking",
+    "pillar": "speed",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "blockingScripts": 1,
+     "stylesheets": 4
+    },
+    "measuredAt": "2026-12-12T18:29:44.436Z",
+    "catalog": {
+     "id": "speed.render-blocking",
+     "version": 1,
+     "pillar": "speed",
+     "title": "Few files block the first paint",
+     "reads": "Script and stylesheet tags in the homepage HTML",
+     "proves": "How many external scripts lack async, defer or type=module, plus how many stylesheets are linked (2 or fewer passes).",
+     "doesNotProve": "Whether those files actually delay paint; a small cached stylesheet costs little.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c36-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "1 blocking script tags and 4 stylesheet links in the homepage HTML",
+      "locator": {
+       "derived": "script tags without async/defer/module plus stylesheet links"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c36-e1",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "<script src=\"/_next/static/immutable/chunks/0c0hxoamwjsbw.js\" noModule=\"\">",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c36-e2",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "<link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/3yw064nwti5-2.css\" data-precedence=\"next\"/>",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c36-e3",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "<link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/3chmj2xy1nd4o.css\" data-precedence=\"next\"/>",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     },
+     {
+      "id": "sample-c36-e4",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "<link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/3y8cnrd-sqz5s.css\" data-precedence=\"next\"/>",
+      "locator": {
+       "line": 1
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f3",
+   "checkId": "trust.no-contact",
+   "severity": "medium",
+   "title": "No visible way to contact you",
+   "measured": "No mailto or tel link and no contact page link was found on the homepage.",
+   "why": "A visitor who cannot find a phone number or email assumes the business is not real, and leaves without telling you.",
+   "fix": [
+    "Put a contact link in the header or footer, with a real email or phone number."
+   ],
+   "code": null,
+   "docs": null,
+   "effortMinutes": 15,
+   "pages": [],
+   "check": {
+    "id": "sample-c49",
+    "checkId": "trust.no-contact",
+    "pillar": "trust",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "contactLink": null,
+     "mentionsContact": false
+    },
+    "measuredAt": "2026-12-12T18:29:44.438Z",
+    "catalog": {
+     "id": "trust.no-contact",
+     "version": 1,
+     "pillar": "trust",
+     "title": "There is a visible way to get in touch",
+     "reads": "Links and text in the homepage HTML",
+     "proves": "Whether the homepage has a mailto or tel link, or the word contact.",
+     "doesNotProve": "That the email or phone actually works.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c49-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "48 links on the homepage; none is mailto:, tel: or a contact page, and the word \"contact\" does not appear",
+      "locator": {
+       "derived": "anchor hrefs and visible text of the homepage"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f7",
+   "checkId": "trust.no-csp",
+   "severity": "medium",
+   "title": "No Content-Security-Policy",
+   "measured": "content-security-policy is absent.",
+   "why": "CSP is the main defence that stops an injected script from stealing card details or session cookies. Every payment review asks about it.",
+   "fix": [
+    "Start in report-only mode with a policy that lists your real script and image sources, then enforce it."
+   ],
+   "code": {
+    "lang": "txt",
+    "body": "Content-Security-Policy-Report-Only: default-src 'self'; img-src 'self' data: https:; script-src 'self'"
+   },
+   "docs": null,
+   "effortMinutes": 60,
+   "pages": [],
+   "check": {
+    "id": "sample-c43",
+    "checkId": "trust.no-csp",
+    "pillar": "trust",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "csp": false,
+     "reportOnly": false
+    },
+    "measuredAt": "2026-12-12T18:29:44.437Z",
+    "catalog": {
+     "id": "trust.no-csp",
+     "version": 1,
+     "pillar": "trust",
+     "title": "A Content-Security-Policy is sent",
+     "reads": "Homepage response headers",
+     "proves": "Whether a content-security-policy header is present.",
+     "doesNotProve": "That the policy is strict enough to stop an injected script.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c43-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "No content-security-policy header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+      "locator": {
+       "headers": "all"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f6",
+   "checkId": "trust.no-cta",
+   "severity": "medium",
+   "title": "No clear next step on the homepage",
+   "measured": "No button or link with an action label (buy, book, order, get a quote, contact) was found in the homepage HTML.",
+   "why": "Traffic without a next step is wasted. One obvious action per page is the difference between a visit and an enquiry.",
+   "fix": [
+    "Add one primary button above the fold that says what happens next, and repeat it at the end of the page."
+   ],
+   "code": null,
+   "docs": null,
+   "effortMinutes": 30,
+   "pages": [],
+   "check": {
+    "id": "sample-c51",
+    "checkId": "trust.no-cta",
+    "pillar": "trust",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "action": false
+    },
+    "measuredAt": "2026-12-12T18:29:44.438Z",
+    "catalog": {
+     "id": "trust.no-cta",
+     "version": 1,
+     "pillar": "trust",
+     "title": "The homepage offers a next step",
+     "reads": "Buttons, links and text in the homepage HTML",
+     "proves": "Whether the homepage HTML contains an action label such as buy, book, order, get started or contact.",
+     "doesNotProve": "That the next step is easy to find or works.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c51-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "No link or button label and no phrase in the homepage HTML matches buy, book, order, get started, contact or a quote",
+      "locator": {
+       "derived": "labels of links and buttons, and the visible text, of the homepage"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sample-f4",
+   "checkId": "trust.no-frame-protection",
+   "severity": "medium",
+   "title": "The site can be framed by any other site",
+   "measured": "Neither x-frame-options nor a CSP frame-ancestors rule is present.",
+   "why": "Framing is how clickjacking works: your login or checkout is placed invisibly inside another page so a tap lands on your button.",
+   "fix": [
+    "Send X-Frame-Options: SAMEORIGIN, or frame-ancestors in the CSP."
+   ],
+   "code": {
+    "lang": "txt",
+    "body": "X-Frame-Options: SAMEORIGIN"
+   },
+   "docs": null,
+   "effortMinutes": 10,
+   "pages": [],
+   "check": {
+    "id": "sample-c45",
+    "checkId": "trust.no-frame-protection",
+    "pillar": "trust",
+    "status": "warn",
+    "reason": null,
+    "value": {
+     "xFrameOptions": null,
+     "frameAncestors": false
+    },
+    "measuredAt": "2026-12-12T18:29:44.437Z",
+    "catalog": {
+     "id": "trust.no-frame-protection",
+     "version": 1,
+     "pillar": "trust",
+     "title": "The site cannot be framed by others",
+     "reads": "Homepage response headers",
+     "proves": "Whether x-frame-options or a CSP frame-ancestors rule is present.",
+     "doesNotProve": "Protection on the login or checkout pages specifically.",
+     "deterministic": true
+    },
+    "evidence": [
+     {
+      "id": "sample-c45-e0",
+      "artefactId": null,
+      "kind": "http_response",
+      "source": "https://nodejs.org/",
+      "status": 200,
+      "excerpt": "No x-frame-options header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+      "locator": {
+       "headers": "all"
+      },
+      "capturedAt": "2026-12-12T18:29:43.050Z"
+     }
+    ]
+   }
+  }
+ ]
+}

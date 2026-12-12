@@ -25,13 +25,7 @@ export default async function DashboardPage() {
         faviconUrl: true,
         status: true,
         progress: true,
-        overallScore: true,
-        performanceScore: true,
-        seoScore: true,
-        securityScore: true,
-        uxScore: true,
-        accessibilityScore: true,
-        technicalScore: true,
+        engineVersion: true,
         targetTitle: true,
         techStack: true,
         isPublic: true,
@@ -45,16 +39,27 @@ export default async function DashboardPage() {
     }),
   ]);
 
-  // Compute stats
-  const completedAudits = audits.filter((a) => a.status === "complete");
-  const avgScore = completedAudits.length
-    ? Math.round(completedAudits.reduce((s, a) => s + a.overallScore, 0) / completedAudits.length)
-    : 0;
+  // Per audit: how many of its checks were measured and how many passed, counted
+  // from the stored results. Older audits kept no results and say so.
+  const counts = await prisma.checkResult.groupBy({
+    by: ["auditId", "status"],
+    where: { auditId: { in: audits.filter((a) => a.engineVersion).map((a) => a.id) } },
+    _count: { _all: true },
+  });
+  const tally = new Map<string, { passed: number; measured: number }>();
+  for (const c of counts) {
+    const t = tally.get(c.auditId) ?? { passed: 0, measured: 0 };
+    if (c.status === "pass") t.passed += c._count._all;
+    if (c.status === "pass" || c.status === "warn" || c.status === "fail") t.measured += c._count._all;
+    tally.set(c.auditId, t);
+  }
+
   const totalIssues = audits.reduce((s, a) => s + (a._count?.issues ?? 0), 0);
   const runningAudits = audits.filter((a) => ["running", "pending"].includes(displayStatus(a)));
 
-  const serialized = audits.map((a) => ({
+  const serialized = audits.map(({ engineVersion, ...a }) => ({
     ...a,
+    checks: engineVersion ? tally.get(a.id) ?? { passed: 0, measured: 0 } : null,
     stalled: isStalled(a),
     displayStatus: displayStatus(a),
     techStack: a.techStack as Record<string, string> | null,
@@ -75,7 +80,6 @@ export default async function DashboardPage() {
       audits={serialized}
       stats={{
         total: audits.length,
-        avgScore,
         totalIssues,
         running: runningAudits.length,
       }}

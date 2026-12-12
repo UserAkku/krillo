@@ -52,69 +52,82 @@ model Session {
 }
 
 model Audit {
-  id                 String    @id @default(cuid())
-  userId             String?
-  url                String
-  hostname           String
-  faviconUrl         String?
-  screenshotUrl      String?   // desktop screenshot URL/base64 key
-  mobileScreenshotUrl String?  // mobile screenshot
-  isPublic           Boolean   @default(false)
-  isGuest            Boolean   @default(false)
-  
+  id                  String  @id @default(cuid())
+  userId              String?
+  url                 String
+  hostname            String
+  faviconUrl          String?
+  screenshotUrl       String? // desktop screenshot URL/base64 key
+  mobileScreenshotUrl String? // mobile screenshot
+  isPublic            Boolean @default(false)
+  isGuest             Boolean @default(false)
+
   // Job queue fields
-  status             String    @default("pending") // pending | running | complete | error
-  progress           Int       @default(0)         // 0-100 percent
-  jobStartedAt       DateTime?
-  jobCompletedAt     DateTime?
-  currentStep        String?                        // which analyzer is running
-  
-  // Scores
-  overallScore       Int       @default(0)
-  performanceScore   Int       @default(0)
-  seoScore           Int       @default(0)
-  securityScore      Int       @default(0)
-  uxScore            Int       @default(0)
-  accessibilityScore Int       @default(0)
-  technicalScore     Int       @default(0)
-  
+  status         String    @default("pending") // pending | running | complete | error
+  progress       Int       @default(0) // 0-100 percent
+  jobStartedAt   DateTime?
+  jobCompletedAt DateTime?
+  currentStep    String? // which analyzer is running
+
+  // Legacy 0-100 scores. Null on every scan from the evidence engine: a number
+  // that no named check produced is never stored, so it can never be shown.
+  overallScore       Int?
+  performanceScore   Int?
+  seoScore           Int?
+  securityScore      Int?
+  uxScore            Int?
+  accessibilityScore Int?
+  technicalScore     Int?
+
+  // Evidence engine. Set only on scans whose every result is in CheckResult.
+  engineVersion String?
+  summary       Json? // headline, verdict, timing, fetch region, facts
+
   // Rich data blobs per category
-  performanceData    Json?
-  seoData            Json?
-  securityData       Json?
-  uxData             Json?
-  accessibilityData  Json?
-  technicalData      Json?
-  
+  performanceData   Json?
+  seoData           Json?
+  securityData      Json?
+  uxData            Json?
+  accessibilityData Json?
+  technicalData     Json?
+
   // Metadata
-  targetTitle        String?   // page title of audited URL
-  targetDescription  String?   // meta description
-  techStack          Json?     // detected technology stack
-  
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  user               User?     @relation(fields: [userId], references: [id])
-  issues             Issue[]
-  checkResults       CheckResult[]
-  artefacts          Artefact[]
+  targetTitle       String? // page title of audited URL
+  targetDescription String? // meta description
+  techStack         Json? // detected technology stack
+
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User?         @relation(fields: [userId], references: [id])
+  issues       Issue[]
+  checkResults CheckResult[]
+  artefacts    Artefact[]
+  jobs         ScanJob[]
 }
 
 model Issue {
-  id            String  @id @default(cuid())
+  id            String       @id @default(cuid())
   auditId       String
   category      String
-  severity      String  // critical | medium | low
+  severity      String // critical | medium | low
   title         String
-  description   String  @db.Text
-  fixSuggestion String  @db.Text
-  impact        String? @db.Text
+  description   String       @db.Text
+  fixSuggestion String       @db.Text
+  impact        String?      @db.Text
   effort        String?
   learnMoreUrl  String? // link to docs/reference for this issue
-  audit         Audit   @relation(fields: [auditId], references: [id], onDelete: Cascade)
-  
+  // The check result this finding was concluded from. Required for new rows (a
+  // database trigger refuses a finding whose result has no artefact evidence).
+  checkId       String?
+  checkResultId String?
+  detail        Json? // evidence sentence, why, fix steps, code, docs, effort, pages
+  audit         Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  checkResult   CheckResult? @relation(fields: [checkResultId], references: [id], onDelete: Cascade)
+
   @@index([auditId])
   @@index([category])
   @@index([severity])
+  @@index([checkResultId])
 }
 
 model VerificationToken {
@@ -143,35 +156,47 @@ model ProNotification {
   createdAt DateTime @default(now())
 }
 
-
 // ---------- evidence model ----------
 // No number reaches a report without a named check and the raw evidence that
 // check captured. A finding is a conclusion; these rows are its proof.
 
+// The check catalogue (check_catalog), mirrored from schema/check-catalog.json.
 model CheckDefinition {
-  id        String   @id // stable check id, e.g. "ai.robots-blocks-ai"
-  pillar    String
-  label     String
-  measures  String   @db.Text
-  reads     String   @db.Text
-  createdAt DateTime @default(now())
+  id            String   @id // stable check id, e.g. "ai.robots-blocks-ai-bots"
+  version       Int      @default(1)
+  pillar        String
+  label         String // the catalogue title
+  measures      String   @db.Text // what a result proves
+  reads         String   @db.Text
+  doesNotProve  String?  @db.Text
+  deterministic Boolean  @default(true)
+  createdAt     DateTime @default(now())
 
   results CheckResult[]
 }
 
+// check_results: one row per catalogue check per scan.
 model CheckResult {
-  id         String   @id @default(cuid())
-  auditId    String
-  checkId    String
-  pillar     String
-  status     String   @default("measured") // measured | not_measured
-  conclusion String // pass | fail | warn
-  summary    String?  @db.Text
-  measuredAt DateTime @default(now())
+  id                String   @id @default(cuid())
+  auditId           String
+  checkId           String
+  checkVersion      Int?
+  pillar            String
+  // pass | fail | warn | info | not_applicable | not_measured | error
+  // (rows written before the evidence engine say "measured" and use conclusion)
+  status            String   @default("not_measured")
+  conclusion        String?
+  value             Json?
+  notMeasuredReason String?  @db.Text
+  severity          String?
+  confidence        Float?
+  summary           String?  @db.Text
+  measuredAt        DateTime @default(now())
 
-  audit    Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  audit    Audit           @relation(fields: [auditId], references: [id], onDelete: Cascade)
   check    CheckDefinition @relation(fields: [checkId], references: [id])
   evidence EvidenceRef[]
+  issues   Issue[]
 
   @@index([auditId])
   @@index([checkId])
@@ -186,27 +211,87 @@ model EvidenceRef {
   status        Int?
   bytes         Int?
   excerpt       String?  @db.Text
+  // Where in the artefact: {line} | {header} | {headers:"all"} | {status:true} | {json_pointer} | {derived}
+  locator       Json?
   capturedAt    DateTime @default(now())
+  // Required for new rows (CHECK constraint); older rows predate stored artefacts.
   artefactId    String?
 
   checkResult CheckResult @relation(fields: [checkResultId], references: [id], onDelete: Cascade)
-  artefact    Artefact?   @relation(fields: [artefactId], references: [id], onDelete: SetNull)
+  artefact    Artefact?   @relation(fields: [artefactId], references: [id], onDelete: Cascade)
 
   @@index([checkResultId])
 }
 
+// artefacts: one raw thing a scan read, exactly as received.
 model Artefact {
-  id         String   @id @default(cuid())
-  auditId    String
-  kind       String // html | headers | psi-json | screenshot
-  source     String   @db.Text
-  hash       String?
-  bytes      Int?
-  content    String?  @db.Text
-  capturedAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  auditId         String
+  kind            String // http_response | robots_txt | sitemap | llms_txt | asset_head | probe | psi_json
+  source          String   @db.Text // the requested URL
+  finalUrl        String?  @db.Text
+  requestMethod   String?
+  userAgent       String?  @db.Text
+  statusCode      Int? // 0 = no response
+  responseHeaders Json?
+  hash            String? // sha256 of the stored body
+  bytes           Int? // bytes as received
+  content         String?  @db.Text // the body, capped; see truncated
+  truncated       Boolean  @default(false)
+  storageKey      String? // object storage key, once artefacts move to R2
+  fetchRegion     String?
+  fetchMs         Int?
+  redirects       Json?
+  error           String?  @db.Text
+  note            String?  @db.Text
+  capturedAt      DateTime @default(now())
 
   audit    Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
   evidence EvidenceRef[]
 
   @@index([auditId])
+}
+
+// scan_jobs (Part 9): the queue the Go worker will claim with FOR UPDATE SKIP LOCKED.
+// Nothing writes to it yet; it ships now so the contract is reviewed with the evidence model.
+enum JobKind {
+  scan
+  recheck
+  monitor
+  ai_sample
+
+  @@map("job_kind")
+}
+
+enum JobStatus {
+  queued
+  running
+  done
+  failed
+  dead
+
+  @@map("job_status")
+}
+
+model ScanJob {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  auditId     String    @map("scan_id")
+  kind        JobKind
+  payload     Json
+  priority    Int       @default(0)
+  status      JobStatus @default(queued)
+  runAfter    DateTime  @default(now()) @map("run_after") @db.Timestamptz(6)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3) @map("max_attempts")
+  lockedBy    String?   @map("locked_by")
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz(6)
+  lastError   String?   @map("last_error")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  audit Audit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+
+  // The partial claim index (priority DESC, created_at WHERE status = 'queued')
+  // is created in the migration; Prisma cannot express a partial index.
+  @@map("scan_jobs")
 }

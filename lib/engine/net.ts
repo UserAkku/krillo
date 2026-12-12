@@ -10,6 +10,9 @@ export interface FetchResult {
   redirects: string[];
   contentType: string;
   error?: string;
+  /** The user agent the request was sent with. */
+  ua: string;
+  fetchedAt: string;
 }
 
 export interface HeadResult {
@@ -21,9 +24,12 @@ export interface HeadResult {
   encoding: string;
   ms: number;
   error?: string;
+  headers: Record<string, string>;
+  ua: string;
+  fetchedAt: string;
 }
 
-const UA_CHROME =
+export const UA_CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 export function normalizeInput(input: string): string {
@@ -33,6 +39,38 @@ export function normalizeInput(input: string): string {
   s = s.replace(/\/+$/, '');
   if (!s || !s.includes('.')) throw new Error('That does not look like a domain');
   return 'https://' + s;
+}
+
+/** A network failure in words a site owner understands, never Node's bare "fetch failed". */
+export function describeFetchError(err: unknown, timeoutMs?: number): string {
+  if (err instanceof Error && err.name === 'AbortError') return timeoutMs ? `it did not answer within ${Math.round(timeoutMs / 1000)} seconds` : 'it did not answer in time';
+  const cause = (err as { cause?: { code?: string; message?: string } })?.cause;
+  const code = cause?.code ?? (err as { code?: string })?.code ?? '';
+  switch (code) {
+    case 'ENOTFOUND':
+    case 'EAI_AGAIN':
+      return 'the domain name does not resolve to a server';
+    case 'ECONNREFUSED':
+      return 'the server refused the connection';
+    case 'ECONNRESET':
+    case 'UND_ERR_SOCKET':
+      return 'the server closed the connection';
+    case 'ETIMEDOUT':
+    case 'UND_ERR_CONNECT_TIMEOUT':
+    case 'UND_ERR_HEADERS_TIMEOUT':
+      return 'it did not answer in time';
+    case 'CERT_HAS_EXPIRED':
+      return 'its TLS certificate has expired';
+    case 'ERR_TLS_CERT_ALTNAME_INVALID':
+      return 'its TLS certificate is for a different domain';
+    case 'DEPTH_ZERO_SELF_SIGNED_CERT':
+    case 'SELF_SIGNED_CERT_IN_CHAIN':
+    case 'UNABLE_TO_VERIFY_LEAF_SIGNATURE':
+      return 'its TLS certificate is not trusted';
+  }
+  if (code) return `the connection failed (${code})`;
+  const message = cause?.message ?? (err instanceof Error ? err.message : String(err));
+  return message && message !== 'fetch failed' ? `the connection failed (${message.slice(0, 80)})` : 'the connection failed';
 }
 
 function headersToObject(h: Headers): Record<string, string> {
@@ -61,6 +99,7 @@ export async function fetchDoc(
   const redirects: string[] = [];
   let current = url;
   const started = Date.now();
+  const fetchedAt = new Date(started).toISOString();
   try {
     for (let hop = 0; hop < 6; hop++) {
       const res = await timedFetch(current, {
@@ -76,7 +115,7 @@ export async function fetchDoc(
       if (res.status >= 300 && res.status < 400 && headers.location) {
         if (opts.stopOnRedirect) {
           try { await res.body?.cancel(); } catch { /* ignore */ }
-          return { url, finalUrl: current, status: res.status, ok: false, headers, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: headers['content-type'] || '' };
+          return { url, finalUrl: current, status: res.status, ok: false, headers, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: headers['content-type'] || '', ua, fetchedAt };
         }
         redirects.push(current);
         current = new URL(headers.location, current).toString();
@@ -101,9 +140,11 @@ export async function fetchDoc(
         ms: Date.now() - started,
         redirects,
         contentType,
+        ua,
+        fetchedAt,
       };
     }
-    return { url, finalUrl: current, status: 508, ok: false, headers: {}, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: '', error: 'Too many redirects' };
+    return { url, finalUrl: current, status: 508, ok: false, headers: {}, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: '', error: 'Too many redirects', ua, fetchedAt };
   } catch (err) {
     return {
       url,
@@ -116,13 +157,16 @@ export async function fetchDoc(
       ms: Date.now() - started,
       redirects,
       contentType: '',
-      error: err instanceof Error ? err.message : String(err),
+      error: describeFetchError(err, timeoutMs),
+      ua,
+      fetchedAt,
     };
   }
 }
 
 export async function head(url: string, timeoutMs = 12000, opts: { compressed?: boolean } = {}): Promise<HeadResult> {
   const started = Date.now();
+  const fetchedAt = new Date(started).toISOString();
   const reqHeaders: Record<string, string> = { 'user-agent': UA_CHROME };
   if (opts.compressed) reqHeaders['accept-encoding'] = 'gzip, br, zstd';
   else reqHeaders.range = 'bytes=0-0';
@@ -140,9 +184,12 @@ export async function head(url: string, timeoutMs = 12000, opts: { compressed?: 
       cacheControl: h['cache-control'] || '',
       encoding: h['content-encoding'] || '',
       ms: Date.now() - started,
+      headers: h,
+      ua: UA_CHROME,
+      fetchedAt,
     };
   } catch (err) {
-    return { url, status: 0, contentType: '', contentLength: 0, cacheControl: '', encoding: '', ms: Date.now() - started, error: err instanceof Error ? err.message : String(err) };
+    return { url, status: 0, contentType: '', contentLength: 0, cacheControl: '', encoding: '', ms: Date.now() - started, error: describeFetchError(err, timeoutMs), headers: {}, ua: UA_CHROME, fetchedAt };
   }
 }
 

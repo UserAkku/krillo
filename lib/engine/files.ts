@@ -2,6 +2,7 @@ export interface RobotsRule { type: 'allow' | 'disallow'; path: string }
 export interface RobotsGroup { agents: string[]; rules: RobotsRule[]; crawlDelay?: number }
 
 export interface RobotsInfo {
+  artefact: string;
   found: boolean;
   status: number;
   text: string;
@@ -91,6 +92,8 @@ export interface SitemapInfo {
   lastmod: string | null;
   isIndex: boolean;
   error?: string;
+  /** Every sitemap response read, root first. */
+  artefacts: string[];
 }
 
 export function parseSitemapXml(xml: string): { urls: string[]; lastmods: string[]; isIndex: boolean } {
