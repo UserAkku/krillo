@@ -16,13 +16,6 @@ export function readPillars(audit: any): StoredPillar[] | null {
   return pillars.filter((p) => typeof p.score === "number");
 }
 
-const SEVERITY_COLOR: Record<string, string> = {
-  critical: "var(--pastel-pink)",
-  high: "var(--pastel-yellow)",
-  medium: "var(--pastel-blue)",
-  low: "var(--pastel-green)",
-};
-
 export function PillarReport({ audit, pillars }: { audit: any; pillars: StoredPillar[] }) {
   const grade = (audit.uxData as { grade?: string } | null)?.grade ?? "";
   const headline = (audit.securityData as { headline?: string } | null)?.headline ?? "";
@@ -37,75 +30,88 @@ export function PillarReport({ audit, pillars }: { audit: any; pillars: StoredPi
   }>;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 md:px-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground/60">Leak score</p>
-          <h1 className="font-display text-5xl uppercase leading-none sm:text-7xl">{audit.overallScore}<span className="text-2xl">/100</span></h1>
-          <p className="mt-2 text-sm font-bold uppercase tracking-widest text-foreground/70">{grade}</p>
-        </div>
-        <div className="text-right">
-          <p className="font-display text-xl uppercase break-all">{audit.hostname}</p>
-          <p className="text-sm text-foreground/60">{new Date(audit.createdAt).toLocaleString("en-IN")}</p>
-          <p className="text-sm text-foreground/60">{issues.length} findings</p>
-          <div className="mt-3 flex justify-end">
-            <EmailReportButton auditId={audit.id} />
-          </div>
-        </div>
-      </div>
-
-      {(headline || verdict) && (
-        <p className="mb-8 max-w-3xl text-lg">
-          {headline && <strong>{headline} </strong>}
-          {verdict}
-        </p>
-      )}
-
-      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {pillars.map((p, i) => (
-          <div
-            key={p.pillar ?? i}
-            className="rounded-xl border-[3px] border-brutal-black p-5"
-            style={{ background: ["var(--pastel-blue)", "var(--pastel-pink)", "var(--pastel-green)", "var(--pastel-yellow)"][i % 4] }}
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brutal-black/70">{p.label ?? p.pillar}</p>
-            <p className="mt-1 font-display text-4xl leading-none text-brutal-black">{p.score}<span className="text-base">/100</span></p>
-            {p.line && <p className="mt-2 text-sm text-brutal-black/80">{p.line}</p>}
-          </div>
-        ))}
-      </div>
-
-      <h2 className="mb-4 font-display text-2xl uppercase">Findings, in the order we would fix them</h2>
-      <div className="space-y-3">
-        {issues.length === 0 && <p className="text-foreground/70">Nothing to report.</p>}
-        {issues.map((issue) => (
-          <div key={issue.id} className="rounded-xl border-[3px] border-brutal-black bg-white p-5">
-            <div className="mb-2 flex items-center gap-3">
-              <span
-                className="rounded-full border-[2px] border-brutal-black px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
-                style={{ background: SEVERITY_COLOR[issue.severity] ?? "var(--pastel-blue)" }}
-              >
-                {issue.severity}
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-foreground/50">{issue.category}</span>
+    <div className="report">
+      <section className="report-head">
+        <div className="wrap">
+          <div className="rep-top">
+            <div>
+              <p className="lbl">Leak score</p>
+              <div className="score-block">
+                <p className="num">
+                  {audit.overallScore}
+                  <small>/100</small>
+                </p>
+                {grade && <p className="grade">{grade}</p>}
+              </div>
             </div>
-            <h3 className="font-display text-lg uppercase leading-snug">{issue.title}</h3>
-            <p className="mt-2 whitespace-pre-line text-sm text-foreground/80">{issue.description}</p>
-            {issue.fixSuggestion && (
-              <p className="mt-3 whitespace-pre-line rounded-lg bg-[var(--bg)] p-3 text-sm">{issue.fixSuggestion}</p>
-            )}
+            <div className="rep-meta">
+              <span className="rep-host">{audit.hostname}</span>
+              <span>{new Date(audit.createdAt).toLocaleString("en-IN")}</span>
+              <span>{issues.length} findings</span>
+              <EmailReportButton auditId={audit.id} />
+            </div>
           </div>
-        ))}
-      </div>
+          {(headline || verdict) && (
+            <p className="verdict">
+              {headline && <strong>{headline} </strong>}
+              {verdict}
+            </p>
+          )}
+        </div>
+      </section>
 
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Link href="/dashboard" className="brutal-button inline-block px-5 py-2 font-bold uppercase">
-          Back to dashboard
-        </Link>
-        <Link href="/" className="inline-block border-[3px] border-brutal-black px-5 py-2 font-bold uppercase">
-          Run another audit
-        </Link>
-      </div>
+      <section className="band">
+        <div className="wrap">
+          <div className="pillar-rows">
+            {pillars.map((p, i) => (
+              <div className="prow" key={p.pillar ?? i}>
+                <span className="pl">{p.label ?? p.pillar}</span>
+                <span className="ps">
+                  {p.score ?? 0}
+                  <small>/100</small>
+                </span>
+                <span className="pbar">
+                  <i
+                    className={(p.score ?? 0) >= 80 ? "good" : (p.score ?? 0) >= 55 ? "mid" : ""}
+                    style={{ width: `${Math.max(0, Math.min(100, p.score ?? 0))}%` }}
+                  />
+                </span>
+                {p.line && <span className="pt">{p.line}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="band fixes">
+        <div className="wrap">
+          <div className="fixes-head">
+            <h2>Findings, in the order we would fix them</h2>
+            <span className="lbl">{issues.length} total</span>
+          </div>
+          {issues.length === 0 && <p className="empty">Nothing to report.</p>}
+          {issues.map((issue, i) => (
+            <article className="fix-card" key={issue.id}>
+              <div className="fc-head">
+                <span className="fc-num">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="fc-title">{issue.title}</h3>
+                <span className={`sev ${issue.severity}`}>{issue.severity}</span>
+              </div>
+              <p className="fc-evidence">{issue.description}</p>
+              {issue.fixSuggestion && (
+                <div className="fc-fix">
+                  <span className="lbl">The fix</span>
+                  <p className="fc-why">{issue.fixSuggestion}</p>
+                </div>
+              )}
+            </article>
+          ))}
+          <div className="rep-actions">
+            <Link className="btn" href="/dashboard">Back to dashboard</Link>
+            <Link className="btn ghost" href="/#audit">Run another audit</Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
