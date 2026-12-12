@@ -36,7 +36,9 @@ export function PillarReport({
   pillars: StoredPillar[];
   checks?: StoredCheck[];
 }) {
-  const byCheckId = new Map(checks.map((c) => [c.checkId, c]));
+  // Issue rows and check results are matched by the check's label, which is the
+  // finding title: the Issue table predates check ids and stores no id of its own.
+  const byLabel = new Map(checks.map((c) => [(c.check?.label ?? "").trim(), c]));
   const grade = (audit.uxData as { grade?: string } | null)?.grade ?? "";
   const headline = (audit.securityData as { headline?: string } | null)?.headline ?? "";
   const verdict = (audit.securityData as { verdict?: string } | null)?.verdict ?? "";
@@ -128,7 +130,7 @@ export function PillarReport({
                 </div>
               )}
               {(() => {
-                const check = byCheckId.get(issue.id);
+                const check = byLabel.get((issue.title ?? "").trim());
                 if (!check) {
                   return <p className="ev-missing">No stored check backs this finding. Treat the number as unverified.</p>;
                 }
