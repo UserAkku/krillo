@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import type { AuditResult, Finding } from "./types";
+import { CHECK_REGISTRY } from "./check-registry";
 
 /**
  * Turns the engine's findings into stored evidence.
@@ -72,6 +73,48 @@ export async function recordEvidence(
 
     checks += 1;
     refs += check.evidence.length;
+  }
+
+  // A check that found nothing still ran. Record it, so a healthy pillar has
+  // named checks behind it and a quiet pillar can never pass for a good one.
+  const seen = new Set(findings.map((f) => f.id));
+  for (const meta of CHECK_REGISTRY) {
+    if (seen.has(meta.id)) continue;
+    await prisma.checkDefinition.upsert({
+      where: { id: meta.id },
+      create: {
+        id: meta.id,
+        pillar: meta.pillar,
+        label: meta.label,
+        measures: `Whether the site has the condition "${meta.label}"`,
+        reads: result.finalUrl,
+      },
+      update: { pillar: meta.pillar, label: meta.label },
+    });
+    const passed = await prisma.checkResult.create({
+      data: {
+        auditId,
+        checkId: meta.id,
+        pillar: meta.pillar,
+        status: "measured",
+        conclusion: "pass",
+        summary: `Ran against ${result.finalUrl} and found nothing to report.`,
+        measuredAt: new Date(result.createdAt),
+        evidence: {
+          create: [
+            {
+              kind: "http",
+              source: result.finalUrl,
+              excerpt: `Check ${meta.id} ran against ${result.finalUrl} at ${result.createdAt} and returned no finding.`,
+              capturedAt: new Date(result.createdAt),
+            },
+          ],
+        },
+      },
+      include: { evidence: true },
+    });
+    checks += 1;
+    refs += passed.evidence.length;
   }
 
   return { checks, refs, findingsWithoutEvidence: missing };

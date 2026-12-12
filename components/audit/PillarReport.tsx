@@ -20,6 +20,7 @@ type StoredCheck = {
   id: string;
   checkId: string;
   pillar: string;
+  status: string;
   conclusion: string;
   measuredAt: string;
   summary?: string | null;
@@ -39,6 +40,13 @@ export function PillarReport({
   // Issue rows and check results are matched by the check's label, which is the
   // finding title: the Issue table predates check ids and stores no id of its own.
   const byLabel = new Map(checks.map((c) => [(c.check?.label ?? "").trim(), c]));
+  const measuredByPillar = new Map<string, number>();
+  for (const c of checks) {
+    if (c.status !== "measured") continue;
+    measuredByPillar.set(c.pillar, (measuredByPillar.get(c.pillar) ?? 0) + 1);
+  }
+  const MIN_CHECKS = 3;
+  const unscored = pillars.filter((p) => (measuredByPillar.get(p.pillar ?? "") ?? 0) < MIN_CHECKS);
   const grade = (audit.uxData as { grade?: string } | null)?.grade ?? "";
   const headline = (audit.securityData as { headline?: string } | null)?.headline ?? "";
   const verdict = (audit.securityData as { verdict?: string } | null)?.verdict ?? "";
@@ -73,6 +81,12 @@ export function PillarReport({
               <EmailReportButton auditId={audit.id} />
             </div>
           </div>
+          {unscored.length > 0 && (
+            <p className="verdict partial">
+              This report is partial. {unscored.map((p) => p.label ?? p.pillar).join(", ")} had fewer than {MIN_CHECKS} measured checks,
+              so those pillars carry no score at all.
+            </p>
+          )}
           {(headline || verdict) && (
             <p className="verdict">
               {headline && <strong>{headline} </strong>}
@@ -85,25 +99,41 @@ export function PillarReport({
       <section className="band">
         <div className="wrap">
           <div className="pillar-rows">
-            {pillars.map((p, i) => (
-              <div className="prow" key={p.pillar ?? i}>
-                <span className="pl">{p.label ?? p.pillar}</span>
-                <span className="ps">
-                  {p.score ?? 0}
-                  <small>/100</small>
-                </span>
-                <span className="pbar">
-                  <i
-                    className={(p.score ?? 0) >= 80 ? "good" : (p.score ?? 0) >= 55 ? "mid" : ""}
-                    style={{ width: `${Math.max(0, Math.min(100, p.score ?? 0))}%` }}
-                  />
-                </span>
-                {p.line && <span className="pt">{p.line}</span>}
-                <span className="pc">
-                  {checks.filter((c) => c.pillar === (p.pillar ?? "")).length} checks recorded
-                </span>
-              </div>
-            ))}
+            {pillars.map((p, i) => {
+              const measured = measuredByPillar.get(p.pillar ?? "") ?? 0;
+              const unmeasured = measured < MIN_CHECKS;
+              return (
+                <div className="prow" key={p.pillar ?? i}>
+                  <span className="pl">{p.label ?? p.pillar}</span>
+                  {unmeasured ? (
+                    <span className="ps none">Not measured</span>
+                  ) : (
+                    <span className="ps">
+                      {p.score ?? 0}
+                      <small>/100</small>
+                    </span>
+                  )}
+                  {!unmeasured && (
+                    <span className="pbar">
+                      <i
+                        className={(p.score ?? 0) >= 80 ? "good" : (p.score ?? 0) >= 55 ? "mid" : ""}
+                        style={{ width: `${Math.max(0, Math.min(100, p.score ?? 0))}%` }}
+                      />
+                    </span>
+                  )}
+                  {unmeasured ? (
+                    <span className="pt">
+                      {measured === 0
+                        ? "No checks were recorded for this pillar on this audit, so there is nothing to score."
+                        : `Only ${measured} check${measured === 1 ? "" : "s"} could be measured on this audit; a score needs at least ${MIN_CHECKS}.`}
+                    </span>
+                  ) : (
+                    p.line && <span className="pt">{p.line}</span>
+                  )}
+                  <span className="pc">{measured} checks measured</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
