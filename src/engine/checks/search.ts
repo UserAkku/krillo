@@ -195,7 +195,7 @@ export async function searchChecks(ctx: Ctx): Promise<Finding[]> {
   }
 
   const sample = internalLinks.slice(0, 14);
-  const linkResults = await mapLimit(sample, 6, async (u) => ({ u, r: await head(u, 8000) }));
+  const linkResults = await mapLimit(sample, 8, async (u) => ({ u, r: await head(u, 8000) }));
   const broken = linkResults.filter((x) => x.r.status >= 400 || x.r.status === 0);
   if (broken.length) {
     out.push({

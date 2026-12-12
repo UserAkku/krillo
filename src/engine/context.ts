@@ -152,7 +152,18 @@ export interface CrawlOptions {
 }
 
 export async function buildContext(input: string, opts: CrawlOptions = {}): Promise<Ctx> {
-  const onProgress = opts.onProgress ?? (() => {});
+  const t0 = Date.now();
+  const marks: Record<string, number> = {};
+  const rawProgress = opts.onProgress ?? (() => {});
+  const onProgress = (step: string, pct: number) => {
+    marks[step] = Date.now() - t0;
+    rawProgress(step, pct);
+  };
+  const done = () => {
+    marks.total = Date.now() - t0;
+    // eslint-disable-next-line no-console
+    console.log('[krillo-timing] ' + JSON.stringify(marks));
+  };
   const maxPages = opts.maxPages ?? 10;
   const target = normalizeInput(input);
   const origin = new URL(target).origin;
@@ -245,7 +256,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   onProgress('Crawling your pages', 46);
   const candidates = pickPages(sitemap.urls, finalHost, maxPages - 1);
   const extraPages = candidates.filter((u) => u !== finalOrigin + '/' && u !== finalOrigin);
-  const pageResults = await mapLimit(extraPages.slice(0, maxPages - 1), 4, async (u) => {
+  const pageResults = await mapLimit(extraPages.slice(0, maxPages - 1), 6, async (u) => {
     const res = await fetchDoc(u, { timeoutMs: 15000, maxBytes: 1_500_000 });
     return toPage(res, parseHtml(res.body));
   });
@@ -279,7 +290,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     }
   }
   const chosen = assetRefs.slice(0, 28);
-  const assetHeads = await mapLimit(chosen, 6, async (a) => {
+  const assetHeads = await mapLimit(chosen, 10, async (a) => {
     const textAsset = a.kind === 'script' || a.kind === 'style';
     const h: HeadResult = await head(a.url, 10000, { compressed: textAsset });
     return {
@@ -308,6 +319,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   const psiOut = await psiPromise;
 
   const tech = detectTech(home, home.headers, []);
+  done();
   return {
     input,
     origin: finalOrigin,
