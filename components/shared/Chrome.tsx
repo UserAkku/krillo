@@ -74,6 +74,7 @@ function OrangeFooter() {
           <h4>Company</h4>
           <a href="/legal/privacy">Privacy</a>
           <a href="/legal/terms">Terms</a>
+          <a href="/legal/refund">Refund</a>
           <a href="/#faq">FAQ</a>
           <a href="mailto:akhileshkumaroffical@gmail.com">Email</a>
         </div>
