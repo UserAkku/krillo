@@ -95,6 +95,8 @@ model Audit {
   updatedAt          DateTime  @updatedAt
   user               User?     @relation(fields: [userId], references: [id])
   issues             Issue[]
+  checkResults       CheckResult[]
+  artefacts          Artefact[]
 }
 
 model Issue {
@@ -141,3 +143,70 @@ model ProNotification {
   createdAt DateTime @default(now())
 }
 
+
+// ---------- evidence model ----------
+// No number reaches a report without a named check and the raw evidence that
+// check captured. A finding is a conclusion; these rows are its proof.
+
+model CheckDefinition {
+  id        String   @id // stable check id, e.g. "ai.robots-blocks-ai"
+  pillar    String
+  label     String
+  measures  String   @db.Text
+  reads     String   @db.Text
+  createdAt DateTime @default(now())
+
+  results CheckResult[]
+}
+
+model CheckResult {
+  id         String   @id @default(cuid())
+  auditId    String
+  checkId    String
+  pillar     String
+  status     String   @default("measured") // measured | not_measured
+  conclusion String // pass | fail | warn
+  summary    String?  @db.Text
+  measuredAt DateTime @default(now())
+
+  audit    Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  check    CheckDefinition @relation(fields: [checkId], references: [id])
+  evidence EvidenceRef[]
+
+  @@index([auditId])
+  @@index([checkId])
+  @@index([pillar])
+}
+
+model EvidenceRef {
+  id            String   @id @default(cuid())
+  checkResultId String
+  kind          String // http | header | html | psi | dns | asset
+  source        String   @db.Text
+  status        Int?
+  bytes         Int?
+  excerpt       String?  @db.Text
+  capturedAt    DateTime @default(now())
+  artefactId    String?
+
+  checkResult CheckResult @relation(fields: [checkResultId], references: [id], onDelete: Cascade)
+  artefact    Artefact?   @relation(fields: [artefactId], references: [id], onDelete: SetNull)
+
+  @@index([checkResultId])
+}
+
+model Artefact {
+  id         String   @id @default(cuid())
+  auditId    String
+  kind       String // html | headers | psi-json | screenshot
+  source     String   @db.Text
+  hash       String?
+  bytes      Int?
+  content    String?  @db.Text
+  capturedAt DateTime @default(now())
+
+  audit    Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  evidence EvidenceRef[]
+
+  @@index([auditId])
+}

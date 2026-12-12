@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeInput } from "@/lib/engine/net";
 import { runAudit } from "@/lib/engine/run";
+import { recordEvidence } from "@/lib/engine/evidence";
 import type { AuditResult } from "@/lib/engine/types";
 import type { Prisma } from "@prisma/client";
 
@@ -121,6 +122,15 @@ export async function POST(request: Request) {
         },
       });
       auditId = created.id;
+
+      // Every finding must carry the check that produced it and the evidence it
+      // cites. If one does not, the audit is recorded but flagged, never silently
+      // scored.
+      const evidence = await recordEvidence(prisma, created.id, result);
+      if (evidence.findingsWithoutEvidence.length > 0) {
+        console.error("scan: findings without evidence", evidence.findingsWithoutEvidence);
+      }
+
       const today = new Date().toDateString();
       const user = await prisma.user.findUnique({
         where: { id: userId },
