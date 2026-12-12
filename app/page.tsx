@@ -1,5 +1,6 @@
 import { Hero } from "@/components/landing/orange/Hero";
 import { Checks, Closing, Faq, Monitoring, Steps } from "@/components/landing/orange/Sections";
+import { Lead } from "@/components/landing/orange/Lead";
 import sampleJson from "@/lib/engine/sample.json";
 import type { AuditResult } from "@/lib/engine/types";
 
@@ -33,6 +34,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <Lead />
       <Monitoring />
       <Faq />
       <Closing />

@@ -43,7 +43,11 @@ export async function POST(request: Request) {
   const session = await auth();
   const userId = session?.user?.id ?? null;
 
-  if (userId) {
+  if (!userId) {
+    return NextResponse.json({ requiresLogin: true, error: "Sign in to run the audit." }, { status: 401 });
+  }
+
+  {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { plan: true, auditsToday: true, lastAuditDate: true },

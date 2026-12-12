@@ -16,6 +16,7 @@ export interface Page {
   error?: string;
   words: number;
   redirects: string[];
+  finalUrl: string;
 }
 
 export interface Asset {
@@ -73,6 +74,7 @@ function toPage(res: FetchResult, parsed: ParsedHtml): Page {
     error: res.error,
     words: words(parsed.text),
     redirects: res.redirects,
+    finalUrl: res.finalUrl,
   };
 }
 

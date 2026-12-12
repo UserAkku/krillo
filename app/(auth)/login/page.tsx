@@ -7,10 +7,12 @@ import { Button } from "@/components/shared/button";
 import { Card } from "@/components/shared/card";
 import { Input } from "@/components/shared/input";
 import { googleLoginAction } from "@/lib/actions";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
+  const params = useSearchParams();
+  const next = params?.get("next") || "/dashboard";
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -65,7 +67,7 @@ export default function LoginPage() {
         throw new Error("Invalid or expired code");
       }
 
-      router.push("/dashboard");
+      router.push(next);
       router.refresh();
     } catch (err: any) {
       setError(err.message);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { AuditResult } from "@/lib/engine/types";
 
 function pillarClass(score: number): string {
@@ -77,26 +78,53 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
   const [result, setResult] = useState<AuditResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const resumed = useRef(false);
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  const run = useCallback(
+    async (target: string) => {
+      if (!target.trim()) {
+        setError("Type the address first.");
+        return;
+      }
+      setError("");
+      setBusy(true);
+      try {
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: target }),
+        });
+        const data = await res.json();
+        if (res.status === 401) {
+          router.push(`/login?next=${encodeURIComponent(`/?u=${encodeURIComponent(target)}`)}`);
+          return;
+        }
+        if (!res.ok) throw new Error(data?.error ?? "The audit did not run");
+        setResult(data as AuditResult);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "The audit did not run");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    if (resumed.current) return;
+    const param = new URLSearchParams(window.location.search).get("u");
+    if (!param) return;
+    resumed.current = true;
+    setUrl(param);
+    window.history.replaceState(null, "", window.location.pathname + "#audit");
+    void run(param);
+  }, [run]);
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    setError("");
-    setBusy(true);
-    try {
-      const res = await fetch("/api/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? "The audit did not run");
-      setResult(data as AuditResult);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "The audit did not run");
-    } finally {
-      setBusy(false);
-    }
+    void run(url);
   }
 
   return (

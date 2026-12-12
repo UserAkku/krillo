@@ -53,7 +53,7 @@ export interface SiteFacts {
   description: string;
   tech: string[];
   psi?: PsiMetrics;
-  botsBlocked: string[];
+  botsBlocked?: string[];
   robotsFound: boolean;
   sitemapFound: boolean;
   https: boolean;
