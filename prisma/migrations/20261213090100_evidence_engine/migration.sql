@@ -8,6 +8,19 @@
 --   a finding cannot exist without a check result that has evidence,
 --   and evidence cannot exist without a stored artefact.
 
+-- Create the enum types before any table statement refers to them. Check in
+-- the target schema, not globally: a same-named type in another schema must
+-- not suppress creation here. duplicate_object handles a concurrent/repeated
+-- application safely.
+DO $$ BEGIN
+  CREATE TYPE public.job_kind AS ENUM ('scan', 'recheck', 'monitor', 'ai_sample');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE public.job_status AS ENUM ('queued', 'running', 'done', 'failed', 'dead');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
 -- ---------------------------------------------------------------- artefacts
 ALTER TABLE "Artefact" ADD COLUMN IF NOT EXISTS "finalUrl" TEXT;
 ALTER TABLE "Artefact" ADD COLUMN IF NOT EXISTS "requestMethod" TEXT;
@@ -62,10 +75,26 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- Was ON DELETE SET NULL, which the constraint above would now refuse.
-ALTER TABLE "EvidenceRef" DROP CONSTRAINT IF EXISTS "EvidenceRef_artefactId_fkey";
-ALTER TABLE "EvidenceRef" ADD CONSTRAINT "EvidenceRef_artefactId_fkey"
-  FOREIGN KEY ("artefactId") REFERENCES "Artefact"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- Update the delete action only if needed. Keep an already-correct FK intact;
+-- recover safely if a prior run stopped between dropping and adding it.
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'EvidenceRef_artefactId_fkey'
+      AND conrelid = 'public."EvidenceRef"'::regclass
+      AND confdeltype <> 'c'
+  ) THEN
+    ALTER TABLE "EvidenceRef" DROP CONSTRAINT "EvidenceRef_artefactId_fkey";
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'EvidenceRef_artefactId_fkey'
+      AND conrelid = 'public."EvidenceRef"'::regclass
+  ) THEN
+    ALTER TABLE "EvidenceRef" ADD CONSTRAINT "EvidenceRef_artefactId_fkey"
+      FOREIGN KEY ("artefactId") REFERENCES "Artefact"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  END IF;
+END $$;
 
 -- ------------------------------------------------------------------- findings
 ALTER TABLE "Issue" ADD COLUMN IF NOT EXISTS "checkId" TEXT;
@@ -131,15 +160,6 @@ CREATE CONSTRAINT TRIGGER "Issue_has_evidence"
   FOR EACH ROW EXECUTE FUNCTION krillo_finding_has_evidence();
 
 -- --------------------------------------------------------- scan_jobs (Part 9)
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'job_kind') THEN
-    CREATE TYPE "job_kind" AS ENUM ('scan', 'recheck', 'monitor', 'ai_sample');
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'job_status') THEN
-    CREATE TYPE "job_status" AS ENUM ('queued', 'running', 'done', 'failed', 'dead');
-  END IF;
-END $$;
-
 CREATE TABLE IF NOT EXISTS "scan_jobs" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "scan_id" TEXT NOT NULL,
@@ -157,9 +177,30 @@ CREATE TABLE IF NOT EXISTS "scan_jobs" (
     "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "scan_jobs_pkey" PRIMARY KEY ("id")
 );
+-- Fill in any columns if an earlier interrupted/manual attempt left only a
+-- partial table. CREATE TABLE IF NOT EXISTS alone does not repair that case.
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "id" UUID NOT NULL DEFAULT gen_random_uuid();
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "scan_id" TEXT;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "kind" public.job_kind;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "payload" JSONB;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "priority" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "status" public.job_status NOT NULL DEFAULT 'queued';
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "run_after" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "attempts" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "max_attempts" INTEGER NOT NULL DEFAULT 3;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "locked_by" TEXT;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "locked_until" TIMESTAMPTZ(6);
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "last_error" TEXT;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE "scan_jobs" ADD COLUMN IF NOT EXISTS "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'scan_jobs_pkey' AND conrelid = 'public.scan_jobs'::regclass) THEN
+    ALTER TABLE "scan_jobs" ADD CONSTRAINT "scan_jobs_pkey" PRIMARY KEY ("id");
+  END IF;
+END $$;
 CREATE INDEX IF NOT EXISTS "scan_jobs_claim" ON "scan_jobs" ("priority" DESC, "created_at") WHERE "status" = 'queued';
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'scan_jobs_scan_id_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'scan_jobs_scan_id_fkey' AND conrelid = 'public.scan_jobs'::regclass) THEN
     ALTER TABLE "scan_jobs" ADD CONSTRAINT "scan_jobs_scan_id_fkey"
       FOREIGN KEY ("scan_id") REFERENCES "Audit"("id") ON DELETE CASCADE ON UPDATE CASCADE;
   END IF;
