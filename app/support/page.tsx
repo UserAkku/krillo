@@ -53,7 +53,7 @@ export default function SupportPage() {
           replyto: email,
           name,
           email,
-          subject,
+          topic: subject,
           message,
           botcheck: false,
         }),
