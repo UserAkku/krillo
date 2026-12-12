@@ -106,8 +106,19 @@ export class FileStore extends MemoryStore {
   }
 }
 
-export function makeStore(blobModule?: any): Store {
-  if (blobModule && hasBlob()) return new BlobStore(blobModule);
+let blobModuleRef: any = null;
+
+export const blobStatus: { loaded: boolean; error?: string; env: boolean } = { loaded: false, env: false };
+
+/** Set by the Vercel entry before the app module loads. */
+export function setBlobModule(mod: any): void {
+  blobModuleRef = mod;
+  blobStatus.loaded = Boolean(mod);
+  blobStatus.env = hasBlob();
+}
+
+export function makeStore(): Store {
+  if (blobModuleRef && hasBlob()) return new BlobStore(blobModuleRef);
   const proc: any = (globalThis as any).process;
   if (proc?.getBuiltinModule) {
     try {
@@ -162,11 +173,17 @@ export class BlobStore extends MemoryStore {
   async saveAudit(a: StoredAudit): Promise<void> {
     await super.saveAudit(a);
     const key = `audits/${a.host}/${a.createdAt}-${a.id}.json`;
-    await Promise.all([
-      this.writeJson(key, a),
-      this.writeJson(`byid/${a.id}.json`, { key, host: a.host, createdAt: a.createdAt }),
-    ]);
-    try { await this.mod.del(`pending/${a.id}.json`); } catch { /* nothing pending */ }
+    try {
+      await Promise.all([
+        this.writeJson(key, a),
+        this.writeJson(`byid/${a.id}.json`, { key, host: a.host, createdAt: a.createdAt }),
+      ]);
+      await this.mod.del(`pending/${a.id}.json`);
+    } catch (err) {
+      const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      try { await this.writeJson(`pending/${a.id}.json`, { id: a.id, host: a.host, startedAt: a.createdAt, error: msg.slice(0, 300) }); } catch { /* ignore */ }
+      throw err;
+    }
   }
 
   async getAudit(id: string): Promise<StoredAudit | null> {
@@ -203,9 +220,9 @@ export class BlobStore extends MemoryStore {
     try { await this.writeJson(`pending/${id}.json`, { id, host, url, startedAt: new Date().toISOString() }); } catch { /* best effort */ }
   }
 
-  async getPending(id: string): Promise<{ host: string; startedAt: string } | null> {
+  async getPending(id: string): Promise<{ host: string; startedAt: string; error?: string } | null> {
     const hit = await this.readJson(`pending/${id}.json`);
-    return hit ? { host: hit.host, startedAt: hit.startedAt } : null;
+    return hit ? { host: hit.host, startedAt: hit.startedAt, error: hit.error } : null;
   }
 
   async addWaitlist(e: WaitlistEntry): Promise<{ position: number; duplicate: boolean }> {

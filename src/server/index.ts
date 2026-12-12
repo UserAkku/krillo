@@ -1,6 +1,6 @@
 import { runAudit } from '../engine/run';
 import { normalizeInput } from '../engine/net';
-import { makeStore, type Store } from './store';
+import { blobStatus, makeStore, type Store } from './store';
 import { page404, pageHome, pagePrivacy, pageReportShell } from './render';
 import type { AuditResult } from '../engine/types';
 import sampleJson from './sample.json';
@@ -73,6 +73,7 @@ async function startJob(rawUrl: string, bg: (p: Promise<unknown>) => void): Prom
   const jobId = newId();
   const job: Job = { status: 'running', step: 'Queued', pct: 2, started: Date.now() };
   jobs.set(jobId, job);
+  await (store as any).beginAudit?.(jobId, host, normalized);
 
   const work = (async () => {
     try {
@@ -83,11 +84,11 @@ async function startJob(rawUrl: string, bg: (p: Promise<unknown>) => void): Prom
           job.pct = pct;
         },
       });
+      await store.saveAudit({ id: jobId, host: result.host, url: result.finalUrl, createdAt: result.createdAt, result });
       job.status = 'done';
       job.result = result;
       job.step = 'Done';
       job.pct = 100;
-      await store.saveAudit({ id: jobId, host: result.host, url: result.finalUrl, createdAt: result.createdAt, result });
     } catch (err) {
       job.status = 'error';
       job.error = err instanceof Error ? err.message : 'Audit failed';
@@ -140,6 +141,9 @@ export async function handle(req: Request, ctx: HandleCtx = {}): Promise<Respons
     if (job) return json({ status: job.status, step: job.step, pct: job.pct, result: job.result, error: job.error });
     const stored = await store.getAudit(jobId);
     if (stored) return json({ status: 'done', step: 'Done', pct: 100, result: stored.result });
+    const pending = await (store as any).getPending?.(jobId);
+    if (pending?.error) return json({ status: 'error', error: 'Could not save this report: ' + pending.error }, 500);
+    if (pending) return json({ status: 'running', step: 'Working', pct: 5, host: pending.host });
     return json({ status: 'error', error: 'That report expired or never existed.' }, 404);
   }
 
@@ -169,7 +173,7 @@ export async function handle(req: Request, ctx: HandleCtx = {}): Promise<Respons
     });
   }
 
-  if (path === '/api/health') return json({ ok: true, jobs: jobs.size });
+  if (path === '/api/health') return json({ ok: true, jobs: jobs.size, store: store.name ?? 'memory', blob: blobStatus });
 
   return html(page404(), 404);
 }
