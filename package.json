@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
-    "validate:evidence": "node scripts/validate-evidence.mjs",
-    "prebuild": "node scripts/validate-evidence.mjs"
+    "prebuild": "npm test",
+    "test": "TSX_TSCONFIG_PATH=tests/tsconfig.json node --import tsx --test tests/*.test.ts tests/*.test.tsx"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.2",
