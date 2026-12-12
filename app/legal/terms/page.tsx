@@ -9,7 +9,7 @@ export default function TermsOfService() {
         <p>By accessing or using Krillo, you agree to be bound by these Terms. If you disagree with any part of the terms, then you do not have permission to access the Service.</p>
         
         <h2 className="font-display text-2xl uppercase mt-8 mb-4">2. Description of Service</h2>
-        <p>Krillo provides industrial-grade website auditing tools. We offer both free and paid (Pro) plans. Free plans have access to limited features, while Pro plans unlock full capabilities.</p>
+        <p>Krillo provides website auditing tools. It is free to use today: every check, every report and every saved audit, with no paid plan and no subscription.</p>
 
         <h2 className="font-display text-2xl uppercase mt-8 mb-4">3. Prohibited Use</h2>
         <p>You may not use the Service for any illegal or unauthorized purpose. You must not, in the use of the Service, violate any laws in your jurisdiction.</p>

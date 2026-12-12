@@ -44,7 +44,6 @@ export async function Footer() {
         <div className="flex flex-col gap-4">
           <h3 className="font-display text-xl uppercase tracking-widest text-brutal-black mb-2">Product</h3>
           <Link href="/sample" className="font-body font-bold uppercase hover:underline decoration-2 underline-offset-4 w-fit">Sample Report</Link>
-          <Link href="/#pricing" className="font-body font-bold uppercase hover:underline decoration-2 underline-offset-4 w-fit">Pricing</Link>
           <Link href="/support" className="font-body font-bold uppercase hover:underline decoration-2 underline-offset-4 w-fit">Support</Link>
           {!session?.user && (
             <Link href="/login" className="font-body font-bold uppercase hover:underline decoration-2 underline-offset-4 w-fit mt-2">Sign In / Sign Up</Link>
