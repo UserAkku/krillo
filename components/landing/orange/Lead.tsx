@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 const CONTACT = "akhileshkumaroffical@gmail.com";
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "";
 
 export function Lead() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", siteUrl: "", company: "" });
@@ -16,19 +17,56 @@ export function Lead() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (state === "busy") return;
+
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+
+    if (name.length < 2) {
+      setError("Tell us your name.");
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+      setError("That email does not look right.");
+      return;
+    }
+    if (phone.replace(/\D/g, "").length < 7) {
+      setError("That phone number looks short.");
+      return;
+    }
+    if (!WEB3FORMS_KEY) {
+      setError(`The form is not connected yet. Email us at ${CONTACT}.`);
+      return;
+    }
+
     setError("");
     setState("busy");
     try {
-      const res = await fetch("/api/lead", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Krillo lead: ${name}`,
+          from_name: name,
+          replyto: email,
+          name,
+          email,
+          phone,
+          site: form.siteUrl.trim() || "not given",
+          source: "krillo.tech landing page",
+          botcheck: false,
+        }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? "Could not send that");
+      const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || "Could not send that");
+      }
       setState("done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send that");
+      setError(
+        `${err instanceof Error && err.message ? err.message : "Could not send that"}. Try again, or email ${CONTACT}.`,
+      );
       setState("idle");
     }
   }

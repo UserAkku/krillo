@@ -1,3 +1,13 @@
+/**
+ * The one place this app sends mail. Brevo is the only provider.
+ *
+ * Sender: BREVO_FROM_EMAIL / BREVO_FROM_NAME, which must be the verified sender on
+ * the Brevo account (the same one the Monday digest uses). Never hardcode another.
+ *
+ * Free tier: Brevo's free plan allows 300 emails a day. That is fine for OTP codes
+ * and report emails at this size; if volume grows, the cap moves to a paid plan.
+ * Nothing here works around it.
+ */
 export async function sendEmail({
   to,
   subject,
