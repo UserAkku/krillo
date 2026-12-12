@@ -5,10 +5,13 @@ import { prisma } from "@/lib/prisma";
 import { normalizeInput } from "@/lib/engine/net";
 import { runAudit } from "@/lib/engine/run";
 import type { AuditResult } from "@/lib/engine/types";
+import type { Prisma } from "@prisma/client";
 
 export const maxDuration = 60;
 
 const schema = z.object({ url: z.string().min(1).max(2048) });
+
+const asJson = (value: unknown) => value as Prisma.InputJsonValue;
 
 const PILLAR_COLUMN = {
   speed: "performanceScore",
@@ -92,11 +95,11 @@ export async function POST(request: Request) {
           currentStep: "Done",
           targetTitle: result.facts.title,
           targetDescription: result.facts.description,
-          techStack: result.facts.tech,
-          performanceData: { pillar: "speed", facts: result.facts.psi ?? null },
-          seoData: { pillars: result.pillars, facts: result.facts },
-          securityData: { verdict: result.verdict, headline: result.headline },
-          uxData: { grade: result.grade },
+          techStack: asJson(result.facts.tech),
+          performanceData: asJson({ pillar: "speed", facts: result.facts.psi ?? null }),
+          seoData: asJson({ pillars: result.pillars, facts: result.facts }),
+          securityData: asJson({ verdict: result.verdict, headline: result.headline }),
+          uxData: asJson({ grade: result.grade }),
           ...scores,
           issues: {
             create: result.findings.map((f) => ({
