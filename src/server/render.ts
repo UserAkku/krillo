@@ -8,6 +8,7 @@ export interface LayoutOpts {
   bodyClass?: string;
   jsonLd?: string;
   preload?: string[];
+  robots?: string;
 }
 
 const SITE = 'https://krillo.tech';
@@ -27,6 +28,7 @@ export function layout(o: LayoutOpts): string {
 <meta name="description" content="${esc(o.description)}">
 ${o.canonical ? `<link rel="canonical" href="${o.canonical}">` : ''}
 <meta name="theme-color" content="#E7F664">
+${o.robots ? `<meta name="robots" content="${esc(o.robots)}">` : '<meta name="robots" content="index,follow,max-image-preview:large">'}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Krillo">
 <meta property="og:title" content="${esc(o.title)}">
@@ -392,6 +394,7 @@ ${footer()}
     description: 'A Krillo audit: what is leaking, what it costs, and the fixes ranked by impact.',
     canonical: SITE + '/r',
     body,
+    robots: 'noindex,follow',
     preload: ['/fonts/anton-400.woff2'],
   });
 }

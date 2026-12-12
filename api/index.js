@@ -34491,6 +34491,7 @@ function layout(o) {
 <meta name="description" content="${esc(o.description)}">
 ${o.canonical ? `<link rel="canonical" href="${o.canonical}">` : ""}
 <meta name="theme-color" content="#E7F664">
+${o.robots ? `<meta name="robots" content="${esc(o.robots)}">` : '<meta name="robots" content="index,follow,max-image-preview:large">'}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Krillo">
 <meta property="og:title" content="${esc(o.title)}">
@@ -34807,6 +34808,7 @@ ${footer()}
     description: "A Krillo audit: what is leaking, what it costs, and the fixes ranked by impact.",
     canonical: SITE + "/r",
     body,
+    robots: "noindex,follow",
     preload: ["/fonts/anton-400.woff2"]
   });
 }
@@ -35032,7 +35034,8 @@ Sitemap: ${SITE2}/sitemap.xml
     });
   }
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/sample", "/privacy"].map((p) => `  <url><loc>${SITE2}${p}</loc><changefreq>weekly</changefreq></url>`).join("\n");
+    const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const urls = [["/", "1.0"], ["/sample", "0.8"], ["/privacy", "0.3"]].map(([p, pri]) => `  <url><loc>${SITE2}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join("\n");
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
