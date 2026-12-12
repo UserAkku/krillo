@@ -105,7 +105,10 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
         // The scan is done and saved; take the user to the report instead of
         // leaving them on the landing page with nothing to show for it.
         if (data?.auditId) {
-          router.push(`/audit/${data.auditId}`);
+          // Hard navigation on purpose: a client-side route change into
+          // /audit/[id] throws in the browser, while a fresh load of the same
+          // URL renders the report. Keep the user's outcome working.
+          window.location.assign(`/audit/${data.auditId}`);
           return;
         }
       } catch (err) {
