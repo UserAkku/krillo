@@ -426,3 +426,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 .signin input{-webkit-appearance:none;appearance:none;border:0;background:transparent;text-decoration:none;box-shadow:none}
 .signin input::placeholder{text-decoration:none}
 .signin input:-webkit-autofill{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px var(--paper) inset}
+
+/* ---------- legal + 404 ---------- */
+.legal-wrap{max-width:760px}
+.legal-title{font-size:clamp(1.9rem,4.2vw,3rem);letter-spacing:-.035em;line-height:1;margin-top:10px}
+.legal-updated{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin-top:14px}
+.legal-body p,.legal-lead{margin-top:14px;font-size:15.5px;line-height:1.65;opacity:.85;max-width:62ch}
+.legal-h{font-size:clamp(1.05rem,1.8vw,1.3rem);letter-spacing:-.02em;margin-top:34px}
+.legal-list{margin-top:12px;padding-left:18px;list-style:disc}
+.legal-list li{font-size:15.5px;line-height:1.6;opacity:.85;margin-top:6px}
+.legal-link{text-decoration:underline;text-underline-offset:3px}
+.legal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
