@@ -9,6 +9,13 @@ import { Input } from "@/components/shared/input";
 import { googleLoginAction } from "@/lib/actions";
 import { useRouter } from "next/navigation";
 
+/** Where to land after sign-in: the ?next= path when it is a local one, else the dashboard. */
+function nextTarget(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const raw = new URLSearchParams(window.location.search).get("next") || "/dashboard";
+  return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -65,7 +72,7 @@ export default function LoginPage() {
         throw new Error("Invalid or expired code");
       }
 
-      router.push("/dashboard");
+      router.push(nextTarget() as Parameters<typeof router.push>[0]);
       router.refresh();
     } catch (err: any) {
       setError(err.message);

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendEmail } from "@/lib/brevo";
+import { sendEmail } from "@/lib/mail";
 import crypto from "crypto";
 
 export async function POST(req: Request) {

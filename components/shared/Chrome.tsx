@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { Navbar } from "@/components/shared/Navbar";
+import { Footer } from "@/components/shared/Footer";
+
+function OrangeNav() {
+  const { data: session } = useSession();
+  return (
+    <header className="site-head">
+      <div className="wrap nav">
+        <Link className="brand" href="/">
+          <span className="mark">k</span>krillo
+        </Link>
+        <nav className="nav-links" aria-label="Main">
+          <a href="/#checks">What we check</a>
+          <a href="/sample">Sample report</a>
+          <a href="/#monitoring">Monitoring</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div className="nav-cta">
+          {session?.user ? (
+            <>
+              <Link className="btn sm" href="/dashboard">
+                Dashboard
+              </Link>
+              <button className="btn sm ghost" type="button" onClick={() => signOut({ callbackUrl: "/" })}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="btn sm ghost" href="/login">
+                Sign in
+              </Link>
+              <Link className="btn sm" href="/login">
+                Get started
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function OrangeFooter() {
+  return (
+    <footer className="site-foot">
+      <div className="wrap foot-grid">
+        <div>
+          <Link className="brand" href="/">
+            <span className="mark">k</span>krillo
+          </Link>
+          <p>Website audits, with the evidence and the fix.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <a href="/#audit">Run an audit</a>
+          <a href="/sample">Sample report</a>
+          <a href="/#monitoring">Monitoring</a>
+        </div>
+        <div>
+          <h4>Checks</h4>
+          <a href="/#checks">AI visibility</a>
+          <a href="/#checks">Search</a>
+          <a href="/#checks">Speed</a>
+          <a href="/#checks">Trust</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="/legal/privacy">Privacy</a>
+          <a href="/legal/terms">Terms</a>
+          <a href="/#faq">FAQ</a>
+          <a href="mailto:akhileshkumaroffical@gmail.com">Email</a>
+        </div>
+      </div>
+      <div className="wrap foot">
+        <span className="mono">&copy; 2026 Krillo</span>
+        <span className="mono">Built in India</span>
+      </div>
+    </footer>
+  );
+}
+
+/** The landing page carries its own chrome; every other page keeps the app's. */
+export function ChromeNav() {
+  const pathname = usePathname();
+  if (pathname === "/") return <OrangeNav />;
+  return <Navbar />;
+}
+
+export function ChromeFooter() {
+  const pathname = usePathname();
+  if (pathname === "/") return <OrangeFooter />;
+  return <Footer />;
+}

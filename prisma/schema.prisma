@@ -140,3 +140,4 @@ model ProNotification {
   userId    String?
   createdAt DateTime @default(now())
 }
+
