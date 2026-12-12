@@ -43,12 +43,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={`${anton.variable} ${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
+      <body className="flex min-h-screen flex-col">
         <NextTopLoader color="#1C1919" height={4} showSpinner={false} shadow="none" zIndex={1600} />
         <Providers>
+          <div className="krillo-orange app-shell">
           <ChromeNav session={session} />
           <main className="flex-1">{children}</main>
           <ChromeFooter session={session} />
+          </div>
         </Providers>
       </body>
     </html>
