@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { auth } from "@/lib/auth";
+import type { Session } from "next-auth";
 
-export async function Footer() {
-  const session = await auth();
+/**
+ * The session arrives as a prop from the server layout. This component is pulled
+ * into the client chrome, so it must never call auth() itself: that ran `headers`
+ * in the browser and broke hydration on every route that was not the landing page.
+ */
+export function Footer({ session }: { session: Session | null }) {
 
   return (
     <footer className="border-t-[3px] border-brutal-black py-16 bg-[var(--bg)]">
