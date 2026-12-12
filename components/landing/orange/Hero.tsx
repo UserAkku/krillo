@@ -6,7 +6,7 @@ import type { PillarSummary } from "@/lib/engine/pillar";
 
 export interface HeroSample {
   host: string;
-  createdAt: string;
+  createdAtLabel: string;
   pillars: PillarSummary[];
   top: Array<{ id: string; title: string; why: string; effortMinutes: number | null }>;
 }
@@ -31,7 +31,7 @@ function Panel({ sample }: { sample: HeroSample | null }) {
           <div className="panel-host">{sample.host}</div>
         </div>
         <div className="panel-right">
-          <div className="sub">Scanned {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(sample.createdAt))}</div>
+          <div className="sub">Scanned {sample.createdAtLabel}</div>
         </div>
       </div>
       <div className="ev-grid">
