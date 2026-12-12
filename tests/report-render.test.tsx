@@ -21,7 +21,7 @@ before(async () => {
   restore = installFixtureFetch({ psi: 'field' });
   for (const site of ['shop.test', 'down.test']) {
     snaps[site] = toReportSnapshot(await runAudit(site, { psiKey: 'test-key' }), site);
-    html[site] = renderToStaticMarkup(<EvidenceReport report={snaps[site]} viewerId={null} />);
+    html[site] = renderToStaticMarkup(<EvidenceReport report={snaps[site]} mode="sample" viewerId={null} />);
   }
 });
 after(() => restore());
@@ -65,14 +65,14 @@ describe('the rendered report', () => {
       assert.ok(p.startsWith('not_measured'), 'an unreachable site has a measured pillar');
       assert.match(p, /Not measured/);
       assert.match(p, /Why there is no result/);
-      assert.doesNotMatch(p.split('<details')[0], /\d+<\/b> of \d+ passed/, 'an unmeasured pillar shows a count');
+      assert.doesNotMatch(p.split('<details')[0], /\d+<\/b> of \d+ measured checks passed/, 'an unmeasured pillar shows a count');
     }
   });
 
   test('a measured pillar shows the count it was given, and every check it counted is listed', () => {
     const page = html['shop.test'];
     for (const p of snaps['shop.test'].pillars.filter((x) => x.state === 'measured')) {
-      assert.ok(page.includes(`<b>${p.passed}</b> of ${p.measured} passed`), `${p.label} count missing`);
+      assert.ok(page.includes(`<b>${p.passed}</b> of ${p.measured} measured checks passed`), `${p.label} count missing`);
     }
     const listed = (page.match(/<li class="r-check /g) ?? []).length;
     assert.equal(listed, snaps['shop.test'].checks.length, 'not every check is listed under its pillar');
@@ -88,4 +88,34 @@ describe('the rendered report', () => {
     assert.match(text, /does not resolve/);
     assert.equal((html['down.test'].match(/<article class="r-finding"/g) ?? []).length, 0);
   });
+});
+
+test('each disclosure leads with claim, measurement and verdict, then dated evidence', () => {
+  const rows = html['shop.test'].match(/<li class="r-check [\s\S]*?<\/li>/g) ?? [];
+  assert.equal(rows.length, snaps['shop.test'].checks.length);
+  for (const row of rows) {
+    assert.match(row, /<summary><span class="r-check-title">.+?<\/span><span class="r-measurement">.+?<\/span><span class="r-st [^"]+">.+?<\/span><\/summary>/);
+    assert.match(row, /Checked \d+ [A-Z][a-z]{2} \d{4}/);
+    if (/^<li class="r-check (pass|warn|fail)"/.test(row)) assert.match(row, /class="r-ev"/);
+  }
+  assert.doesNotMatch(html['shop.test'], /saved measurement could not be read|No stored evidence|undefined|\[object Object\]/);
+});
+
+test('missing evidence or an unreadable value removes the finding and its verdict', () => {
+  for (const damage of ['evidence', 'value']) {
+    const report = structuredClone(snaps['shop.test']);
+    const first = report.findings[0];
+    const c = report.checks.find(x => x.id === first.check.id)!;
+    if (damage === 'evidence') c.evidence = [];
+    else c.value = {};
+    const page = renderToStaticMarkup(<EvidenceReport report={report} viewerId={null} mode="sample" />);
+    assert.ok(!page.includes(`id="f-${c.checkId}"`));
+    assert.match(page, damage === 'evidence' ? /No stored evidence/ : /saved measurement could not be read/);
+  }
+});
+
+test('live reports require artefact references even when excerpts exist', () => {
+  const page = renderToStaticMarkup(<EvidenceReport report={snaps['shop.test']} viewerId={null} />);
+  assert.doesNotMatch(page, /class="r-finding"|class="r-check (pass|fail|warn)"/);
+  assert.match(page, /No stored evidence/);
 });

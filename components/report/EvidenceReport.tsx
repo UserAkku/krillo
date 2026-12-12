@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { EmailReportButton } from "@/components/audit/EmailReportButton";
-import { MIN_MEASURED, pillarLine, type PillarSummary } from "@/lib/engine/pillar";
-import { reportDate, type EvidenceReport as Report, type ReportCheck, type ReportEvidence, type ReportFinding } from "@/lib/report/load";
+import { presentCheck } from "@/lib/report/measurement";
+import { summarisePillars, MIN_MEASURED, pillarLine, type PillarSummary } from "@/lib/engine/pillar";
+import { reportDate, type EvidenceReport as Report, type ReportEvidence, type ReportFinding } from "@/lib/report/load";
 import { ArtefactViewer } from "./ArtefactViewer";
 import { CopyButton } from "./CopyButton";
 import { RerunButton } from "./RerunButton";
@@ -72,24 +73,28 @@ function groupReasons(items: PillarSummary["unmeasured"]): Array<{ reason: strin
   return [...map.entries()].map(([reason, checks]) => ({ reason, checks }));
 }
 
-function CheckRow({ c, auditId }: { c: ReportCheck; auditId: string }) {
-  const ev = c.evidence[0];
+type PresentedCheck = ReturnType<typeof presentCheck>;
+
+function CheckRow({ c, auditId }: { c: PresentedCheck; auditId: string }) {
   return (
     <li className={`r-check ${c.status}`}>
-      <span className={`r-st ${c.status}`}>{STATUS_WORD[c.status] ?? c.status}</span>
-      <div className="r-check-body">
-        <p className="r-check-title">
-          {c.catalog?.title ?? c.checkId}
+      <details>
+        <summary>
+          <span className="r-check-title">{c.catalog?.title ?? c.checkId}</span>
+          <span className="r-measurement">{c.measurement}</span>
+          <span className={`r-st ${c.status}`}>{STATUS_WORD[c.status]}</span>
+        </summary>
+        <div className="r-check-detail">
+          Checked {reportDate(c.measuredAt)}
           <Link className="r-check-id" href={`/checks#${c.checkId}`}>{c.checkId}</Link>
-        </p>
-        {c.reason ? <p className="r-check-reason">{c.reason}</p> : ev ? <pre className="r-pre r-check-ev">{ev.excerpt}</pre> : null}
-        {ev?.artefactId && !c.reason && <ArtefactViewer auditId={auditId} artefactId={ev.artefactId} label="Open the stored response" />}
-      </div>
+          {c.evidence.map(ev => <Evidence key={ev.id} auditId={auditId} ev={ev} />)}
+        </div>
+      </details>
     </li>
   );
 }
 
-function PillarBlock({ p, checks, auditId }: { p: PillarSummary; checks: ReportCheck[]; auditId: string }) {
+function PillarBlock({ p, checks, auditId }: { p: PillarSummary; checks: PresentedCheck[]; auditId: string }) {
   const mine = checks.filter((c) => c.pillar === p.pillar);
   const order: Record<string, number> = { fail: 0, warn: 1, pass: 2, info: 3, not_measured: 4, error: 5, not_applicable: 6 };
   mine.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.checkId.localeCompare(b.checkId));
@@ -100,7 +105,7 @@ function PillarBlock({ p, checks, auditId }: { p: PillarSummary; checks: ReportC
         <span className="r-pillar-name">{p.label}</span>
         {p.state === "measured" ? (
           <span className="r-pillar-count">
-            <b>{p.passed}</b> of {p.measured} passed
+            <b>{p.passed}</b> of {p.measured} measured checks passed
           </span>
         ) : (
           <span className="r-pillar-count none">Not measured</span>
@@ -211,8 +216,17 @@ function FindingCard({ f, n, auditId }: { f: ReportFinding; n: number; auditId: 
 
 export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Report; viewerId: string | null; mode?: "live" | "sample" }) {
   const sample = mode === "sample";
-  const { audit, pillars, checks, findings } = report;
+  const { audit } = report;
+  const checks = report.checks.map(c => presentCheck(c, sample));
+  const pillars = summarisePillars(checks);
+  const byId = new Map(checks.map(c => [c.id, c]));
+  const findings = report.findings.flatMap(f => {
+    const check = byId.get(f.check.id);
+    return check && check.checkId === f.checkId && ["fail", "warn"].includes(check.status)
+      ? [{ ...f, check }] : [];
+  });
   const measured = pillars.reduce((s, p) => s + p.measured, 0);
+  const allPassed = measured > 0 && pillars.every(p => p.passed === p.measured);
   const total = pillars.reduce((s, p) => s + p.total, 0);
   // Checks in a not-measured pillar are explained on the pillar card; list the rest here.
   const unscored = new Set<string>(pillars.filter((p) => p.state === "not_measured").map((p) => p.pillar));
@@ -232,11 +246,11 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
             {report.durationMs != null && <span>in {(report.durationMs / 1000).toFixed(1)}s</span>}
             <span>engine {report.engineVersion}</span>
           </p>
-          {report.headline && <p className="r-headline">{report.headline}</p>}
+          {findings.length === report.findings.length && report.headline && <p className="r-headline">{report.headline}</p>}
           <p className="r-summary">
             {measured === 0
               ? `None of the ${total} checks could run. ${homeReason ?? ""} Nothing here counts for or against the site.`
-              : findings.length === 0
+              : allPassed
                 ? `${measured} of ${total} checks could be measured, and every one passed.`
                 : `${measured} of ${total} checks could be measured. ${findings.length} finding${findings.length === 1 ? "" : "s"}, each with the response it came from.`}
           </p>
@@ -273,13 +287,13 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
       <section className="r-band alt" id="findings">
         <div className="wrap">
           <div className="r-section-head">
-            <h2>{findings.length ? "What to fix, most serious first" : "Nothing to fix"}</h2>
+            <h2>{findings.length ? "What to fix, most serious first" : allPassed ? "All measured checks passed" : "No verified findings"}</h2>
             <p>
               {findings.length
                 ? "Every finding shows what we measured, the stored response it came from, and the fix."
-                : measured > 0
+                : allPassed
                   ? `Every one of the ${measured} checks we could measure passed. The pillars above list each one with its evidence.`
-                  : "We could not measure anything on this site, so there is nothing to fix and nothing to praise. The reasons are below."}
+                  : "Review the checks above to see what we could measure and what prevented the other checks from running."}
             </p>
           </div>
           {findings.map((f, i) => (
