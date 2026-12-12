@@ -72,6 +72,7 @@ export async function POST(request: Request) {
     );
   }
 
+  let auditId: string | null = null;
   if (userId) {
     const scores: Record<string, number> = {
       overallScore: result.score,
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
       if (column) scores[column] = pillar.score;
     }
     try {
-      await prisma.audit.create({
+      const created = await prisma.audit.create({
         data: {
           userId,
           url: result.finalUrl,
@@ -119,6 +120,7 @@ export async function POST(request: Request) {
           },
         },
       });
+      auditId = created.id;
       const today = new Date().toDateString();
       const user = await prisma.user.findUnique({
         where: { id: userId },
@@ -136,5 +138,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json(result);
+  return NextResponse.json({ ...result, auditId });
 }

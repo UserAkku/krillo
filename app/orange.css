@@ -394,3 +394,9 @@ ul,ol{margin:0;padding:0;list-style:none}
   .hero{padding-block:clamp(24px,3.4vw,46px) clamp(26px,3.6vw,48px)}
 }
 .wl-form .field{min-width:0}
+
+/* mobile: keep the underline clear of the letters instead of through them */
+@media(max-width:760px){
+  .hero h1{line-height:1.06}
+  .hero h1 em{text-underline-offset:.17em;text-decoration-thickness:.05em;text-decoration-skip-ink:auto}
+}

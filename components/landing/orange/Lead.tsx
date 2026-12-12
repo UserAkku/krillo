@@ -34,33 +34,22 @@ export function Lead() {
       setError("That phone number looks short.");
       return;
     }
-    if (!WEB3FORMS_KEY) {
-      setError(`The form is not connected yet. Email us at ${CONTACT}.`);
-      return;
-    }
-
     setError("");
     setState("busy");
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: `Krillo lead: ${name}`,
-          from_name: name,
-          replyto: email,
           name,
           email,
           phone,
-          site: form.siteUrl.trim() || "not given",
-          source: "krillo.tech landing page",
-          botcheck: false,
+          site: form.siteUrl.trim() || undefined,
         }),
       });
-      const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+      const data = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
       if (!res.ok || !data?.success) {
-        throw new Error(data?.message || "Could not send that");
+        throw new Error(data?.error || "Could not send that");
       }
       setState("done");
     } catch (err) {

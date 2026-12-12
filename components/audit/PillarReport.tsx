@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmailReportButton } from "@/components/audit/EmailReportButton";
 
 /**
  * Report for a scan from the current engine, which measures four pillars
@@ -47,6 +48,9 @@ export function PillarReport({ audit, pillars }: { audit: any; pillars: StoredPi
           <p className="font-display text-xl uppercase break-all">{audit.hostname}</p>
           <p className="text-sm text-foreground/60">{new Date(audit.createdAt).toLocaleString("en-IN")}</p>
           <p className="text-sm text-foreground/60">{issues.length} findings</p>
+          <div className="mt-3 flex justify-end">
+            <EmailReportButton auditId={audit.id} />
+          </div>
         </div>
       </div>
 

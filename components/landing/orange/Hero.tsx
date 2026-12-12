@@ -102,6 +102,12 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
         }
         if (!res.ok) throw new Error(data?.error ?? "The audit did not run");
         setResult(data as AuditResult);
+        // The scan is done and saved; take the user to the report instead of
+        // leaving them on the landing page with nothing to show for it.
+        if (data?.auditId) {
+          router.push(`/audit/${data.auditId}`);
+          return;
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "The audit did not run");
       } finally {
@@ -154,7 +160,7 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
               placeholder="yourdomain.com"
               aria-label="Your website address"
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
             />
             <button className="btn" type="submit" disabled={busy}>
               {busy ? "Running" : "Run the audit"}
