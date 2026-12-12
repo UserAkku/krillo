@@ -29,6 +29,26 @@ export async function POST(
     // Since we don't have a reliable way to generate the exact PDF on the server 
     // without Puppeteer which is heavy, we'll send a beautiful HTML summary email.
     
+    // New-shape scans measure four pillars; the six legacy columns are zero for those
+    // audits, so render what was actually measured instead of printing zeros.
+    type StoredPillar = { label?: string; score?: number };
+    const storedPillars = (audit.seoData as { pillars?: StoredPillar[] } | null)?.pillars;
+    const scoreRows = Array.isArray(storedPillars) && storedPillars.length
+      ? storedPillars
+          .filter((p) => typeof p.score === "number")
+          .map((p) => `<li><strong>${p.label ?? "Pillar"}:</strong> ${p.score} / 100</li>`)
+          .join("")
+      : [
+          ["Performance", audit.performanceScore],
+          ["SEO", audit.seoScore],
+          ["Security", audit.securityScore],
+          ["Accessibility", audit.accessibilityScore],
+          ["UX / UI", audit.uxScore],
+          ["Technical", audit.technicalScore],
+        ]
+          .map(([label, score]) => `<li><strong>${label}:</strong> ${score} / 100</li>`)
+          .join("");
+
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2D2323;">
         <div style="background-color: #E7F664; padding: 30px; text-align: center; border-bottom: 4px solid #2D2323;">
@@ -43,14 +63,7 @@ export async function POST(
           </div>
           
           <h3>Summary of Findings:</h3>
-          <ul>
-            <li><strong>Performance:</strong> ${audit.performanceScore} / 100</li>
-            <li><strong>SEO:</strong> ${audit.seoScore} / 100</li>
-            <li><strong>Security:</strong> ${audit.securityScore} / 100</li>
-            <li><strong>Accessibility:</strong> ${audit.accessibilityScore} / 100</li>
-            <li><strong>UX / UI:</strong> ${audit.uxScore} / 100</li>
-            <li><strong>Technical:</strong> ${audit.technicalScore} / 100</li>
-          </ul>
+          <ul>${scoreRows}</ul>
           
           <p style="margin-top: 30px; font-weight: bold;">
             We found ${audit.issues.length} areas for improvement. 
