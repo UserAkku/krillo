@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Krillo hero C</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.vc{display:grid;grid-template-columns:1fr;min-height:calc(100vh - 62px)}
+@media(min-width:980px){.vc{grid-template-columns:1fr 1fr}}
+.vc-left{padding:clamp(26px,4vw,54px) clamp(18px,4vw,48px) clamp(26px,4vw,48px);display:flex;flex-direction:column;justify-content:center}
+.vc-left h1{font-size:clamp(2.2rem,4.6vw,3.9rem);max-width:13ch;line-height:.94}
+.vc-left .lede{font-size:15.5px;max-width:42ch;margin-top:18px}
+.vc-left .scan{margin-top:26px;max-width:520px}
+.vc-right{background:var(--ink);color:var(--paper);padding:clamp(22px,3.4vw,44px) clamp(18px,3.4vw,44px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.vc-right .panel{padding:0;box-shadow:none;background:transparent}
+.vc-right .score{font-size:clamp(58px,9vw,88px)}
+.vc-right .fix:first-of-type{margin-top:18px}
+.vc-kicker{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+</style></head><body><header class="site-head"><div class="wrap nav">
+<a class="brand" href="/"><span class="mark">k</span>krillo</a>
+<nav class="nav-links"><a href="#">What we check</a><a href="#">Sample report</a><a href="#">Monitoring</a></nav>
+<div class="nav-cta"><a class="btn ghost sm hide-xs" href="#">Join waitlist</a><a class="btn sm" href="#">Run free audit</a></div>
+</div></header><main><div class="vc"><div class="vc-left"><span class="eyebrow mono"><i class="dot"></i>Website audit for people who don't do SEO</span><h1>Your site is leaking customers. Find where.</h1><p class="lede">Krillo checks the three things that cost you money: pages AI assistants cannot cite, pages Google will not rank, and pages visitors abandon. Every finding comes with the fix, ranked by what it is worth.</p><form class="scan" onsubmit="return false">
+<label class="field"><span class="prefix">https://</span><input placeholder="yourdomain.com" aria-label="Your website"></label>
+<button class="btn" type="submit">Run free audit</button></form><div class="meta"><span>No signup</span><span>~40s scan</span><span>Top 3 fixes free</span></div></div><div class="vc-right"><div class="vc-kicker"><span class="dot" style="background:var(--orange-on-ink)"></span><span class="lbl">A real audit, not a mockup</span></div><div class="panel"><div class="panel-head"><div><div class="lbl">Leak score</div><div class="score">81<small>/100</small></div></div><div class="panel-right"><div class="lbl">Audited</div><div class="host">www.krillo.tech</div><div class="sub">5 pages &middot; 10 findings</div></div></div><div class="pillars">
+<div class="pillar"><div class="lbl">AI visibility</div><div class="v mid">73</div></div>
+<div class="pillar"><div class="lbl">Search</div><div class="v mid">71</div></div>
+<div class="pillar"><div class="lbl">Speed</div><div class="v good">98</div></div>
+<div class="pillar"><div class="lbl">Trust</div><div class="v good">87</div></div>
+</div><div class="fix"><span class="rank">01</span><div><b>1 title is shared by several pages</b><span class="d">Identical titles make pages compete with each other in search.</span></div><span class="tag">20 MIN</span></div>
+<div class="fix"><span class="rank">02</span><div><b>No Organization schema</b><span class="d">Machines have no facts about your business, so they guess.</span></div><span class="tag">20 MIN</span></div>
+<div class="fix"><span class="rank">03</span><div><b>No visible way to contact you</b><span class="d">A visitor who cannot reach you assumes the business is not real.</span></div><span class="tag">15 MIN</span></div></div></div></div></main></body></html>
