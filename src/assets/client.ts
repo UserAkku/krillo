@@ -50,7 +50,7 @@ function row(f: Finding): string {
 function waitlistBand(): string {
   return `<section class="band wait" id="monitoring"><div class="wrap wait-grid">
   <div><div class="lbl">Weekly monitoring</div>
-    <h2 style="margin-top:16px">Watch this site every <span class="serif">week</span>.</h2>
+    <h2 style="margin-top:16px">Watch this site every week.</h2>
     <p>Krillo re-scans on Mondays and emails you only when a check breaks. Free while in beta.</p></div>
   <div>
     <form class="wl-form" id="wl-form" novalidate>
@@ -202,9 +202,10 @@ function bindHomeForm(): void {
 async function bindReport(): Promise<void> {
   const seedEl = $('#report-seed');
   if (!seedEl) return;
-  const seed = JSON.parse(seedEl.textContent || '{}') as { id?: string | null; host?: string | null };
+  const seed = JSON.parse(seedEl.textContent || '{}') as { id?: string | null; host?: string | null; sample?: AuditResult };
   const ui = progressUI();
   try {
+    if (seed.sample) { renderReport(seed.sample); return; }
     if (seed.id) {
       const res = await fetch(`/api/audit/${encodeURIComponent(seed.id)}`);
       const data = await res.json();
@@ -222,7 +223,7 @@ async function bindReport(): Promise<void> {
   } catch (ex) {
     const bodyEl = $('#rep-body');
     if (bodyEl) bodyEl.innerHTML = `<div><p class="verdict">${esc(ex instanceof Error ? ex.message : 'Something went wrong')}</p>
-      <p style="margin-top:16px"><a class="btn on-ink" href="/#audit">Run a new audit</a></p></div>`;
+      <p style="margin-top:16px"><a class="btn" href="/#audit">Run a new audit</a></p></div>`;
   }
 }
 

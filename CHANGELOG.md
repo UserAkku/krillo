@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 — 2026-12-12
+
+### Changed
+- The site is rebuilt in the neubrutalist language the product already shipped: lime field, pastel cards with 2px ink borders and hard offset shadows, Anton display over Playfair body and Inter labels. One 12-column grid, one spacing scale, three type roles.
+- The hero score card was rebuilt so the number, the "/100" unit and the label sit on one baseline at every width; the old card collided and overflowed on mobile.
+- The landing page is now hero, how it works, four check cards, a report preview rendered from real engine output, monitoring waitlist, FAQ and footer. Copy cut to one sentence per block, three bullets per card, two lines per FAQ answer.
+- The report page uses the same system: pastel pillar tiles, white finding cards, severity pills, ink code blocks. `/sample` renders from the stored sample instead of starting a fresh audit on every visit.
+- Mobile hero order is headline, lede, form, then the score card, with no horizontal overflow.
+
+### Added
+- `BlobStore`: report and waitlist persistence on Vercel Blob (private store, OIDC credentials) so a report link resolves on any instance for the full six hours, with the in-memory store as the fallback when no store is configured.
+- Pending-audit records in the store, so polling a job that started on another instance reports progress instead of a 404.
+
 ## 2.0.0 — 2026-12-12
 
 Reinvented as an audit that ranks problems by what they cost the owner. The Next.js app (Prisma, NextAuth, Puppeteer, Gemini) is retired; the engine is now fetch-only, so an audit is ~20 HTTP requests and finishes in about two seconds.

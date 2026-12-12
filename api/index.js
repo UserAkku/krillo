@@ -1990,7 +1990,7 @@ function layout(o) {
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.description)}">
 ${o.canonical ? `<link rel="canonical" href="${o.canonical}">` : ""}
-<meta name="theme-color" content="#D9562A">
+<meta name="theme-color" content="#E7F664">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Krillo">
 <meta property="og:title" content="${esc(o.title)}">
@@ -2004,7 +2004,6 @@ ${o.canonical ? `<link rel="canonical" href="${o.canonical}">` : ""}
 <meta name="twitter:description" content="${esc(o.description)}">
 <meta name="twitter:image" content="${SITE}/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${preload}
 <link rel="stylesheet" href="/styles.css">
 ${o.jsonLd ? `<script type="application/ld+json">${o.jsonLd}</script>` : ""}
@@ -2015,35 +2014,40 @@ ${o.body}
 </body>
 </html>`;
 }
+function sticker() {
+  const letters = ["K", "R", "I", "L", "L", "O"];
+  return `<span class="sticker" aria-hidden="true">${letters.map((l) => `<span>${l}</span>`).join("")}</span>`;
+}
 function header(active) {
-  return `<div class="site-head"><div class="wrap"><div class="nav">
-  <a class="brand" href="/"><span class="mark">k</span>krillo</a>
+  return `<header class="site-head"><div class="wrap"><div class="nav">
+  <a class="brand" href="/" aria-label="Krillo home">${sticker()}</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#checks">What we check</a>
-    <a href="/sample">Sample report</a>
+    <a href="/#checks"${active === "checks" ? ' aria-current="page"' : ""}>What we check</a>
+    <a href="/sample"${active === "sample" ? ' aria-current="page"' : ""}>Sample report</a>
     <a href="/#monitoring">Monitoring</a>
+    <a href="/#faq">FAQ</a>
   </nav>
   <div class="nav-cta">
-    <a class="signin" href="/#monitoring">Join waitlist</a>
-    <a class="btn btn-pill" href="/#audit">Run free audit <span class="arrow">&rarr;</span></a>
+    <a class="signin" href="/sample">Sample report</a>
+    <a class="btn sm" href="/#audit">Run free audit</a>
   </div>
-</div></div></div>`;
+</div></div></header>`;
 }
 function footer() {
   return `<footer class="site-foot"><div class="wrap">
   <div class="foot">
     <div class="foot-col">
-      <a class="brand" href="/"><span class="mark">k</span>krillo</a>
-      <p class="foot-brand" style="margin-top:16px">Website audits that rank every problem by what it costs you, including whether AI answer engines can read and cite you.</p>
+      <a class="brand" href="/" aria-label="Krillo home">${sticker()}</a>
+      <p class="foot-brand">Website audits, with the evidence and the fix.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="/#audit">Run an audit</a><a href="/sample">Sample report</a><a href="/#monitoring">Monitoring</a>
+      <a href="/#audit">Run an audit</a><a href="/sample">Sample report</a><a href="/#monitoring">Monitoring</a><a href="/#pricing">Pricing</a>
     </div>
     <div class="foot-col"><h4>Checks</h4>
       <a href="/#checks">AI visibility</a><a href="/#checks">Search</a><a href="/#checks">Speed</a><a href="/#checks">Trust</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="/privacy">Privacy</a><a href="mailto:hello@krillo.tech">hello@krillo.tech</a>
+      <a href="/privacy">Privacy</a><a href="/#faq">FAQ</a><a href="mailto:hello@krillo.tech">hello@krillo.tech</a>
     </div>
   </div>
   <div class="foot-bottom"><span>&copy; 2026 Krillo</span><span>Built in India</span></div>
@@ -2059,204 +2063,233 @@ function auditForm(id = "audit") {
   </form>
   <div class="err" id="${id}-err" role="alert"></div>`;
 }
-function pillarClass(score) {
-  return score >= 75 ? "good" : score >= 45 ? "mid" : "bad";
-}
-function examplePanel(sample2) {
-  if (!sample2) {
-    return `<div class="panel"><div class="panel-head"><div><div class="lbl">Leak score</div><div class="score">--<small>/100</small></div></div>
-      <div class="panel-right"><div class="host">waiting for a real audit</div></div></div>
-      <p style="margin-top:18px;font-size:14px;color:var(--ink-2)">Run an audit above and the result appears here.</p></div>`;
-  }
-  const top = sample2.top.slice(0, 3);
-  const fixes = top.map((f, i) => `<div class="fix"><span class="rank">${String(i + 1).padStart(2, "0")}</span>
-    <div><b>${esc(f.title)}</b><span class="d">${esc(f.why.split(". ")[0])}.</span></div>
-    <span class="tag">${f.effortMinutes} MIN</span></div>`).join("");
-  const pillars = sample2.pillars.map((p) => `<div class="pillar"><div class="lbl">${p.label}</div>
-    <div class="v ${pillarClass(p.score)}">${p.score}</div></div>`).join("");
-  return `<div class="panel">
-    <div class="panel-head">
-      <div><div class="lbl">Leak score</div><div class="score">${sample2.score}<small>/100</small></div></div>
-      <div class="panel-right"><div class="lbl">What the crawl returned</div>
-        <div class="host">${sample2.findings.length} findings</div>
-        <div class="sub">${sample2.facts.pagesCrawled} pages &middot; 38 checks</div></div>
+function scoreCard(sample2) {
+  const score = sample2 ? sample2.score : 81;
+  const host = sample2 ? sample2.host : "www.krillo.tech";
+  const pages = sample2 ? sample2.facts.pagesCrawled : 5;
+  const count = sample2 ? sample2.findings.length : 10;
+  const sorted = sample2 ? [...sample2.pillars].sort((a, b) => a.score - b.score) : [];
+  const weak = sorted.slice(0, 2);
+  const tones = ["pink", "green"];
+  const minis = weak.map((p, i) => `<div class="mini ${tones[i % 2]}">
+      <div class="lbl">${esc(p.label)}</div>
+      <div class="n">${p.score}<small>/100</small></div>
+    </div>`).join("");
+  return `<div class="score-cluster">
+    <div class="score-card">
+      <div class="score-top"><span class="lbl">Overall score</span><span class="score-host">${esc(host)}</span></div>
+      <div class="score-row"><span class="score-num">${score}</span><span class="score-unit">/100</span></div>
+      <div class="score-bar"><i style="width:${Math.max(4, Math.min(100, score))}%"></i></div>
+      <div class="score-foot">${count} findings &middot; ${pages} pages crawled &middot; real audit</div>
     </div>
-    <div class="ev-grid"><div class="pillars">${pillars}</div><div class="fixcol">${fixes}</div></div>
-    <div class="panel-note">Live audit, not a mockup</div>
+    <div class="mini-row">${minis}</div>
+    <div class="score-link"><a class="lbl" href="/sample">Read this report &rarr;</a></div>
   </div>`;
 }
 var CHECKS = [
   {
     n: "01",
+    tone: "blue",
     h: "Can AI cite you?",
-    p: "Whether ChatGPT, Claude, Perplexity and Google\u2019s AI crawlers can reach your pages, and whether the pages are shaped so an answer engine can quote them.",
-    items: ["robots rules per AI crawler", "firewall response to bots", "Organization schema", "FAQ and Product schema", "llms.txt", "JavaScript-only content"]
+    p: "Whether assistants can reach your pages and quote them.",
+    items: ["per-crawler robots rules", "GPTBot and ClaudeBot tested", "Organization schema"]
   },
   {
     n: "02",
+    tone: "pink",
     h: "Will Google rank you?",
-    p: "A real crawl of up to ten of your pages: the things that quietly remove a page from results, and the links that waste the crawl.",
-    items: ["titles and duplicates", "meta descriptions", "canonicals", "H1 structure", "broken internal links", "sitemap and robots"]
+    p: "A real crawl of ten pages, and what quietly removes them.",
+    items: ["titles and duplicates", "canonicals and H1s", "broken internal links"]
   },
   {
     n: "03",
+    tone: "green",
     h: "Will a phone stay?",
-    p: "Measured, not guessed: the exact files your page ships, what blocks the first paint, and what a 4G phone pays for before it sees anything.",
-    items: ["total page weight", "heaviest files", "render blocking", "image size and format", "compression", "third parties"]
+    p: "Every file weighed, nothing guessed.",
+    items: ["page weight", "render blocking", "image size and format"]
   },
   {
     n: "04",
+    tone: "yellow",
     h: "Does it look safe?",
-    p: "The signals that decide whether a stranger enters a card number, plus the misconfigurations that leak your own files.",
-    items: ["https enforcement", "HSTS and CSP", "exposed .env or .git", "mixed content", "contact and privacy", "a clear next step"]
+    p: "The signals that decide whether a stranger pays.",
+    items: ["HTTPS and HSTS", "exposed .env or .git", "contact and privacy"]
   }
 ];
-var PROOF = ["ChatGPT", "Claude", "Perplexity", "Google", "Bing", "PageSpeed Insights"];
 var STEPS = [
-  { n: "01", h: "Paste your address", p: "No account, no email, no card. One field and a button, and the crawl starts on our side.", img: "/img/shot-score.png", alt: "A Krillo report header showing a leak score of 81 out of 100 with four pillar readings" },
-  { n: "02", h: "We crawl and measure", p: "Up to ten pages, every asset weighed, every AI crawler requested for real. About forty seconds.", img: "/img/shot-fix1.png", alt: "A Krillo finding card with the measured evidence and the fix" },
-  { n: "03", h: "Fix in order", p: "Each finding carries the evidence, why it costs you money, the exact code and how long it takes.", img: "/img/shot-code.png", alt: "A copy-paste code block inside a Krillo finding" }
-];
-var FEATURES = [
-  { tag: "AI visibility", photo: true, h: "Most sites cannot be quoted by an assistant, and never find out.", p: "We ask robots.txt per crawler, then request your homepage as GPTBot and as ClaudeBot and compare it with a browser. If a firewall answers them with an error or a challenge, you see it here: that is the failure no analytics dashboard shows. Then the parts that make a page quotable: Organization schema, page-level schema, llms.txt, and whether the words exist in the HTML at all.", img: "/img/photo-ai.webp", alt: "A hand holding a phone showing a conversation with an assistant", bullets: ["Per-crawler robots rules", "Real GPTBot and ClaudeBot requests", "Organization and FAQ schema", "Content that only exists after JavaScript"] },
-  { tag: "Search", photo: false, h: "Four tags decide whether Google shows the page at all.", p: "Titles, descriptions, canonicals and H1s, checked across every page we crawl rather than the home page alone. Then the things that quietly waste your crawl: duplicate titles, broken internal links, an empty sitemap, a redirect chain, an http copy of the site still answering 200.", img: "/img/shot-card-search.png", alt: "A search finding in a real Krillo report, with the measured evidence and the fix", bullets: ["Duplicate and missing titles", "Canonical and indexability", "Broken internal links", "Sitemap and robots.txt"] },
-  { tag: "Speed", photo: false, h: "Every asset weighed, not guessed.", p: "We fetch your page as a browser, then measure what it actually loads: total weight, the heaviest files by name, how many files block the first paint, which images ship at desktop size to a phone, which text assets are uncompressed, and which static files have no cache.", img: "/img/shot-card-speed.png", alt: "A speed finding in a real Krillo report showing how the numbers were measured", bullets: ["Page weight and heaviest files", "Render-blocking scripts and CSS", "Image size, format and dimensions", "Compression and cache headers"] },
-  { tag: "Trust", photo: false, h: "The signals that decide whether a stranger types a card number.", p: "HTTPS enforced with no http copy, HSTS and CSP present, no mixed content, no readable .env or .git directory, cookies with the right flags, a contact route and a privacy page that exists. Small things individually; together they are the difference between a browser warning and a checkout.", img: "/img/shot-card-trust.png", alt: "A trust finding in a real Krillo report, with the measured evidence and the fix", bullets: ["HTTPS and HSTS", "CSP and frame protection", "Exposed config files", "Contact and privacy"] }
+  { n: "01", tone: "blue", h: "Paste your address", p: "One field, and the crawl starts." },
+  { n: "02", tone: "pink", h: "We crawl and measure", p: "Ten pages, every asset weighed, every AI crawler asked." },
+  { n: "03", tone: "green", h: "Fix in order", p: "Each finding carries the evidence and the exact fix." }
 ];
 var FAQ = [
-  { q: "What exactly does Krillo check?", a: "Four things: whether AI crawlers can read and quote you, whether Google can rank each page, what the page actually loads on a phone, and the security and trust signals that decide whether a visitor buys. Thirty-eight checks in total, each with the evidence behind it." },
-  { q: "Does it crawl my whole site?", a: "It reads your sitemap and crawls up to ten pages across different paths, then checks the whole site for robots.txt, sitemap health and cross-page problems like duplicate titles. A full crawl of every URL is what the monitoring plan adds later." },
-  { q: "Do I need an account or a card?", a: "No. Paste a domain and the audit runs. No signup, no email, no payment. Reports stay live for six hours so you can share the link." },
-  { q: "Can it see my real Core Web Vitals?", a: "When a PageSpeed Insights key is configured, yes: LCP, INP and CLS from real Chrome users. Without it, every speed number comes from what your page actually serves, measured directly, and the report says which one it is using." },
-  { q: "What do you store?", a: "The address you submitted, the findings we produced and the time, so a report link keeps working for six hours. If you join the waitlist, your email and the site you named. Nothing else, and no third-party trackers." },
-  { q: "Will it fix the site for me?", a: "No. It tells you what to change, in what order, with the exact code or server setting for each one. The three at the top are usually under an hour of work in total." }
+  { q: "What exactly does Krillo check?", a: "Thirty-eight checks across four areas: AI visibility, search, speed and trust. Each one carries its evidence." },
+  { q: "Does it crawl my whole site?", a: "Ten pages across different paths, plus robots.txt and sitemap for the whole domain." },
+  { q: "Do I need an account or a card?", a: "No. Paste a domain and it runs. Reports stay live for six hours." },
+  { q: "Can it see my real Core Web Vitals?", a: "When a PageSpeed key is set, yes. Otherwise every speed number is measured from your files, and the report says which." },
+  { q: "What do you store?", a: "The address, the findings and the time, for six hours. A waitlist email if you give one. Nothing else." },
+  { q: "Will it fix the site for me?", a: "No. It tells you what to change and in what order. The top three are usually under an hour." }
 ];
-function featureRow(f, i) {
-  const flip = i % 2 === 1 ? " flip" : "";
-  const fig = f.photo ? `<figure class="feature-shot photo"><img src="${f.img}" alt="${f.alt}" loading="lazy" decoding="async"></figure>` : `<figure class="feature-shot"><img src="${f.img}" alt="${f.alt}" loading="lazy" decoding="async"><figcaption>From a real Krillo report</figcaption></figure>`;
-  return `<div class="feature${flip}">
-    <div class="feature-copy">
-      <div class="lbl">${f.tag}</div>
-      <h3>${f.h}</h3>
-      <p>${f.p}</p>
-      <ul class="checks">${f.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+function findingRow(f) {
+  const why = f.why.split(". ")[0].replace(/\.$/, "");
+  return `<div class="finding">
+    <span class="sev ${f.severity}">${f.severity}</span>
+    <div><div class="t">${esc(f.title)}</div><div class="why">${esc(why)}.</div></div>
+    <span class="mins">${f.effortMinutes} min</span>
+  </div>`;
+}
+function reportPreview(sample2) {
+  if (!sample2) return "";
+  const pillars = sample2.pillars.map((p) => `<div><div class="k">${esc(p.label)}</div><div class="v">${p.score}</div></div>`).join("");
+  return `<div class="preview">
+    <div class="preview-bar"><span class="lbl">Krillo report &middot; ${esc(sample2.host)}</span><span class="lbl">${sample2.findings.length} findings &middot; ${sample2.facts.pagesCrawled} pages</span></div>
+    <div class="preview-body">
+      <div class="rep-score">
+        <div class="lbl">Overall score</div>
+        <div class="score-row"><span class="score-num">${sample2.score}</span><span class="score-unit">/100</span></div>
+        <div class="host">${esc(sample2.host)}</div>
+        <div class="rep-pillars">${pillars}</div>
+      </div>
+      <div class="rep-finds">
+        <div class="lbl" style="margin-bottom:2px">Top three fixes, in order</div>
+        ${sample2.top.slice(0, 3).map(findingRow).join("")}
+      </div>
     </div>
-    ${fig}
   </div>`;
 }
 function pageHome(sample2) {
-  const cards = CHECKS.map((c) => `<div class="cell"><div class="num">${c.n}</div><h3>${c.h}</h3><p>${c.p}</p>
-    <ul>${c.items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`).join("");
-  const steps = STEPS.map((s) => `<div class="step-card">
-    <div class="step-num">${s.n}</div>
-    <h3>${s.h}</h3>
+  const checks = CHECKS.map((c) => `<div class="card c-${c.tone}">
+    <div class="num">${c.n}</div>
+    <h3 class="card-title">${c.h}</h3>
+    <p>${c.p}</p>
+    <ul>${c.items.map((i) => `<li>${i}</li>`).join("")}</ul>
+  </div>`).join("");
+  const steps = STEPS.map((s) => `<div class="card c-${s.tone}">
+    <div class="num">${s.n}</div>
+    <h3 class="card-title">${s.h}</h3>
     <p>${s.p}</p>
   </div>`).join("");
   const faq = FAQ.map((f) => `<details class="faq-item"><summary>${f.q}<span class="caret">&rsaquo;</span></summary><p>${f.a}</p></details>`).join("");
   const body = `${header()}
 <main>
 <section class="hero" id="audit">
-  <div class="hero-inner">
-    <h1>Your site is leaking customers.<span class="serif">Find where.</span></h1>
-    <p class="lede">Krillo crawls the site, weighs every file, asks the AI crawlers for real, and ranks what it finds by what each one costs you.</p>
-    ${auditForm()}
-  </div>
-  <figure class="hero-shot"><img src="/img/hero-desk.webp" alt="A laptop on a sunlit wooden desk showing an analytics dashboard, a mug of coffee beside it" width="2000" height="1126" fetchpriority="high" decoding="async"></figure>
-</section>
-
-<section class="audit-band">
   <div class="wrap">
-    <div class="audit-head">
-      <div class="lbl">A real audit of ${sample2 ? esc(sample2.host) : "www.krillo.tech"} &middot; ${sample2 ? sample2.facts.pagesCrawled : 5} pages</div>
+    <div class="hero-grid">
+      <div class="hero-head">
+        <span class="pill"><span class="dot"></span>Free website audit &middot; no signup</span>
+        <h1 class="d1">Destroy your<br>website's hidden<br>bugs.</h1>
+      </div>
+      ${scoreCard(sample2)}
+      <div class="hero-form">
+        <p class="lede">Krillo finds what your site leaks, in forty seconds.</p>
+        ${auditForm()}
+        <div class="trust-row">
+          <span><span class="tick">&#10003;</span>38 checks</span>
+          <span><span class="tick">&#10003;</span>40 seconds</span>
+          <span><span class="tick">&#10003;</span>No signup</span>
+        </div>
+      </div>
     </div>
-    ${examplePanel(sample2)}
   </div>
 </section>
 
-<section class="proof"><div class="wrap">
-  <div class="proof-row">${PROOF.map((p) => `<span>${p}</span>`).join("")}</div>
-  <p class="proof-note">Every audit is a real crawl, not a mockup: up to ten pages, every asset weighed, GPTBot and ClaudeBot requested for real.</p>
-</div></section>
-
-<section class="band tint" id="checks"><div class="wrap">
-  <div class="band-head center">
-    <div class="lbl">What we measure</div>
-    <h2 class="h2" style="margin-top:16px">Four questions decide<br>whether the site <span class="serif">earns</span>.</h2>
-    <p class="sub">No 200-item checklist. Every check either costs you money or it is not on the report.</p>
+<section class="band" id="process">
+  <div class="wrap">
+    <div class="band-head">
+      <span class="lbl">Process</span>
+      <h2 class="d2">How it works.</h2>
+    </div>
+    <div class="steps3">${steps}</div>
   </div>
-  <div class="grid3 four">${cards}</div>
-</div></section>
+</section>
 
-<section class="band"><div class="wrap">
-  <div class="band-head">
-    <div class="lbl">How it works</div>
-    <h2 class="h2" style="margin-top:16px">Forty seconds from a URL<br>to a <span class="serif">plan</span>.</h2>
+<section class="band" id="checks">
+  <div class="wrap">
+    <div class="band-head">
+      <span class="lbl">What we check</span>
+      <h2 class="d2">Four questions.<br>One report.</h2>
+      <p class="sub">Every check either costs you money or it is not here.</p>
+    </div>
+    <div class="checks4">${checks}</div>
   </div>
-  <div class="steps3">${steps}</div>
-  <figure class="wide-shot"><img src="/img/shot-fix1.png" alt="A finding card from a real Krillo report, showing the measured evidence and the fix" loading="lazy" decoding="async"><div class="shot-cap">A finding from a real Krillo report</div></figure>
-</div></section>
+</section>
 
-<section class="band features"><div class="wrap">
-  <div class="band-head">
-    <div class="lbl">Inside the report</div>
-    <h2 class="h2" style="margin-top:16px">What you actually <span class="serif">get</span>.</h2>
+<section class="band" id="report">
+  <div class="wrap">
+    <div class="band-head">
+      <span class="lbl">Inside the report</span>
+      <h2 class="d2">This is the whole product.</h2>
+      <p class="sub">A real audit of ${sample2 ? esc(sample2.host) : "krillo.tech"}, unedited.</p>
+    </div>
+    ${reportPreview(sample2)}
+    <p style="margin-top:var(--s5)"><a class="btn" href="/sample">Open the full sample report <span class="arrow">&rarr;</span></a></p>
   </div>
-  ${FEATURES.map(featureRow).join("")}
-</div></section>
+</section>
 
-<section class="band sample-band"><div class="wrap sample-inner">
-  <figure class="sample-shot"><img src="/img/photo-report.webp" alt="An audit report printed and open on a wooden desk, with a score and rows of findings" loading="lazy" decoding="async"></figure>
-  <div>
-    <div class="lbl">Sample report</div>
-    <h2 class="h2" style="margin-top:14px">Read a whole report<br>before you run <span class="serif">one</span>.</h2>
-    <p class="sub">A real audit of krillo.tech, unedited: the score, the ranked fixes, the code, and the findings underneath.</p>
-    <p style="margin-top:28px"><a class="btn" href="/sample">Open the sample report <span class="arrow">&rarr;</span></a></p>
-  </div>
-</div></section>
-
-<section class="band wait" id="monitoring"><div class="wrap wait-grid">
-  <div>
-    <div class="lbl">Weekly monitoring</div>
-    <h2 style="margin-top:16px">Know before your <span class="serif">traffic</span> does.</h2>
-    <p>Krillo re-scans your site every Monday, watches the checks that matter most, and emails you only when something breaks. Free while in beta.</p>
-    <form class="wl-form" id="wl-form" novalidate>
-      <label class="field" for="wl-email"><input id="wl-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" aria-label="Email address"></label>
-      <label class="field" for="wl-site"><input id="wl-site" name="site" type="text" placeholder="yoursite.com" inputmode="url" autocapitalize="none" aria-label="Site to watch"></label>
-      <select id="wl-intent" name="intent" aria-label="What you want watched">
-        <option value="monitor">Monitor my site</option>
-        <option value="clients">Audit my clients' sites</option>
-        <option value="ai">Get cited by AI</option>
-      </select>
-      <button class="btn" type="submit">Join the waitlist <span class="arrow">&rarr;</span></button>
-    </form>
-    <div class="err" id="wl-err" role="alert"></div>
-    <div class="wl-ok" id="wl-ok" role="status">
-      <div class="big">You are on the list.</div>
-      <p>We will email you before the first Monday scan runs, and nothing before that.</p>
-      <div class="pos" id="wl-pos"></div>
+<section class="band wait" id="monitoring">
+  <div class="wrap">
+    <div class="wait-grid">
+      <div>
+        <span class="lbl">Weekly monitoring</span>
+        <h2 class="d2" style="margin-top:var(--s3)">Know before your traffic does.</h2>
+        <p class="lede" style="margin-top:var(--s4);max-width:48ch">Every Monday. One email, only when something breaks.</p>
+        <form class="wl-form" id="wl-form" novalidate>
+          <label class="field" for="wl-email"><input id="wl-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" aria-label="Email address"></label>
+          <label class="field" for="wl-site"><input id="wl-site" name="site" type="text" placeholder="yoursite.com" inputmode="url" autocapitalize="none" aria-label="Site to watch"></label>
+          <label class="field wide" for="wl-intent"><select id="wl-intent" name="intent" aria-label="What you want watched">
+            <option value="monitor">Monitor my site</option>
+            <option value="clients">Audit my clients' sites</option>
+            <option value="ai">Get cited by AI</option>
+          </select></label>
+          <button class="btn" type="submit">Join the waitlist <span class="arrow">&rarr;</span></button>
+        </form>
+        <div class="err" id="wl-err" role="alert"></div>
+        <div class="wl-ok" id="wl-ok" role="status">
+          <div class="big">You are on the list.</div>
+          <p>One email before the first Monday scan.</p>
+          <div class="pos" id="wl-pos"></div>
+        </div>
+      </div>
+      <aside class="wait-aside">
+        <h3>What Monday sends you</h3>
+        <ul>
+          <li>A re-scan of the same pages</li>
+          <li>An alert only when a check flips</li>
+          <li>One email a week, silence otherwise</li>
+        </ul>
+      </aside>
     </div>
   </div>
-  <figure class="wait-photo"><img src="/img/photo-dawn.webp" alt="Morning light across a wooden desk with an open notebook, a mug and a plant" loading="lazy" decoding="async"></figure>
-</div></section>
+</section>
 
-<section class="band" id="faq"><div class="wrap faq-wrap">
-  <div class="band-head"><div class="lbl">Questions</div><h2 class="h2" style="margin-top:16px">Straight <span class="serif">answers</span>.</h2></div>
-  <div class="faq-list">${faq}</div>
-</div></section>
+<section class="band" id="faq">
+  <div class="wrap">
+    <div class="band-head">
+      <span class="lbl">Questions</span>
+      <h2 class="d2">Straight answers.</h2>
+    </div>
+    <div class="faq-list">${faq}</div>
+  </div>
+</section>
 
-<section class="closing"><div class="wrap center">
-  <h2 class="closing-h">Run the audit.<br>Fix three things.<br><span class="serif">Watch the score move.</span></h2>
-  <p class="sub" style="margin-top:24px">Free, no signup, and the report stays live for six hours so you can send it to whoever has to do the work.</p>
-  <p style="margin-top:32px"><a class="btn lg on-dark" href="/#audit">Audit my site <span class="arrow">&rarr;</span></a></p>
-</div></section>
+<section class="closing" id="pricing">
+  <div class="wrap closing-inner">
+    <span class="lbl">Pricing</span>
+    <h2 class="d2">Free to run.<br>Free to fix.<br>Pay to watch.</h2>
+    <p class="lede" style="max-width:52ch">Free to audit. Monitoring is free while in beta.</p>
+    <div style="display:flex;gap:var(--s3);flex-wrap:wrap">
+      <a class="btn lg" href="/#audit">Audit my site <span class="arrow">&rarr;</span></a>
+      <a class="btn lg ghost" href="/sample">See a real report</a>
+    </div>
+  </div>
+</section>
 </main>
 ${footer()}`;
   return layout({
-    title: "Krillo \u2014 find what your site is leaking",
-    description: "Krillo audits your site for the three things that cost you money: pages AI assistants cannot cite, pages Google will not rank, and pages visitors abandon. Free, 40 seconds, no signup.",
+    title: "Krillo | Website Audit Tool",
+    description: "Mission-critical website audits with exact fixes. Krillo crawls your site, weighs every file, asks the AI crawlers for real, and ranks every finding by what it costs you.",
     canonical: SITE + "/",
     body,
-    preload: ["/fonts/inter-tight-500.woff2", "/fonts/instrument-serif-400-italic.woff2"],
+    preload: ["/fonts/anton-400.woff2", "/fonts/playfair-400.woff2"],
     jsonLd: JSON.stringify({
       "@context": "https://schema.org",
       "@graph": [
@@ -2297,7 +2330,9 @@ function pageReportShell(opts) {
       <a class="btn sm" href="/#audit">Audit another site <span class="arrow">&rarr;</span></a>
     </div>
   </div>
-  <div class="rep-body" id="rep-body">
+</div></div>
+<div class="wrap"><div class="rep-body" id="rep-body">
+  <div class="rep-progress">
     <div class="prog-wrap">
       <div class="bar"><i id="prog-bar"></i></div>
       <div class="steps" id="prog-steps">
@@ -2315,25 +2350,25 @@ ${footer()}
     description: "A Krillo audit: what is leaking, what it costs, and the fixes ranked by impact.",
     canonical: SITE + "/r",
     body,
-    preload: ["/fonts/inter-tight-500.woff2"]
+    preload: ["/fonts/anton-400.woff2"]
   });
 }
 function pagePrivacy() {
   const body = `${header()}<main><section class="band"><div class="wrap" style="max-width:760px">
-  <div class="lbl">Privacy</div>
-  <h2 class="h2" style="margin-top:10px">What Krillo stores</h2>
-  <p class="sub">An audit needs no account and sets no advertising cookies. We keep the address you submitted, the findings we produced from it, and the time, so a report link keeps working for six hours.</p>
-  <p class="sub">If you join the waitlist we store the email address you typed, the site you named and what you asked us to watch. Nothing else. Ask us to delete it at <a href="mailto:hello@krillo.tech" style="text-decoration:underline">hello@krillo.tech</a> and it goes.</p>
-  <p class="sub">We do not sell data, we do not run third-party trackers, and we do not put a pixel in the report you share.</p>
+  <span class="lbl">Privacy</span>
+  <h2 class="d2" style="margin-top:var(--s3)">What Krillo stores.</h2>
+  <p class="lede" style="margin-top:var(--s4)">An audit needs no account and sets no advertising cookies. We keep the address you submitted, the findings we produced from it, and the time, so a report link keeps working for six hours.</p>
+  <p class="lede">If you join the waitlist we store the email address you typed, the site you named and what you asked us to watch. Nothing else. Ask us to delete it at <a href="mailto:hello@krillo.tech" style="text-decoration:underline">hello@krillo.tech</a> and it goes.</p>
+  <p class="lede">We do not sell data, we do not run third-party trackers, and we do not put a pixel in the report you share.</p>
 </div></section></main>${footer()}`;
   return layout({ title: "Privacy \u2014 Krillo", description: "What Krillo stores when you run an audit or join the waitlist.", canonical: SITE + "/privacy", body });
 }
 function page404() {
-  const body = `${header()}<main><section class="band"><div class="wrap center" style="padding-block:40px">
-  <div class="lbl">404</div>
-  <h2 class="h2" style="margin:12px auto 0">That page is not here.</h2>
-  <p class="sub" style="margin:12px auto 0">The report link may have expired. Audits stay live for six hours.</p>
-  <p style="margin-top:22px"><a class="btn" href="/">Run a new audit</a></p>
+  const body = `${header()}<main><section class="band"><div class="wrap nf">
+  <span class="lbl">404</span>
+  <h2 class="d2">That page is not here.</h2>
+  <p class="lede">The report link may have expired. Audits stay live for six hours.</p>
+  <a class="btn" href="/">Run a new audit <span class="arrow">&rarr;</span></a>
 </div></section></main>${footer()}`;
   return layout({ title: "Not found \u2014 Krillo", description: "That page does not exist.", body });
 }

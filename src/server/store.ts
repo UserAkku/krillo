@@ -17,6 +17,7 @@ export interface WaitlistEntry {
 }
 
 export interface Store {
+  readonly name?: string;
   saveAudit(a: StoredAudit): Promise<void>;
   getAudit(id: string): Promise<StoredAudit | null>;
   latestForHost(host: string, maxAgeMs: number): Promise<StoredAudit | null>;
@@ -28,6 +29,7 @@ const AUDIT_TTL = 1000 * 60 * 60 * 6;
 const MAX_AUDITS = 400;
 
 export class MemoryStore implements Store {
+  readonly name = 'memory';
   protected audits = new Map<string, StoredAudit>();
   protected waitlist = new Map<string, WaitlistEntry>();
 
@@ -75,6 +77,7 @@ export class MemoryStore implements Store {
 
 /** Node-only persistence so a local run keeps its audits and its waitlist. */
 export class FileStore extends MemoryStore {
+  readonly name = 'file';
   private fs: any;
   private dir: string;
 
@@ -103,7 +106,8 @@ export class FileStore extends MemoryStore {
   }
 }
 
-export function makeStore(): Store {
+export function makeStore(blobModule?: any): Store {
+  if (blobModule && hasBlob()) return new BlobStore(blobModule);
   const proc: any = (globalThis as any).process;
   if (proc?.getBuiltinModule) {
     try {
@@ -113,4 +117,122 @@ export function makeStore(): Store {
     } catch { /* fall through to memory */ }
   }
   return new MemoryStore();
+}
+
+/* ---------- Vercel Blob store (survives cold instances) ---------- */
+
+function fnv(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return h.toString(16);
+}
+
+export class BlobStore extends MemoryStore {
+  readonly name = 'blob';
+  private mod: any;
+
+  constructor(mod: any) {
+    super();
+    this.mod = mod;
+  }
+
+  private async readJson(path: string): Promise<any | null> {
+    try {
+      const hit = await this.mod.get(path, { access: 'private' });
+      if (!hit) return null;
+      const text = await new Response(hit.stream).text();
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  }
+
+  private async writeJson(path: string, value: unknown): Promise<void> {
+    await this.mod.put(path, JSON.stringify(value), {
+      access: 'private',
+      addRandomSuffix: false,
+      contentType: 'application/json',
+      cacheControlMaxAge: 60,
+    });
+  }
+
+  async saveAudit(a: StoredAudit): Promise<void> {
+    await super.saveAudit(a);
+    const key = `audits/${a.host}/${a.createdAt}-${a.id}.json`;
+    await Promise.all([
+      this.writeJson(key, a),
+      this.writeJson(`byid/${a.id}.json`, { key, host: a.host, createdAt: a.createdAt }),
+    ]);
+    try { await this.mod.del(`pending/${a.id}.json`); } catch { /* nothing pending */ }
+  }
+
+  async getAudit(id: string): Promise<StoredAudit | null> {
+    const local = await super.getAudit(id);
+    if (local) return local;
+    const index = await this.readJson(`byid/${id}.json`);
+    if (!index) return null;
+    if (Date.now() - new Date(index.createdAt).getTime() > AUDIT_TTL) return null;
+    const hit = await this.readJson(index.key);
+    if (!hit) return null;
+    await super.saveAudit(hit);
+    return hit as StoredAudit;
+  }
+
+  async latestForHost(host: string, maxAgeMs: number): Promise<StoredAudit | null> {
+    const local = await super.latestForHost(host, maxAgeMs);
+    if (local) return local;
+    try {
+      const page = await this.mod.list({ prefix: `audits/${host}/`, limit: 20 });
+      const blobs = [...(page.blobs ?? [])].sort((a: any, b: any) => b.pathname.localeCompare(a.pathname));
+      const newest = blobs[0];
+      if (!newest) return null;
+      const hit = await this.readJson(newest.pathname);
+      if (!hit) return null;
+      if (Date.now() - new Date(hit.createdAt).getTime() > maxAgeMs) return null;
+      await super.saveAudit(hit);
+      return hit as StoredAudit;
+    } catch {
+      return null;
+    }
+  }
+
+  async beginAudit(id: string, host: string, url: string): Promise<void> {
+    try { await this.writeJson(`pending/${id}.json`, { id, host, url, startedAt: new Date().toISOString() }); } catch { /* best effort */ }
+  }
+
+  async getPending(id: string): Promise<{ host: string; startedAt: string } | null> {
+    const hit = await this.readJson(`pending/${id}.json`);
+    return hit ? { host: hit.host, startedAt: hit.startedAt } : null;
+  }
+
+  async addWaitlist(e: WaitlistEntry): Promise<{ position: number; duplicate: boolean }> {
+    const out = await super.addWaitlist(e);
+    const key = `waitlist/${fnv(e.email.trim().toLowerCase())}.json`;
+    if (!out.duplicate) {
+      try { await this.writeJson(key, e); } catch { /* best effort */ }
+    }
+    return out;
+  }
+
+  async allWaitlist(): Promise<WaitlistEntry[]> {
+    try {
+      const page = await this.mod.list({ prefix: 'waitlist/', limit: 1000 });
+      const rows: WaitlistEntry[] = [];
+      for (const b of page.blobs ?? []) {
+        const hit = await this.readJson(b.pathname);
+        if (hit) rows.push(hit);
+      }
+      if (rows.length) return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    } catch { /* fall through */ }
+    return super.allWaitlist();
+  }
+}
+
+export function hasBlob(): boolean {
+  const proc: any = (globalThis as any).process;
+  const env = proc?.env ?? {};
+  return Boolean(env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN);
 }
