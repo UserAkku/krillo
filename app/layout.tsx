@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import "./orange.css";
+import { CATALOG } from "@/lib/engine/catalog";
 
 const anton = Anton({
   weight: "400",
@@ -21,7 +22,7 @@ const inter = Inter({
 
 const TITLE = "Krillo | Website audit with the evidence and the fix";
 const DESCRIPTION =
-  "Krillo audits a site for AI visibility, search, speed and trust, and shows the evidence and the fix for every finding. 38 checks, under a minute.";
+  `Krillo audits a site for AI visibility, search, speed and trust, and shows the evidence and the fix for every finding. ${CATALOG.length} checks, under a minute.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL ?? "http://localhost:3000"),

@@ -2,69 +2,57 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { AuditResult } from "@/lib/engine/types";
+import type { PillarSummary } from "@/lib/engine/pillar";
 
-function pillarClass(score: number): string {
-  return score >= 75 ? "good" : score >= 45 ? "mid" : "bad";
+export interface HeroSample {
+  host: string;
+  createdAt: string;
+  pillars: PillarSummary[];
+  top: Array<{ id: string; title: string; why: string; effortMinutes: number | null }>;
 }
 
-function Panel({ result }: { result: AuditResult | null }) {
-  if (!result) {
+/**
+ * The card beside the form: a real scan, counted check by check, exactly as the
+ * report counts it. There is no score on it, because the report has none.
+ */
+function Panel({ sample }: { sample: HeroSample | null }) {
+  if (!sample) {
     return (
       <div className="panel">
-        <div className="panel-head">
-          <div>
-            <div className="lbl">Leak score</div>
-            <div className="score">
-              --<small>/100</small>
-            </div>
-          </div>
-          <div className="panel-right">
-            <div className="host">waiting for a real audit</div>
-          </div>
-        </div>
-        <p style={{ marginTop: 16, fontSize: 13, opacity: 0.6 }}>
-          Run an audit above and the result appears here.
-        </p>
+        <p className="panel-empty">Run an audit and the report opens here: every pillar counted check by check, every finding with its evidence.</p>
       </div>
     );
   }
-  const top = result.top.slice(0, 3);
   return (
     <div className="panel">
       <div className="panel-head">
         <div>
-          <div className="lbl">Leak score</div>
-          <div className="score">
-            {result.score}
-            <small>/100</small>
-          </div>
+          <div className="lbl">Sample report</div>
+          <div className="panel-host">{sample.host}</div>
         </div>
         <div className="panel-right">
-          <div className="lbl">{result.findings.length} findings</div>
-          <div className="sub">
-            {result.grade} &middot; {result.facts.pagesCrawled} pages crawled
-          </div>
+          <div className="sub">Scanned {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(sample.createdAt))}</div>
         </div>
       </div>
       <div className="ev-grid">
         <div className="pillars">
-          {result.pillars.map((p) => (
+          {sample.pillars.map((p) => (
             <div className="pillar" key={p.pillar}>
               <div className="lbl">{p.label}</div>
-              <div className={`v ${pillarClass(p.score)}`}>{p.score}</div>
+              <div className="v">{p.state === "measured" ? `${p.passed} of ${p.measured}` : "Not measured"}</div>
+              <div className="t">{p.state === "measured" ? "checks passed" : "too few checks ran"}</div>
             </div>
           ))}
         </div>
         <div className="fixcol">
-          {top.map((f, i) => (
+          {sample.top.map((f, i) => (
             <div className="fix" key={f.id}>
               <span className="rank">{String(i + 1).padStart(2, "0")}</span>
               <div>
                 <b>{f.title}</b>
                 <span className="d">{f.why.split(". ")[0].replace(/\.$/, "")}.</span>
               </div>
-              <span className="tag">{f.effortMinutes} MIN</span>
+              {f.effortMinutes ? <span className="tag">{f.effortMinutes} MIN</span> : null}
             </div>
           ))}
         </div>
@@ -73,9 +61,8 @@ function Panel({ result }: { result: AuditResult | null }) {
   );
 }
 
-export function Hero({ sample }: { sample: AuditResult | null }) {
+export function Hero({ sample, checkCount }: { sample: HeroSample | null; checkCount: number }) {
   const [url, setUrl] = useState("");
-  const [result, setResult] = useState<AuditResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -101,16 +88,12 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
           return;
         }
         if (!res.ok) throw new Error(data?.error ?? "The audit did not run");
-        setResult(data as AuditResult);
-        // The scan is done and saved; take the user to the report instead of
-        // leaving them on the landing page with nothing to show for it.
-        if (data?.auditId) {
-          // Hard navigation on purpose: a client-side route change into
-          // /audit/[id] throws in the browser, while a fresh load of the same
-          // URL renders the report. Keep the user's outcome working.
-          window.location.assign(`/audit/${data.auditId}`);
-          return;
-        }
+        // The scan is done and saved; the report is the product, so open it.
+        // Hard navigation on purpose: a client-side route change into
+        // /audit/[id] throws in the browser, while a fresh load renders.
+        if (!data?.auditId) throw new Error("The audit ran but no report came back. Run it again.");
+        window.location.assign(`/audit/${data.auditId}`);
+        return;
       } catch (err) {
         setError(err instanceof Error ? err.message : "The audit did not run");
       } finally {
@@ -173,7 +156,7 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
           {error}
         </div>
         <div className="meta">
-          <span>38 checks</span>
+          <span>{checkCount} checks</span>
           <span>Under a minute</span>
           <span>Free to run</span>
         </div>
@@ -182,14 +165,10 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
         <div className="evidence-top">
           <span className="lbl">The report you get</span>
           <span className="lbl evidence-note">
-            {result
-              ? `A real audit of ${result.host}`
-              : sample
-                ? `A real audit of ${sample.host}`
-                : "Run one above to see it"}
+            {sample ? `A real audit of ${sample.host}` : "Run one above to see it"}
           </span>
         </div>
-        <Panel result={result ?? sample} />
+        <Panel sample={sample} />
       </div>
     </section>
   );

@@ -2,9 +2,18 @@ import { Hero } from "@/components/landing/orange/Hero";
 import { Checks, Closing, Faq, Monitoring, Proof, Steps } from "@/components/landing/orange/Sections";
 import { Lead } from "@/components/landing/orange/Lead";
 import sampleJson from "@/lib/engine/sample.json";
-import type { AuditResult } from "@/lib/engine/types";
+import { CATALOG } from "@/lib/engine/catalog";
+import type { EvidenceReport } from "@/lib/report/load";
 
-const sample = sampleJson as unknown as AuditResult;
+// The published sample is a real scan written by scripts/make-sample.ts. Only
+// what the hero card shows is sent to the browser.
+const sample = sampleJson as unknown as EvidenceReport;
+const heroSample = {
+  host: sample.audit.host,
+  createdAt: sample.audit.createdAt,
+  pillars: sample.pillars,
+  top: sample.findings.slice(0, 3).map((f) => ({ id: f.id, title: f.title, why: f.why, effortMinutes: f.effortMinutes })),
+};
 
 /**
  * The page argues in this order, and each section answers the question the one
@@ -21,7 +30,7 @@ const sample = sampleJson as unknown as AuditResult;
 export default function HomePage() {
   return (
     <div className="krillo-orange">
-      <Hero sample={sample} />
+      <Hero sample={heroSample} checkCount={CATALOG.length} />
 
       <section className="sec" id="checks">
         <div className="wrap">
@@ -44,7 +53,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Proof host={sample.host} />
+      <Proof host={sample.audit.host} />
 
       <Monitoring />
 
