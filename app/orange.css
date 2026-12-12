@@ -416,3 +416,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .signin-google{width:100%}
 .notice.ok{border-color:var(--line-2);background:rgba(243,237,228,.5)}
 .notice.bad{border-color:var(--ink);background:rgba(22,18,14,.06)}
+
+/* the whole app sits in the product's skin, not just the landing page */
+.app-shell{min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+.app-shell > main{flex:1}
+.field input{border:0;outline:none;box-shadow:none;background:transparent}
