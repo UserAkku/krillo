@@ -1,54 +1,15 @@
 {
   "name": "krillo",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
-    "start": "next start",
-    "lint": "next lint",
-    "postinstall": "prisma generate"
-  },
-  "dependencies": {
-    "@auth/prisma-adapter": "^2.7.2",
-    "@axe-core/puppeteer": "^4.11.3",
-    "@google/generative-ai": "^0.21.0",
-    "@hookform/resolvers": "^3.9.0",
-    "@prisma/client": "^5.20.0",
-    "@radix-ui/react-accordion": "^1.2.0",
-    "@radix-ui/react-progress": "^1.1.0",
-    "@radix-ui/react-slot": "^1.1.0",
-    "@radix-ui/react-switch": "^1.1.0",
-    "@react-pdf/renderer": "^4.0.0",
-    "axe-core": "^4.11.4",
-    "bcryptjs": "^2.4.3",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.1.1",
-    "date-fns": "^4.1.0",
-    "lucide-react": "^0.454.0",
-    "next": "14.2.15",
-    "next-auth": "5.0.0-beta.25",
-    "next-sitemap": "^4.2.3",
-    "next-themes": "^0.4.6",
-    "nextjs-toploader": "^3.9.17",
-    "node-html-parser": "^7.0.1",
-    "puppeteer": "^24.42.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-hook-form": "^7.53.1",
-    "tailwind-merge": "^2.5.2",
-    "zod": "^3.23.8"
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node dist/server.mjs",
+    "audit": "node scripts/build.mjs --cli-only && node dist/cli.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.7.4",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "autoprefixer": "^10.4.20",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.15",
-    "postcss": "^8.4.47",
-    "prisma": "^5.20.0",
-    "tailwindcss": "^3.4.13",
-    "typescript": "^5.6.2"
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.3"
   }
 }

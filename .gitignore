@@ -1,7 +1,7 @@
-.next
-node_modules
-.env
-.env.local
-dist
-coverage
+node_modules/
+dist/
+public/app.js
+.next/
+.vercel/
 *.log
+.DS_Store
