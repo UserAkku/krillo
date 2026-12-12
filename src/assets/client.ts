@@ -48,9 +48,9 @@ function row(f: Finding): string {
 }
 
 function waitlistBand(): string {
-  return `<section class="band ink wait" id="monitoring"><div class="wrap wait-grid">
+  return `<section class="band wait" id="monitoring"><div class="wrap wait-grid">
   <div><div class="lbl">Weekly monitoring</div>
-    <h2 style="margin-top:10px">Watch this site every week.</h2>
+    <h2 style="margin-top:16px">Watch this site every <span class="serif">week</span>.</h2>
     <p>Krillo re-scans on Mondays and emails you only when a check breaks. Free while in beta.</p></div>
   <div>
     <form class="wl-form" id="wl-form" novalidate>
@@ -61,7 +61,7 @@ function waitlistBand(): string {
         <option value="clients">Audit my clients' sites</option>
         <option value="ai">Get cited by AI</option>
       </select>
-      <button class="btn on-ink" type="submit" style="flex:1 1 100%">Join the waitlist</button>
+      <button class="btn" type="submit">Join the waitlist <span class="arrow">&rarr;</span></button>
     </form>
     <div class="err" id="wl-err" role="alert"></div>
     <div class="wl-ok" id="wl-ok" role="status"><div class="big">You are on the list.</div>

@@ -53,18 +53,18 @@ ${o.body}
 }
 
 export function header(active?: string): string {
-  return `<header class="site-head"><div class="wrap nav">
+  return `<div class="site-head"><div class="wrap"><div class="nav">
   <a class="brand" href="/"><span class="mark">k</span>krillo</a>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#checks"${active === 'checks' ? ' aria-current="page"' : ''}>What we check</a>
-    <a href="/sample"${active === 'sample' ? ' aria-current="page"' : ''}>Sample report</a>
-    <a href="/#monitoring"${active === 'monitoring' ? ' aria-current="page"' : ''}>Monitoring</a>
+    <a href="/#checks">What we check</a>
+    <a href="/sample">Sample report</a>
+    <a href="/#monitoring">Monitoring</a>
   </nav>
   <div class="nav-cta">
-    <a class="btn ghost sm hide-xs" href="/#monitoring">Join waitlist</a>
-    <a class="btn sm" href="/#audit">Run free audit</a>
+    <a class="signin" href="/#monitoring">Join waitlist</a>
+    <a class="btn btn-pill" href="/#audit">Run free audit <span class="arrow">&rarr;</span></a>
   </div>
-</div></header>`;
+</div></div></div>`;
 }
 
 export function footer(): string {
@@ -75,16 +75,15 @@ export function footer(): string {
 }
 
 function auditForm(id = 'audit'): string {
-  return `<form id="${id}-form" novalidate>
-    <label class="lbl action-label" for="${id}-url">Your website</label>
+  return `<form class="scan" id="${id}-form" novalidate>
     <div class="action">
       <span class="prefix" aria-hidden="true">https://</span>
       <input id="${id}-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourdomain.com" aria-label="Your website address">
-      <button class="btn" type="submit">Run the audit</button>
+      <button class="go" type="submit" aria-label="Run the audit">&rarr;</button>
     </div>
   </form>
   <div class="err" id="${id}-err" role="alert"></div>
-  <div class="meta"><span>No signup</span><span>~40s scan</span><span>Free</span></div>`;
+  <div class="meta"><span>No signup</span><span>40 seconds</span><span>Free</span></div>`;
 }
 
 function pillarClass(score: number): string {
@@ -95,7 +94,7 @@ function examplePanel(sample: AuditResult | null): string {
   if (!sample) {
     return `<div class="panel"><div class="panel-head"><div><div class="lbl">Leak score</div><div class="score">--<small>/100</small></div></div>
       <div class="panel-right"><div class="host">waiting for a real audit</div></div></div>
-      <p style="margin-top:16px;font-size:13px;opacity:.6">Run an audit above and the result appears here.</p></div>`;
+      <p style="margin-top:18px;font-size:13px;color:var(--faint)">Run an audit above and the result appears here.</p></div>`;
   }
   const top = sample.top.slice(0, 3);
   const fixes = top.map((f, i) => `<div class="fix"><span class="rank">${String(i + 1).padStart(2, '0')}</span>
@@ -106,10 +105,11 @@ function examplePanel(sample: AuditResult | null): string {
   return `<div class="panel">
     <div class="panel-head">
       <div><div class="lbl">Leak score</div><div class="score">${sample.score}<small>/100</small></div></div>
-      <div class="panel-right"><div class="lbl">${sample.findings.length} findings</div>
-        <div class="sub">${sample.grade} &middot; audited in ${(sample.durationMs / 1000).toFixed(1)}s</div></div>
+      <div class="panel-right"><div class="lbl">A real audit of</div><div class="host">${esc(sample.host)}</div>
+        <div class="sub">${sample.facts.pagesCrawled} pages &middot; ${sample.findings.length} findings</div></div>
     </div>
     <div class="ev-grid"><div>${pillars}</div><div class="fixcol">${fixes}</div></div>
+    <div class="panel-note">Live audit, not a mockup</div>
   </div>`;
 }
 
@@ -146,34 +146,31 @@ export function pageHome(sample: AuditResult | null): string {
 
   const body = `${header()}
 <main>
-<section class="wrap hero" id="audit">
-  <div class="hero-copy">
-    <h1>Your site is leaking customers. <em>Find where.</em></h1>
-    <p class="lede">Three things cost you money: pages AI assistants cannot cite, pages Google will not rank, pages visitors abandon. Krillo measures all three and hands you the fix.</p>
+<section class="hero" id="audit">
+  <div class="hero-media"><img src="/img/hero.webp" alt="" width="1800" height="1014" fetchpriority="high" decoding="async"></div>
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="dot"></span><span class="lbl">Site audit for people who don't do SEO</span></div>
+    <h1>Your site is leaking customers.<span class="serif">Find where.</span></h1>
+    <p class="lede">Pages AI assistants cannot cite, pages Google will not rank, pages visitors abandon. Krillo measures all three and hands you the fix.</p>
     ${auditForm()}
   </div>
-  <div class="evidence">
-    <div class="evidence-top">
-      <span class="lbl">The report you get</span>
-      <span class="lbl evidence-note">${sample ? 'A real audit of ' + esc(sample.host) + ' &middot; ' + sample.facts.pagesCrawled + ' pages' : 'Run one above to see it'}</span>
-    </div>
-    ${examplePanel(sample)}
-  </div>
+  <div class="hero-card">${examplePanel(sample)}</div>
 </section>
 
 <section class="band" id="checks"><div class="wrap">
-  <div class="lbl" style="text-align:center">What we actually measure</div>
-  <h2 class="h2" style="margin-top:10px">Four questions decide whether the site earns.</h2>
-  <p class="sub">No 200-item checklist. Every check here either costs you money or it is not on the report.</p>
+  <div class="band-head">
+    <div class="lbl">What we measure</div>
+    <h2 class="h2" style="margin-top:18px">Four questions decide<br>whether the site <span class="serif">earns</span>.</h2>
+    <p class="sub">No 200-item checklist. Every check either costs you money or it is not on the report.</p>
+  </div>
   <div class="grid3 four">${cards}</div>
 </div></section>
 
-<section class="band ink wait" id="monitoring"><div class="wrap wait-grid">
+<section class="band wait" id="monitoring"><div class="wrap wait-grid">
   <div>
-    
-    <h2 style="margin-top:10px">Know before your traffic does.</h2>
-    <p>Krillo re-scans your site every Monday, watches the checks that matter most, and emails you only when something breaks. Free while it is in beta.</p>
-    <p class="mono" style="font-size:11.5px;opacity:.45;margin-top:16px;letter-spacing:.08em;text-transform:uppercase">${sample ? sample.findings.length + ' checks ran on the last example audit' : 'Monitoring opens in beta'}</p>
+    <div class="lbl">Weekly monitoring</div>
+    <h2 style="margin-top:16px">Know before your <span class="serif">traffic</span> does.</h2>
+    <p>Krillo re-scans your site every Monday, watches the checks that matter most, and emails you only when something breaks. Free while in beta.</p>
   </div>
   <div>
     <form class="wl-form" id="wl-form" novalidate>
@@ -184,7 +181,7 @@ export function pageHome(sample: AuditResult | null): string {
         <option value="clients">Audit my clients' sites</option>
         <option value="ai">Get cited by AI</option>
       </select>
-      <button class="btn on-ink" type="submit" style="flex:1 1 100%">Join the waitlist</button>
+      <button class="btn" type="submit">Join the waitlist <span class="arrow">&rarr;</span></button>
     </form>
     <div class="err" id="wl-err" role="alert"></div>
     <div class="wl-ok" id="wl-ok" role="status">
@@ -202,41 +199,24 @@ ${footer()}`;
     description: 'Krillo audits your site for the three things that cost you money: pages AI assistants cannot cite, pages Google will not rank, and pages visitors abandon. Free, 40 seconds, no signup.',
     canonical: SITE + '/',
     body,
+    preload: ['/fonts/inter-tight-500.woff2', '/fonts/instrument-serif-400-italic.woff2'],
     jsonLd: JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'Organization',
-          name: 'Krillo',
-          url: SITE,
-          logo: SITE + '/og.png',
+        { '@type': 'Organization', name: 'Krillo', url: SITE, logo: SITE + '/og.png',
           description: 'Website audits that rank every problem by what it costs you, including whether AI answer engines can read and cite your site.',
-          email: 'hello@krillo.tech',
-        },
-        {
-          '@type': 'WebSite',
-          name: 'Krillo',
-          url: SITE,
-        },
-        {
-          '@type': 'SoftwareApplication',
-          name: 'Krillo',
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web',
+          email: 'hello@krillo.tech' },
+        { '@type': 'WebSite', name: 'Krillo', url: SITE },
+        { '@type': 'SoftwareApplication', name: 'Krillo', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          description: 'Site-wide audit covering AI visibility, search, speed and trust, with prioritised fixes.',
-        },
-        {
-          '@type': 'FAQPage',
-          mainEntity: [
-            { '@type': 'Question', name: 'What does Krillo check?', acceptedAnswer: { '@type': 'Answer', text: 'Krillo crawls up to ten pages and checks AI crawler access, structured data, titles and canonicals, page weight and blocking assets, and the security and trust signals that decide whether a visitor buys.' } },
-            { '@type': 'Question', name: 'Does Krillo cost anything?', acceptedAnswer: { '@type': 'Answer', text: 'No. The audit is free and needs no account. Weekly monitoring is free while it is in beta.' } },
-            { '@type': 'Question', name: 'How long does an audit take?', acceptedAnswer: { '@type': 'Answer', text: 'About 40 seconds for a site of up to ten pages.' } },
-          ],
-        },
+          description: 'Site-wide audit covering AI visibility, search, speed and trust, with prioritised fixes.' },
+        { '@type': 'FAQPage', mainEntity: [
+          { '@type': 'Question', name: 'What does Krillo check?', acceptedAnswer: { '@type': 'Answer', text: 'Krillo crawls up to ten pages and checks AI crawler access, structured data, titles and canonicals, page weight and blocking assets, and the security and trust signals that decide whether a visitor buys.' } },
+          { '@type': 'Question', name: 'Does Krillo cost anything?', acceptedAnswer: { '@type': 'Answer', text: 'No. The audit is free and needs no account. Weekly monitoring is free while it is in beta.' } },
+          { '@type': 'Question', name: 'How long does an audit take?', acceptedAnswer: { '@type': 'Answer', text: 'About 40 seconds for a site of up to ten pages.' } },
+        ] },
       ],
     }),
-    preload: ['/fonts/clash-600.woff2', '/fonts/switzer-400.woff2'],
   });
 }
 
@@ -250,9 +230,9 @@ export function pageReportShell(opts: { id?: string; host?: string }): string {
       <h1 class="rep-host" id="rep-host">${opts.host ? esc(opts.host) : 'Auditing...'}</h1>
       <div class="rep-meta" id="rep-meta"><span>starting</span></div>
     </div>
-    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn sm on-ink" id="btn-print" type="button">Save as PDF</button>
-      <a class="btn sm" href="/#audit">Audit another site</a>
+    <div class="rep-actions no-print">
+      <button class="btn sm ghost" id="btn-print" type="button">Save as PDF</button>
+      <a class="btn sm" href="/#audit">Audit another site <span class="arrow">&rarr;</span></a>
     </div>
   </div>
   <div class="rep-body" id="rep-body">
@@ -273,7 +253,7 @@ ${footer()}
     description: 'A Krillo audit: what is leaking, what it costs, and the fixes ranked by impact.',
     canonical: SITE + '/r',
     body,
-    preload: ['/fonts/clash-600.woff2', '/fonts/switzer-400.woff2'],
+    preload: ['/fonts/inter-tight-500.woff2'],
   });
 }
 

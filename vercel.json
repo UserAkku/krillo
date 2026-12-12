@@ -6,5 +6,8 @@
       "source": "/(.*)",
       "destination": "/api/index"
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }
