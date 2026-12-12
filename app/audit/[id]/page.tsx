@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { getAuditForViewer } from "@/lib/audit-access";
 import { AuditProgressView } from "@/components/audit/AuditProgressView";
 import { AuditReportClient } from "./AuditReportClient";
+import { PillarReport, readPillars } from "@/components/audit/PillarReport";
 
 export default async function AuditPage({ params }: { params: { id: string } }) {
   const session = await auth();
@@ -32,6 +33,13 @@ export default async function AuditPage({ params }: { params: { id: string } }) 
     jobStartedAt: audit.jobStartedAt?.toISOString() ?? null,
     jobCompletedAt: audit.jobCompletedAt?.toISOString() ?? null,
   };
+
+  // Two report shapes: the current engine measures four pillars, audits created
+  // before it carry the six legacy category scores. Render each as what it is.
+  const pillars = readPillars(serializedAudit);
+  if (pillars) {
+    return <PillarReport audit={serializedAudit} pillars={pillars} />;
+  }
 
   return <AuditReportClient audit={serializedAudit} currentUserId={session?.user?.id} />;
 }
