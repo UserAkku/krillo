@@ -1,19 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
-import { Navbar } from "@/components/shared/Navbar";
-import { Footer } from "@/components/shared/Footer";
-import { Brand } from "@/components/shared/Brand";
 
 function OrangeNav({ session }: { session: Session | null }) {
   return (
     <header className="site-head">
       <div className="wrap nav">
-        <Link className="brand" href="/" aria-label="Krillo home">
-          <Brand size={26} />
+        <Link className="brand" href="/">
+          <span className="mark">k</span>krillo
         </Link>
         <nav className="nav-links" aria-label="Main">
           <a href="/#checks">What we check</a>
@@ -47,13 +43,13 @@ function OrangeNav({ session }: { session: Session | null }) {
   );
 }
 
-function OrangeFooter() {
+function OrangeFooter({ session }: { session: Session | null }) {
   return (
     <footer className="site-foot">
       <div className="wrap foot-grid">
         <div>
-          <Link className="brand" href="/" aria-label="Krillo home">
-            <Brand size={26} />
+          <Link className="brand" href="/">
+            <span className="mark">k</span>krillo
           </Link>
           <p>Website audits, with the evidence and the fix.</p>
         </div>
@@ -87,15 +83,11 @@ function OrangeFooter() {
   );
 }
 
-/** The landing page carries its own chrome; every other page keeps the app's. */
+/** One chrome for the whole product. */
 export function ChromeNav({ session }: { session: Session | null }) {
-  const pathname = usePathname();
-  if (pathname === "/") return <OrangeNav session={session} />;
-  return <Navbar session={session} />;
+  return <OrangeNav session={session} />;
 }
 
 export function ChromeFooter({ session }: { session: Session | null }) {
-  const pathname = usePathname();
-  if (pathname === "/") return <OrangeFooter />;
-  return <Footer session={session} />;
+  return <OrangeFooter session={session} />;
 }

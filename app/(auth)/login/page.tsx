@@ -1,11 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { Button } from "@/components/shared/button";
-import { Card } from "@/components/shared/card";
-import { Input } from "@/components/shared/input";
 import { googleLoginAction } from "@/lib/actions";
 import { useRouter } from "next/navigation";
 
@@ -28,7 +24,7 @@ export default function LoginPage() {
   async function handleSendOTP(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!email) return;
-    
+
     setIsPending(true);
     setError("");
     setSuccessMsg("");
@@ -40,11 +36,11 @@ export default function LoginPage() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(data.error || "Failed to send code");
       }
-      
+
       setStep("code");
       setSuccessMsg("We sent a 6-digit code to your email.");
     } catch (err: any) {
@@ -81,57 +77,69 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <Card className="p-8 bg-[var(--pastel-pink)] relative">
-        <p className="text-xs uppercase tracking-[0.22em] text-brutal-black/70 font-bold font-body">
-          {step === "email" ? "Login / Sign up" : "Verify Email"}
+    <section className="band signin-band">
+      <div className="wrap signin">
+        <p className="lbl">{step === "email" ? "Sign in or sign up" : "Verify your email"}</p>
+        <h1 className="signin-title">{step === "email" ? "Enter the console." : "Enter the code."}</h1>
+        <p className="sub">
+          {step === "email"
+            ? "No password. We send a six-digit code, or you use Google."
+            : `We sent a six-digit code to ${email}.`}
         </p>
-        <h1 className="mt-3 font-display text-4xl uppercase sm:text-5xl text-brutal-black">
-          {step === "email" ? "Enter the Console" : "Enter Code"}
-        </h1>
 
-        {successMsg && (
-          <div className="mt-4 p-3 border-2 border-brutal-black bg-[var(--pastel-green)] text-sm font-bold">
-            {successMsg}
-          </div>
-        )}
-        {error && (
-          <div className="mt-4 p-3 border-2 border-brutal-black bg-[#FF8080] text-white text-sm font-bold">
-            {error}
-          </div>
-        )}
+        {successMsg && <div className="notice ok">{successMsg}</div>}
+        {error && <div className="notice bad">{error}</div>}
 
         {step === "email" ? (
-          <form onSubmit={handleSendOTP} className="mt-8 space-y-5">
-            <Input 
-              type="email" 
-              placeholder="name@company.com" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              required
-            />
-            <Button type="submit" className="w-full" loading={isPending}>
-              Continue with Email
-            </Button>
+          <form onSubmit={handleSendOTP} className="signin-form" noValidate>
+            <label className="lbl action-label" htmlFor="signin-email">
+              Your email
+            </label>
+            <div className="field">
+              <input
+                id="signin-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <button className="btn" type="submit" disabled={isPending}>
+              {isPending ? "Sending the code" : "Continue with email"}
+            </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyOTP} className="mt-8 space-y-5">
-            <Input 
-              type="text" 
-              placeholder="6-digit code" 
-              value={code} 
-              onChange={(e) => setCode(e.target.value)} 
-              maxLength={6}
-              className="text-center text-2xl tracking-widest font-display"
-              required
-            />
-            <Button type="submit" className="w-full" loading={isPending}>
-              Verify & Login
-            </Button>
-            <button 
-              type="button" 
-              onClick={() => { setStep("email"); setCode(""); setSuccessMsg(""); }}
-              className="w-full text-center text-sm font-bold font-body hover:underline text-brutal-black/70 pt-2"
+          <form onSubmit={handleVerifyOTP} className="signin-form" noValidate>
+            <label className="lbl action-label" htmlFor="signin-code">
+              Six-digit code
+            </label>
+            <div className="field">
+              <input
+                id="signin-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="000000"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                maxLength={6}
+                required
+              />
+            </div>
+            <button className="btn" type="submit" disabled={isPending}>
+              {isPending ? "Checking the code" : "Verify and log in"}
+            </button>
+            <button
+              type="button"
+              className="signin-alt"
+              onClick={() => {
+                setStep("email");
+                setCode("");
+                setSuccessMsg("");
+                setError("");
+              }}
             >
               Use a different email
             </button>
@@ -140,20 +148,17 @@ export default function LoginPage() {
 
         {step === "email" && (
           <>
-            <div className="my-6 flex items-center justify-center">
-              <span className="bg-brutal-black/10 h-[2px] flex-1"></span>
-              <span className="px-4 text-xs font-bold uppercase tracking-widest text-brutal-black/50">OR</span>
-              <span className="bg-brutal-black/10 h-[2px] flex-1"></span>
+            <div className="signin-or" aria-hidden="true">
+              <span>or</span>
             </div>
-            
             <form action={googleLoginAction}>
-              <Button type="submit" variant="secondary" className="w-full bg-white hover:bg-gray-100">
+              <button className="btn ghost signin-google" type="submit">
                 Continue with Google
-              </Button>
+              </button>
             </form>
           </>
         )}
-      </Card>
-    </div>
+      </div>
+    </section>
   );
 }
