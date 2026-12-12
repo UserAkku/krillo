@@ -36,6 +36,7 @@ import { Providers } from "./providers";
 import NextTopLoader from "nextjs-toploader";
 
 import { ClientFooterWrapper } from "@/components/shared/ClientFooterWrapper";
+import { ChromeFooter, ChromeNav } from "@/components/shared/Chrome";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -43,10 +44,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
         <NextTopLoader color="#1C1919" height={4} showSpinner={false} shadow="none" zIndex={1600} />
         <Providers>
-          <Navbar />
+          <ChromeNav />
           <main className="flex-1">{children}</main>
           <ClientFooterWrapper>
-            <Footer />
+            <ChromeFooter />
           </ClientFooterWrapper>
         </Providers>
       </body>

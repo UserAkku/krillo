@@ -51,9 +51,6 @@ export function Monitoring() {
             <Link className="btn on-ink" href="/login">
               Sign in to watch a site
             </Link>
-            <Link className="btn" href="/signup" style={{ background: "transparent", color: "var(--paper)", borderColor: "var(--paper)" }}>
-              Create an account
-            </Link>
           </div>
         </div>
       </div>
@@ -90,13 +87,10 @@ export function Closing() {
     <section className="closing">
       <div className="wrap">
         <h2>Free to run. Free to fix. Pay to watch.</h2>
-        <p className="sub">Run an audit now, no account needed. Sign in when you want the history and the Monday email.</p>
+        <p className="sub">Sign in, paste your address, and the report is yours to keep.</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 18 }}>
           <Link className="btn" href="#audit">
             Run a free audit
-          </Link>
-          <Link className="btn" href="/login" style={{ background: "transparent", color: "var(--ink)" }}>
-            Sign in
           </Link>
         </div>
       </div>

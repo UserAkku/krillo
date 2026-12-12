@@ -7,7 +7,7 @@
 @font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url('/fonts/plexmono-500.woff2') format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-weight:600;font-style:normal;font-display:swap;src:url('/fonts/plexmono-600.woff2') format('woff2')}
 
-.krillo-orange{
+:root{
   --orange:#D9562A; --orange-deep:#B8431E; --orange-soft:#E4764F;
   --ink:#16120E; --ink-2:#221B15; --ink-3:#33291F;
   --paper:#F3EDE4; --paper-2:#EAE2D6;
@@ -369,3 +369,19 @@ ul,ol{margin:0;padding:0;list-style:none}
   .closing h2,.closing .sub{text-align:left}
   .foot-grid p{max-width:none}
 }
+
+/* ---------- port fixes: card measure, headline ---------- */
+@media(min-width:820px){
+  .ev-grid{grid-template-columns:132px minmax(0,1fr)}
+}
+.ev-grid .fixcol{min-width:0}
+.ev-grid .fix{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start}
+.ev-grid .fix>div{min-width:0}
+.ev-grid .fix .tag{white-space:nowrap}
+@media(min-width:1000px){
+  .hero-grid{grid-template-columns:1fr 1.06fr;gap:40px}
+  .hero h1{font-size:clamp(2.2rem,3.5vw,3.3rem);max-width:20ch;line-height:1}
+}
+.ev-grid .fix{grid-template-columns:22px minmax(0,1fr) auto;gap:8px}
+.ev-grid .fix .tag{font-size:10px;padding:2px 5px}
+.ev-grid .pillars .pillar{padding:9px 11px}
