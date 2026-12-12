@@ -21,10 +21,25 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const TITLE = "Krillo | Website audit with the evidence and the fix";
+const DESCRIPTION =
+  "Krillo audits a site for AI visibility, search, speed and trust, and shows the evidence and the fix for every finding. 38 checks, under a minute.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL ?? "http://localhost:3000"),
-  title: "Krillo | Website Audit Tool",
-  description: "Mission-critical website audits with exact fixes.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "Krillo",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
