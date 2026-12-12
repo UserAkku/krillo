@@ -9,5 +9,11 @@
   ],
   "regions": [
     "bom1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/digest",
+      "schedule": "30 4 * * *"
+    }
   ]
 }

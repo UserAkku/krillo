@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 — 2026-12-12
+
+### Added
+- The Monday digest actually sends. `/api/cron/digest` walks the monitoring waitlist, finds each site's newest stored scan from the last seven days, and emails a score, the change since last Monday and the three worst findings through Brevo. A daily Vercel cron calls it at 04:30 UTC and the endpoint only sends on Mondays unless it is forced.
+- Waitlist entries now keep the last score and the last send time, so next week's digest can report a real change.
+- The social card is redrawn in the orange design at 1200x630, with its source at `scripts/og.html`.
+
+### Fixed
+- Digest lookups try the bare and `www` form of a host, because scans are stored under the host the site settled on while people type the short one.
+
 ## 2.1.0 — 2026-12-12
 
 ### Changed

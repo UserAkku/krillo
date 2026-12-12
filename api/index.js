@@ -78,8 +78,8 @@ function fnv(s) {
 }
 function hasBlob() {
   const proc = globalThis.process;
-  const env = proc?.env ?? {};
-  return Boolean(env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN);
+  const env2 = proc?.env ?? {};
+  return Boolean(env2.BLOB_STORE_ID || env2.BLOB_READ_WRITE_TOKEN);
 }
 var AUDIT_TTL, MAX_AUDITS, MemoryStore, FileStore, blobModuleRef, blobStatus, BlobStore;
 var init_store = __esm({
@@ -253,6 +253,13 @@ var init_store = __esm({
           }
         }
         return out;
+      }
+      async putWaitlist(e) {
+        const key = `waitlist/${fnv(e.email.trim().toLowerCase())}.json`;
+        try {
+          await this.writeJson(key, e);
+        } catch {
+        }
       }
       async allWaitlist() {
         try {
@@ -988,12 +995,12 @@ var require_resolveCommand = __commonJS({
     var path = __require("path");
     var which = require_which();
     var getPathKey = require_path_key();
-    function getPathExt(env) {
-      const key = Object.keys(env).find((name) => name.toUpperCase() === "PATHEXT");
-      return key ? env[key] : void 0;
+    function getPathExt(env2) {
+      const key = Object.keys(env2).find((name) => name.toUpperCase() === "PATHEXT");
+      return key ? env2[key] : void 0;
     }
     function resolveCommandAttempt(parsed, withoutPathExt) {
-      const env = parsed.options.env || process.env;
+      const env2 = parsed.options.env || process.env;
       const cwd = process.cwd();
       const hasCustomCwd = parsed.options.cwd != null;
       const shouldSwitchCwd = hasCustomCwd && process.chdir !== void 0 && !process.chdir.disabled;
@@ -1006,8 +1013,8 @@ var require_resolveCommand = __commonJS({
       let resolved;
       try {
         resolved = which.sync(parsed.command, {
-          path: env[getPathKey({ env })],
-          pathExt: withoutPathExt ? path.delimiter : getPathExt(env)
+          path: env2[getPathKey({ env: env2 })],
+          pathExt: withoutPathExt ? path.delimiter : getPathExt(env2)
         });
       } catch (e) {
       } finally {
@@ -1344,11 +1351,11 @@ var require_npm_run_path = __commonJS({
         env: process.env,
         ...options
       };
-      const env = { ...options.env };
-      const path2 = pathKey({ env });
-      options.path = env[path2];
-      env[path2] = module.exports(options);
-      return env;
+      const env2 = { ...options.env };
+      const path2 = pathKey({ env: env2 });
+      options.path = env2[path2];
+      env2[path2] = module.exports(options);
+      return env2;
     };
   }
 });
@@ -2543,11 +2550,11 @@ var require_execa = __commonJS({
     var { joinCommand, parseCommand, getEscapedCommand } = require_command();
     var DEFAULT_MAX_BUFFER = 1e3 * 1e3 * 100;
     var getEnv = ({ env: envOption, extendEnv, preferLocal, localDir, execPath }) => {
-      const env = extendEnv ? { ...process.env, ...envOption } : envOption;
+      const env2 = extendEnv ? { ...process.env, ...envOption } : envOption;
       if (preferLocal) {
-        return npmRunPath.env({ env, cwd: localDir, execPath });
+        return npmRunPath.env({ env: env2, cwd: localDir, execPath });
       }
-      return env;
+      return env2;
     };
     var handleArguments = (file, args, options = {}) => {
       const parsed = crossSpawn._parse(file, args, options);
@@ -2809,27 +2816,27 @@ var require_envpath = __commonJS({
     function splitPath(pathValue) {
       return pathValue.split(import_node_path.default.delimiter).filter(Boolean);
     }
-    function getEnvPath(env = process.env) {
+    function getEnvPath(env2 = process.env) {
       if (process.platform !== "win32") {
-        return env.PATH ?? "";
+        return env2.PATH ?? "";
       }
-      const pathKeys = Object.keys(env).filter((key) => key.toLowerCase() === "path");
+      const pathKeys = Object.keys(env2).filter((key) => key.toLowerCase() === "path");
       for (let index = pathKeys.length - 1; index >= 0; index--) {
-        const value = env[pathKeys[index]];
+        const value = env2[pathKeys[index]];
         if (value !== void 0) {
           return value;
         }
       }
       return "";
     }
-    function setEnvPath(env = process.env, pathValue) {
+    function setEnvPath(env2 = process.env, pathValue) {
       if (process.platform !== "win32") {
         return {
-          ...env,
+          ...env2,
           PATH: pathValue
         };
       }
-      const normalizedEnv = { ...env };
+      const normalizedEnv = { ...env2 };
       for (const key of Object.keys(normalizedEnv)) {
         if (key !== "PATH" && key.toLowerCase() === "path") {
           delete normalizedEnv[key];
@@ -3654,19 +3661,19 @@ var require_exec = __commonJS({
     async function execVercelCli2(args, options = {}) {
       const cwd = import_node_path.default.resolve(options.cwd ?? process.cwd());
       await (0, import_errors41.assertValidCwd)(cwd);
-      const env = mergeExecEnv(options.env);
-      const pathValue = (0, import_envpath.getEnvPath)(env);
+      const env2 = mergeExecEnv(options.env);
+      const pathValue = (0, import_envpath.getEnvPath)(env2);
       try {
-        return await execResolvedVercelCli(args, options, cwd, env, pathValue);
+        return await execResolvedVercelCli(args, options, cwd, env2, pathValue);
       } catch (error) {
         if (error instanceof import_errors41.VercelCliError && error.code === "VERCEL_CLI_NOT_FOUND") {
           (0, import_lookup.clearCachedCliInvocation)(cwd, pathValue);
-          return await execResolvedVercelCli(args, options, cwd, env, pathValue);
+          return await execResolvedVercelCli(args, options, cwd, env2, pathValue);
         }
         throw error;
       }
     }
-    async function execResolvedVercelCli(args, options, cwd, env, pathValue) {
+    async function execResolvedVercelCli(args, options, cwd, env2, pathValue) {
       const invocation = await resolveInvocationOrThrow(cwd, pathValue);
       try {
         const execaOptions = {
@@ -3677,7 +3684,7 @@ var require_exec = __commonJS({
           stderr: options.stderr,
           timeout: options.timeout,
           cwd,
-          env: await prependLocalBinsToEnvPath(cwd, env),
+          env: await prependLocalBinsToEnvPath(cwd, env2),
           windowsHide: true
         };
         if (options.signal) {
@@ -3703,16 +3710,16 @@ var require_exec = __commonJS({
       }
       return (0, import_lookup.toVercelCliInvocation)(resolution);
     }
-    function mergeExecEnv(env) {
-      if (!env) {
+    function mergeExecEnv(env2) {
+      if (!env2) {
         return process.env;
       }
-      return { ...process.env, ...env };
+      return { ...process.env, ...env2 };
     }
-    async function prependLocalBinsToEnvPath(cwd, env = process.env) {
-      const localPath = await prependLocalBinsToPath(cwd, (0, import_envpath.getEnvPath)(env));
+    async function prependLocalBinsToEnvPath(cwd, env2 = process.env) {
+      const localPath = await prependLocalBinsToPath(cwd, (0, import_envpath.getEnvPath)(env2));
       return (0, import_envpath.setEnvPath)(
-        env,
+        env2,
         (0, import_envpath.prependPathEntries)(localPath, [import_node_path.default.dirname(process.execPath)])
       );
     }
@@ -3789,11 +3796,11 @@ var require_dist2 = __commonJS({
         return paths.normalize(paths.join(path3, "."));
       }
       var base = () => {
-        let { env } = process, object2 = {};
-        return object2.home = () => normalize_path(os.homedir ? os.homedir() : env.HOME), object2.temp = () => normalize_path(os.tmpdir ? os.tmpdir() : env.TMPDIR || env.TEMP || env.TMP), object2;
+        let { env: env2 } = process, object2 = {};
+        return object2.home = () => normalize_path(os.homedir ? os.homedir() : env2.HOME), object2.temp = () => normalize_path(os.tmpdir ? os.tmpdir() : env2.TMPDIR || env2.TEMP || env2.TMP), object2;
       }, windows = () => {
-        let { env } = process, object2 = {};
-        return object2.home = () => normalize_path(os.homedir ? os.homedir() : env.USERPROFILE || paths.join(env.HOMEDRIVE, env.HOMEPATH) || env.HOME), object2.temp = () => normalize_path(os.tmpdir ? os.tmpdir() : env.TEMP || env.TMP || paths.join(env.LOCALAPPDATA || env.SystemRoot || env.windir, "Temp")), object2;
+        let { env: env2 } = process, object2 = {};
+        return object2.home = () => normalize_path(os.homedir ? os.homedir() : env2.USERPROFILE || paths.join(env2.HOMEDRIVE, env2.HOMEPATH) || env2.HOME), object2.temp = () => normalize_path(os.tmpdir ? os.tmpdir() : env2.TEMP || env2.TMP || paths.join(env2.LOCALAPPDATA || env2.SystemRoot || env2.windir, "Temp")), object2;
       }, _OSPaths = class __OSPaths {
         constructor() {
           let OSPaths = function() {
@@ -3858,15 +3865,15 @@ var require_dist2 = __commonJS({
         let object2 = {};
         return object2.cache = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), path3.join(xdg.cache(), options.isolated ? name : "")), object2.config = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), path3.join(xdg.config(), options.isolated ? name : "")), object2.data = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), path3.join(xdg.data(), options.isolated ? name : "")), object2.runtime = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), xdg.runtime() ? path3.join(xdg.runtime(), options.isolated ? name : "") : void 0), object2.state = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), path3.join(xdg.state(), options.isolated ? name : "")), object2.configDirs = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), xdg.configDirs().map((s) => path3.join(s, options.isolated ? name : ""))), object2.dataDirs = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), xdg.dataDirs().map((s) => path3.join(s, options.isolated ? name : ""))), object2;
       }, windows = (name, isolated) => {
-        let { env } = process, homedir2 = os.homedir(), tmpdir = os.tmpdir(), appData = env.APPDATA || path3.join(homedir2 || tmpdir, "AppData", "Roaming"), localAppData = env.LOCALAPPDATA || path3.join(homedir2 || tmpdir, "AppData", "Local"), object2 = {};
-        return object2.cache = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env.XDG_CACHE_HOME ? path3.join(xdg.cache(), options.isolated ? name : "") : path3.join(localAppData, options.isolated ? name : "", "Cache")), object2.config = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env.XDG_CONFIG_HOME ? path3.join(xdg.config(), options.isolated ? name : "") : path3.join(appData, options.isolated ? name : "", "Config")), object2.data = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env.XDG_DATA_HOME ? path3.join(xdg.data(), options.isolated ? name : "") : path3.join(appData, options.isolated ? name : "", "Data")), object2.runtime = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), xdg.runtime() ? path3.join(xdg.runtime(), options.isolated ? name : "") : void 0), object2.state = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env.XDG_STATE_HOME ? path3.join(xdg.state(), options.isolated ? name : "") : path3.join(localAppData, options.isolated ? name : "", "State")), object2.configDirs = (options = { isolated: null }) => {
+        let { env: env2 } = process, homedir2 = os.homedir(), tmpdir = os.tmpdir(), appData = env2.APPDATA || path3.join(homedir2 || tmpdir, "AppData", "Roaming"), localAppData = env2.LOCALAPPDATA || path3.join(homedir2 || tmpdir, "AppData", "Local"), object2 = {};
+        return object2.cache = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env2.XDG_CACHE_HOME ? path3.join(xdg.cache(), options.isolated ? name : "") : path3.join(localAppData, options.isolated ? name : "", "Cache")), object2.config = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env2.XDG_CONFIG_HOME ? path3.join(xdg.config(), options.isolated ? name : "") : path3.join(appData, options.isolated ? name : "", "Config")), object2.data = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env2.XDG_DATA_HOME ? path3.join(xdg.data(), options.isolated ? name : "") : path3.join(appData, options.isolated ? name : "", "Data")), object2.runtime = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), xdg.runtime() ? path3.join(xdg.runtime(), options.isolated ? name : "") : void 0), object2.state = (options = { isolated: null }) => (options = _normalizeOptions(options, isolated), !options.isolated || env2.XDG_STATE_HOME ? path3.join(xdg.state(), options.isolated ? name : "") : path3.join(localAppData, options.isolated ? name : "", "State")), object2.configDirs = (options = { isolated: null }) => {
           options = _normalizeOptions(options, isolated);
           let dirs = [object2.config(options)];
-          return env.XDG_CONFIG_DIRS && dirs.push(...env.XDG_CONFIG_DIRS.split(path3.delimiter).map((s) => path3.join(s, options.isolated ? name : ""))), dirs;
+          return env2.XDG_CONFIG_DIRS && dirs.push(...env2.XDG_CONFIG_DIRS.split(path3.delimiter).map((s) => path3.join(s, options.isolated ? name : ""))), dirs;
         }, object2.dataDirs = (options = { isolated: null }) => {
           options = _normalizeOptions(options, isolated);
           let dirs = [object2.data(options)];
-          return env.XDG_DATA_DIRS && dirs.push(...env.XDG_DATA_DIRS.split(path3.delimiter).map((s) => path3.join(s, options.isolated ? name : ""))), dirs;
+          return env2.XDG_DATA_DIRS && dirs.push(...env2.XDG_DATA_DIRS.split(path3.delimiter).map((s) => path3.join(s, options.isolated ? name : ""))), dirs;
         }, object2;
       }, _XDGAppPaths = class __XDGAppPaths {
         constructor(options = { name: null, suffix: null, isolated: true }) {
@@ -3932,7 +3939,7 @@ var require_dist2 = __commonJS({
       return newConfig && Object.assign(globalConfig, newConfig), globalConfig;
     }
     var util_exports = {};
-    __export2(util_exports, { BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES, Class: () => Class, NUMBER_FORMAT_RANGES: () => NUMBER_FORMAT_RANGES, aborted: () => aborted, allowsEval: () => allowsEval, assert: () => assert, assertEqual: () => assertEqual, assertIs: () => assertIs, assertNever: () => assertNever, assertNotEqual: () => assertNotEqual, assignProp: () => assignProp, base64ToUint8Array: () => base64ToUint8Array, base64urlToUint8Array: () => base64urlToUint8Array, cached: () => cached, captureStackTrace: () => captureStackTrace, cleanEnum: () => cleanEnum, cleanRegex: () => cleanRegex, clone: () => clone2, cloneDef: () => cloneDef, createTransparentProxy: () => createTransparentProxy, defineLazy: () => defineLazy, esc: () => esc2, escapeRegex: () => escapeRegex, extend: () => extend, finalizeIssue: () => finalizeIssue, floatSafeRemainder: () => floatSafeRemainder, getElementAtPath: () => getElementAtPath, getEnumValues: () => getEnumValues, getLengthableOrigin: () => getLengthableOrigin, getParsedType: () => getParsedType, getSizableOrigin: () => getSizableOrigin, hexToUint8Array: () => hexToUint8Array, isObject: () => isObject2, isPlainObject: () => isPlainObject2, issue: () => issue, joinValues: () => joinValues, jsonStringifyReplacer: () => jsonStringifyReplacer, merge: () => merge, mergeDefs: () => mergeDefs, normalizeParams: () => normalizeParams, nullish: () => nullish, numKeys: () => numKeys, objectClone: () => objectClone, omit: () => omit, optionalKeys: () => optionalKeys, partial: () => partial, pick: () => pick, prefixIssues: () => prefixIssues, primitiveTypes: () => primitiveTypes, promiseAllObject: () => promiseAllObject, propertyKeyTypes: () => propertyKeyTypes, randomString: () => randomString, required: () => required, safeExtend: () => safeExtend, shallowClone: () => shallowClone, stringifyPrimitive: () => stringifyPrimitive, uint8ArrayToBase64: () => uint8ArrayToBase64, uint8ArrayToBase64url: () => uint8ArrayToBase64url, uint8ArrayToHex: () => uint8ArrayToHex, unwrapMessage: () => unwrapMessage });
+    __export2(util_exports, { BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES, Class: () => Class, NUMBER_FORMAT_RANGES: () => NUMBER_FORMAT_RANGES, aborted: () => aborted, allowsEval: () => allowsEval, assert: () => assert, assertEqual: () => assertEqual, assertIs: () => assertIs, assertNever: () => assertNever, assertNotEqual: () => assertNotEqual, assignProp: () => assignProp, base64ToUint8Array: () => base64ToUint8Array, base64urlToUint8Array: () => base64urlToUint8Array, cached: () => cached, captureStackTrace: () => captureStackTrace, cleanEnum: () => cleanEnum, cleanRegex: () => cleanRegex, clone: () => clone2, cloneDef: () => cloneDef, createTransparentProxy: () => createTransparentProxy, defineLazy: () => defineLazy, esc: () => esc3, escapeRegex: () => escapeRegex, extend: () => extend, finalizeIssue: () => finalizeIssue, floatSafeRemainder: () => floatSafeRemainder, getElementAtPath: () => getElementAtPath, getEnumValues: () => getEnumValues, getLengthableOrigin: () => getLengthableOrigin, getParsedType: () => getParsedType, getSizableOrigin: () => getSizableOrigin, hexToUint8Array: () => hexToUint8Array, isObject: () => isObject2, isPlainObject: () => isPlainObject2, issue: () => issue, joinValues: () => joinValues, jsonStringifyReplacer: () => jsonStringifyReplacer, merge: () => merge, mergeDefs: () => mergeDefs, normalizeParams: () => normalizeParams, nullish: () => nullish, numKeys: () => numKeys, objectClone: () => objectClone, omit: () => omit, optionalKeys: () => optionalKeys, partial: () => partial, pick: () => pick, prefixIssues: () => prefixIssues, primitiveTypes: () => primitiveTypes, promiseAllObject: () => promiseAllObject, propertyKeyTypes: () => propertyKeyTypes, randomString: () => randomString, required: () => required, safeExtend: () => safeExtend, shallowClone: () => shallowClone, stringifyPrimitive: () => stringifyPrimitive, uint8ArrayToBase64: () => uint8ArrayToBase64, uint8ArrayToBase64url: () => uint8ArrayToBase64url, uint8ArrayToHex: () => uint8ArrayToHex, unwrapMessage: () => unwrapMessage });
     function assertEqual(val) {
       return val;
     }
@@ -4023,7 +4030,7 @@ var require_dist2 = __commonJS({
       for (let i = 0; i < length; i++) str += chars[Math.floor(Math.random() * chars.length)];
       return str;
     }
-    function esc2(str) {
+    function esc3(str) {
       return JSON.stringify(str);
     }
     var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
@@ -4884,7 +4891,7 @@ var require_dist2 = __commonJS({
       $ZodObject.init(inst, def);
       let superParse = inst._zod.parse, _normalized = cached(() => normalizeDef(def)), generateFastpass = (shape) => {
         let doc = new Doc(["shape", "payload", "ctx"]), normalized = _normalized.value, parseStr = (key) => {
-          let k = esc2(key);
+          let k = esc3(key);
           return `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
         };
         doc.write("const input = payload.value;");
@@ -4892,7 +4899,7 @@ var require_dist2 = __commonJS({
         for (let key of normalized.keys) ids[key] = `key_${counter++}`;
         doc.write("const newResult = {};");
         for (let key of normalized.keys) {
-          let id = ids[key], k = esc2(key);
+          let id = ids[key], k = esc3(key);
           doc.write(`const ${id} = ${parseStr(key)};`), doc.write(`
         if (${id}.issues.length) {
           payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
@@ -10592,7 +10599,7 @@ var require_verify_vercel_oidc_token = __commonJS({
     function validateClaim({
       actual,
       claim,
-      env,
+      env: env2,
       expected,
       option
     }) {
@@ -10601,7 +10608,7 @@ var require_verify_vercel_oidc_token = __commonJS({
       }
       if (expected === void 0 || expected.length === 0) {
         throw new TypeError(
-          `Expected ${env} to be set or ${option} to be provided. Pass ${option}: '*' to allow any ${claim} claim.`
+          `Expected ${env2} to be set or ${option} to be provided. Pass ${option}: '*' to allow any ${claim} claim.`
         );
       }
       if (Array.isArray(expected) && typeof actual === "string" && expected.includes(actual)) {
@@ -34476,8 +34483,137 @@ var init_run = __esm({
   }
 });
 
-// src/server/render.ts
+// src/server/digest.ts
+function env(key) {
+  const v = globalThis.process?.env?.[key];
+  return typeof v === "string" && v.length > 0 ? v : void 0;
+}
 function esc(s) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+function topFindings(result, n) {
+  const order = { critical: 0, high: 1, medium: 2, low: 3 };
+  return [...result.findings ?? []].sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9)).slice(0, n);
+}
+function buildDigest(host, result, prevScore) {
+  const score = Math.round(result.score ?? 0);
+  const findings = topFindings(result, 3);
+  const delta = typeof prevScore === "number" ? score - prevScore : void 0;
+  const deltaLine = typeof delta === "number" && delta !== 0 ? `${delta > 0 ? "Up" : "Down"} ${Math.abs(delta)} since last Monday.` : "Same score as last Monday.";
+  const subject = `Krillo Monday: ${host} scores ${score}/100`;
+  const rows = findings.map(
+    (f) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e6e0d6;font:600 15px/1.4 Georgia,serif;color:#1a1512">${esc(
+      f.title
+    )}<div style="font:400 13px/1.5 Georgia,serif;color:#5b524a;margin-top:4px">${esc(f.detail ?? "")}</div></td></tr>`
+  ).join("");
+  const html2 = `<!doctype html><html><body style="margin:0;background:#f3ede4;padding:28px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fffdf9;border:1px solid #e6e0d6;border-radius:10px">
+<tr><td style="padding:24px 26px 8px"><div style="font:600 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#d9562a">Krillo Monday</div>
+<div style="font:600 26px/1.15 Georgia,serif;color:#1a1512;margin-top:12px">${esc(host)} scores ${score}/100</div>
+<div style="font:400 14px/1.5 Georgia,serif;color:#5b524a;margin-top:8px">${esc(deltaLine)}</div></td></tr>
+<tr><td style="padding:8px 26px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
+<tr><td style="padding:18px 26px 6px"><a href="${SITE}/?u=${encodeURIComponent(host)}" style="display:inline-block;background:#1a1512;color:#f3ede4;text-decoration:none;font:600 14px/1 Georgia,serif;padding:12px 18px;border-radius:8px">Run a fresh scan</a></td></tr>
+<tr><td style="padding:12px 26px 24px;font:400 12px/1.6 Georgia,serif;color:#7d736a">You get this because you asked Krillo to watch ${esc(
+    host
+  )}. Reply "stop" and the address is deleted. <a href="${SITE}/privacy" style="color:#7d736a">Privacy</a>.</td></tr>
+</table></body></html>`;
+  const text = `Krillo Monday: ${host} scores ${score}/100
+${deltaLine}
+
+${findings.map((f) => `- ${f.title}: ${f.detail ?? ""}`).join("\n")}
+
+Fresh scan: ${SITE}/?u=${encodeURIComponent(host)}
+
+Reply "stop" and the address is deleted.`;
+  return { subject, html: html2, text, score };
+}
+async function sendEmail(to, subject, html2, text, apiKey) {
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: senderName(), email: senderEmail() },
+      replyTo: { email: senderEmail(), name: senderName() },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html2,
+      textContent: text
+    })
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Brevo ${res.status}: ${body.slice(0, 160)}`);
+  }
+  return true;
+}
+async function firstStored(store2, host) {
+  const bare = host.startsWith("www.") ? host.slice(4) : host;
+  const candidates = [host, bare, `www.${bare}`].filter((h, i, a) => a.indexOf(h) === i);
+  for (const h of candidates) {
+    const hit = await store2.latestForHost(h, WEEK);
+    if (hit) return hit;
+  }
+  return null;
+}
+async function runDigest(store2, opts) {
+  const out = { dry: opts.dry, considered: 0, built: 0, sent: 0, skipped: 0, notes: [] };
+  const all = await store2.allWaitlist?.() ?? [];
+  const watched = all.filter((e) => e.intent === "monitor" && e.site);
+  out.considered = watched.length;
+  const limit = opts.limit ?? 25;
+  for (const entry of watched.slice(0, limit)) {
+    let host = "";
+    try {
+      host = new URL(/^https?:\/\//i.test(entry.site) ? entry.site : `https://${entry.site}`).hostname;
+    } catch {
+      out.skipped += 1;
+      out.notes.push(`${entry.email}: bad site`);
+      continue;
+    }
+    const stored = await firstStored(store2, host);
+    if (!stored) {
+      out.skipped += 1;
+      out.notes.push(`${entry.email}: no scan for ${host} in the last 7 days`);
+      continue;
+    }
+    const mail = buildDigest(host, stored.result, entry.lastScore);
+    out.built += 1;
+    if (opts.dry) {
+      out.notes.push(`${entry.email}: would send "${mail.subject}"`);
+      continue;
+    }
+    if (!opts.apiKey) {
+      out.skipped += 1;
+      out.notes.push(`${entry.email}: no email key`);
+      continue;
+    }
+    try {
+      await sendEmail(entry.email, mail.subject, mail.html, mail.text, opts.apiKey);
+      out.sent += 1;
+      const next = { ...entry, lastSentAt: (/* @__PURE__ */ new Date()).toISOString(), lastScore: mail.score };
+      await store2.putWaitlist?.(next);
+    } catch (err) {
+      out.skipped += 1;
+      out.notes.push(`${entry.email}: ${err instanceof Error ? err.message : "send failed"}`);
+    }
+  }
+  return out;
+}
+var SITE, FROM_NAME, FROM_EMAIL, senderName, senderEmail, WEEK;
+var init_digest2 = __esm({
+  "src/server/digest.ts"() {
+    "use strict";
+    SITE = "https://krillo.tech";
+    FROM_NAME = "Krillo";
+    FROM_EMAIL = "hello@krillo.tech";
+    senderName = () => env("BREVO_FROM_NAME") ?? FROM_NAME;
+    senderEmail = () => env("BREVO_FROM_EMAIL") ?? FROM_EMAIL;
+    WEEK = 1e3 * 60 * 60 * 24 * 7;
+  }
+});
+
+// src/server/render.ts
+function esc2(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function layout(o) {
@@ -34487,23 +34623,23 @@ function layout(o) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(o.title)}</title>
-<meta name="description" content="${esc(o.description)}">
+<title>${esc2(o.title)}</title>
+<meta name="description" content="${esc2(o.description)}">
 ${o.canonical ? `<link rel="canonical" href="${o.canonical}">` : ""}
 <meta name="theme-color" content="#D9562A">
-${o.robots ? `<meta name="robots" content="${esc(o.robots)}">` : '<meta name="robots" content="index,follow,max-image-preview:large">'}
+${o.robots ? `<meta name="robots" content="${esc2(o.robots)}">` : '<meta name="robots" content="index,follow,max-image-preview:large">'}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Krillo">
-<meta property="og:title" content="${esc(o.title)}">
-<meta property="og:description" content="${esc(o.description)}">
-<meta property="og:url" content="${o.canonical ?? SITE}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:title" content="${esc2(o.title)}">
+<meta property="og:description" content="${esc2(o.description)}">
+<meta property="og:url" content="${o.canonical ?? SITE2}">
+<meta property="og:image" content="${SITE2}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(o.title)}">
-<meta name="twitter:description" content="${esc(o.description)}">
-<meta name="twitter:image" content="${SITE}/og.png">
+<meta name="twitter:title" content="${esc2(o.title)}">
+<meta name="twitter:description" content="${esc2(o.description)}">
+<meta name="twitter:image" content="${SITE2}/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${preload}
 <link rel="stylesheet" href="/styles.css">
@@ -34583,7 +34719,7 @@ function examplePanel(sample2) {
   }
   const top = sample2.top.slice(0, 3);
   const fixes = top.map((f, i) => `<div class="fix"><span class="rank">${String(i + 1).padStart(2, "0")}</span>
-    <div><b>${esc(f.title)}</b><span class="d">${esc(f.why.split(". ")[0].replace(/\.$/, ""))}.</span></div>
+    <div><b>${esc2(f.title)}</b><span class="d">${esc2(f.why.split(". ")[0].replace(/\.$/, ""))}.</span></div>
     <span class="tag">${f.effortMinutes} MIN</span></div>`).join("");
   const pillars = sample2.pillars.map((p) => `<div class="pillar"><div class="lbl">${p.label}</div>
     <div class="v ${pillarClass(p.score)}">${p.score}</div></div>`).join("");
@@ -34613,7 +34749,7 @@ function pageHome(sample2) {
   <div class="evidence">
     <div class="evidence-top">
       <span class="lbl">The report you get</span>
-      <span class="lbl evidence-note">${sample2 ? "A real audit of " + esc(sample2.host) : "Run one above to see it"}</span>
+      <span class="lbl evidence-note">${sample2 ? "A real audit of " + esc2(sample2.host) : "Run one above to see it"}</span>
     </div>
     ${examplePanel(sample2)}
   </div>
@@ -34632,7 +34768,7 @@ function pageHome(sample2) {
   <div class="grid3 four">${cards}</div>
 
   <div class="sample-line">
-    <p class="sub" style="margin:0">A real audit of ${sample2 ? esc(sample2.host) : "krillo.tech"}, unedited.</p>
+    <p class="sub" style="margin:0">A real audit of ${sample2 ? esc2(sample2.host) : "krillo.tech"}, unedited.</p>
     <a class="btn" href="/sample">Read the sample report</a>
   </div>
 </div></section>
@@ -34682,7 +34818,7 @@ ${footer()}`;
   return layout({
     title: "Krillo \u2014 find what your site is leaking",
     description: "Krillo audits your site for the things that cost you money: pages AI assistants cannot cite, pages Google will not rank, pages visitors abandon. Free, under a minute, no signup.",
-    canonical: SITE + "/",
+    canonical: SITE2 + "/",
     body,
     preload: ["/fonts/clash-600.woff2", "/fonts/switzer-400.woff2"],
     jsonLd: JSON.stringify({
@@ -34691,12 +34827,12 @@ ${footer()}`;
         {
           "@type": "Organization",
           name: "Krillo",
-          url: SITE,
-          logo: SITE + "/og.png",
+          url: SITE2,
+          logo: SITE2 + "/og.png",
           description: "Website audits that rank every problem by what it costs you, including whether AI answer engines can read and cite your site.",
           email: "hello@krillo.tech"
         },
-        { "@type": "WebSite", name: "Krillo", url: SITE },
+        { "@type": "WebSite", name: "Krillo", url: SITE2 },
         {
           "@type": "SoftwareApplication",
           name: "Krillo",
@@ -34717,7 +34853,7 @@ function pageReportShell(opts) {
   <div class="rep-top">
     <div>
       <div class="lbl">Krillo report</div>
-      <h1 class="rep-host" id="rep-host">${opts.host ? esc(opts.host) : "Auditing..."}</h1>
+      <h1 class="rep-host" id="rep-host">${opts.host ? esc2(opts.host) : "Auditing..."}</h1>
       <div class="rep-meta" id="rep-meta"><span>starting</span></div>
     </div>
     <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -34741,7 +34877,7 @@ ${footer()}
   return layout({
     title: opts.host ? `Audit report for ${opts.host} \u2014 Krillo` : "Audit report \u2014 Krillo",
     description: "A Krillo audit: what is leaking, what it costs, and the fixes ranked by impact.",
-    canonical: SITE + "/r",
+    canonical: SITE2 + "/r",
     robots: "noindex,follow",
     body,
     preload: ["/fonts/clash-600.woff2", "/fonts/switzer-400.woff2"]
@@ -34755,7 +34891,7 @@ function pagePrivacy() {
   <p class="sub">If you join the waitlist we store the email address you typed, the site you named and what you asked us to watch. Nothing else. Ask us to delete it at <a href="mailto:hello@krillo.tech" style="text-decoration:underline">hello@krillo.tech</a> and it goes.</p>
   <p class="sub">We do not sell data, we do not run third-party trackers, and we do not put a pixel in the report you share.</p>
 </div></section></main>${footer()}`;
-  return layout({ title: "Privacy \u2014 Krillo", description: "What Krillo stores when you run an audit or join the waitlist.", canonical: SITE + "/privacy", body });
+  return layout({ title: "Privacy \u2014 Krillo", description: "What Krillo stores when you run an audit or join the waitlist.", canonical: SITE2 + "/privacy", body });
 }
 function page404() {
   const body = `${header()}<main><section class="band"><div class="wrap center" style="padding-block:40px">
@@ -34766,11 +34902,11 @@ function page404() {
 </div></section></main>${footer()}`;
   return layout({ title: "Not found \u2014 Krillo", description: "That page does not exist.", body });
 }
-var SITE, CHECKS, STEPS, FAQ;
+var SITE2, CHECKS, STEPS, FAQ;
 var init_render = __esm({
   "src/server/render.ts"() {
     "use strict";
-    SITE = "https://krillo.tech";
+    SITE2 = "https://krillo.tech";
     CHECKS = [
       {
         n: "01",
@@ -34965,14 +35101,14 @@ async function handle(req, ctx = {}) {
 Allow: /
 Disallow: /api/
 
-Sitemap: ${SITE2}/sitemap.xml
+Sitemap: ${SITE3}/sitemap.xml
 `, {
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" }
     });
   }
   if (path === "/sitemap.xml") {
     const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    const urls = [["/", "1.0"], ["/sample", "0.8"], ["/privacy", "0.3"]].map(([p, pri]) => `  <url><loc>${SITE2}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join("\n");
+    const urls = [["/", "1.0"], ["/sample", "0.8"], ["/privacy", "0.3"]].map(([p, pri]) => `  <url><loc>${SITE3}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${pri}</priority></url>`).join("\n");
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
@@ -34980,19 +35116,36 @@ ${urls}
       headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" }
     });
   }
+  if (req.method === "GET" && path === "/api/cron/digest") {
+    const secret = serverEnv("CRON_SECRET");
+    const auth = req.headers.get("authorization") ?? "";
+    if (secret && auth !== `Bearer ${secret}`) return json({ error: "Not allowed" }, 401);
+    const url2 = new URL(req.url);
+    const force = url2.searchParams.get("force") === "1";
+    if (!force && (/* @__PURE__ */ new Date()).getUTCDay() !== 1) return json({ skipped: "not Monday" });
+    const apiKey = serverEnv("BREVO_API_KEY");
+    const dry = url2.searchParams.get("dry") === "1" || !apiKey;
+    try {
+      const out = await runDigest(store, { dry, apiKey });
+      return json({ ok: true, ...out });
+    } catch (err) {
+      return json({ ok: false, error: err instanceof Error ? err.message : "digest failed" }, 500);
+    }
+  }
   if (path === "/api/health") return json({ ok: true, jobs: jobs.size, store: store.name ?? "memory", blob: blobStatus });
   return html(page404(), 404);
 }
-var SITE2, store, sample, jobs, rate;
+var SITE3, store, sample, jobs, rate;
 var init_index = __esm({
   "src/server/index.ts"() {
     "use strict";
     init_run();
     init_net();
     init_store();
+    init_digest2();
     init_render();
     init_sample();
-    SITE2 = "https://krillo.tech";
+    SITE3 = "https://krillo.tech";
     store = makeStore();
     sample = sample_default;
     jobs = /* @__PURE__ */ new Map();

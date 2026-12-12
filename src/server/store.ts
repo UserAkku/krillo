@@ -14,6 +14,8 @@ export interface WaitlistEntry {
   intent: string;
   createdAt: string;
   source: string;
+  lastSentAt?: string;
+  lastScore?: number;
 }
 
 export interface Store {
@@ -22,6 +24,7 @@ export interface Store {
   getAudit(id: string): Promise<StoredAudit | null>;
   latestForHost(host: string, maxAgeMs: number): Promise<StoredAudit | null>;
   addWaitlist(e: WaitlistEntry): Promise<{ position: number; duplicate: boolean }>;
+  putWaitlist?(e: WaitlistEntry): Promise<void>;
   allWaitlist?(): Promise<WaitlistEntry[]>;
 }
 
@@ -232,6 +235,11 @@ export class BlobStore extends MemoryStore {
       try { await this.writeJson(key, e); } catch { /* best effort */ }
     }
     return out;
+  }
+
+  async putWaitlist(e: WaitlistEntry): Promise<void> {
+    const key = `waitlist/${fnv(e.email.trim().toLowerCase())}.json`;
+    try { await this.writeJson(key, e); } catch { /* best effort */ }
   }
 
   async allWaitlist(): Promise<WaitlistEntry[]> {

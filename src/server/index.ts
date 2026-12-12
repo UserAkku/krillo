@@ -1,6 +1,7 @@
 import { runAudit } from '../engine/run';
 import { normalizeInput } from '../engine/net';
 import { blobStatus, makeStore, type Store } from './store';
+import { runDigest } from './digest';
 import { page404, pageHome, pagePrivacy, pageReportShell } from './render';
 import type { AuditResult } from '../engine/types';
 import sampleJson from './sample.json';
@@ -182,6 +183,23 @@ export async function handle(req: Request, ctx: HandleCtx = {}): Promise<Respons
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`, {
       headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
     });
+  }
+
+  if (req.method === 'GET' && path === '/api/cron/digest') {
+    const secret = serverEnv('CRON_SECRET');
+    const auth = req.headers.get('authorization') ?? '';
+    if (secret && auth !== `Bearer ${secret}`) return json({ error: 'Not allowed' }, 401);
+    const url = new URL(req.url);
+    const force = url.searchParams.get('force') === '1';
+    if (!force && new Date().getUTCDay() !== 1) return json({ skipped: 'not Monday' });
+    const apiKey = serverEnv('BREVO_API_KEY');
+    const dry = url.searchParams.get('dry') === '1' || !apiKey;
+    try {
+      const out = await runDigest(store, { dry, apiKey });
+      return json({ ok: true, ...out });
+    } catch (err) {
+      return json({ ok: false, error: err instanceof Error ? err.message : 'digest failed' }, 500);
+    }
   }
 
   if (path === '/api/health') return json({ ok: true, jobs: jobs.size, store: store.name ?? 'memory', blob: blobStatus });
