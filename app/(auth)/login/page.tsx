@@ -12,7 +12,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 export default function LoginPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params?.get("next") || "/dashboard";
+  const rawNext = params?.get("next") || "/dashboard";
+  // Only ever bounce to a local path: no protocol-relative or absolute redirects.
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -67,7 +69,7 @@ export default function LoginPage() {
         throw new Error("Invalid or expired code");
       }
 
-      router.push(next);
+      router.push(next as Parameters<typeof router.push>[0]);
       router.refresh();
     } catch (err: any) {
       setError(err.message);
