@@ -6,6 +6,13 @@ import type { AuditResult } from '../engine/types';
 import sampleJson from './sample.json';
 
 const SITE = 'https://krillo.tech';
+
+/** Read a server-side secret from the runtime env (node or worker), never from client code. */
+function serverEnv(key: string): string | undefined {
+  const proc: any = (globalThis as any).process;
+  const v = proc?.env?.[key];
+  return typeof v === 'string' && v.length > 0 ? v : undefined;
+}
 const store: Store = makeStore();
 const sample = sampleJson as unknown as AuditResult;
 
@@ -79,6 +86,7 @@ async function startJob(rawUrl: string, bg: (p: Promise<unknown>) => void): Prom
     try {
       const result = await runAudit(normalized, {
         id: jobId,
+        psiKey: serverEnv('PAGESPEED_API_KEY'),
         onProgress: (step, pct) => {
           job.step = step;
           job.pct = pct;

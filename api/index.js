@@ -34895,6 +34895,11 @@ var index_exports = {};
 __export(index_exports, {
   handle: () => handle
 });
+function serverEnv(key) {
+  const proc = globalThis.process;
+  const v = proc?.env?.[key];
+  return typeof v === "string" && v.length > 0 ? v : void 0;
+}
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -34942,6 +34947,7 @@ async function startJob(rawUrl, bg) {
     try {
       const result = await runAudit(normalized, {
         id: jobId,
+        psiKey: serverEnv("PAGESPEED_API_KEY"),
         onProgress: (step, pct) => {
           job.step = step;
           job.pct = pct;
