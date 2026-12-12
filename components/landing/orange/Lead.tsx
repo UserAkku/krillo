@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 const CONTACT = "akhileshkumaroffical@gmail.com";
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "";
 
 export function Lead() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", siteUrl: "", company: "" });
