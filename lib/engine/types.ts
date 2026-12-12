@@ -1,0 +1,98 @@
+export type Pillar = 'ai' | 'search' | 'speed' | 'trust';
+export type Severity = 'critical' | 'high' | 'medium' | 'low';
+
+export interface CodeFix {
+  lang: string;
+  file?: string;
+  body: string;
+}
+
+export interface Finding {
+  id: string;
+  pillar: Pillar;
+  severity: Severity;
+  title: string;
+  evidence: string;
+  why: string;
+  fix: string[];
+  code?: CodeFix;
+  effortMinutes: number;
+  impact: number;
+  confidence: number;
+  pages?: string[];
+  docs?: string;
+}
+
+export interface PillarResult {
+  pillar: Pillar;
+  label: string;
+  score: number;
+  findings: Finding[];
+  line: string;
+}
+
+export interface PsiMetrics {
+  lcp?: number;
+  inp?: number;
+  cls?: number;
+  fcp?: number;
+  tbt?: number;
+  si?: number;
+  perfScore?: number;
+  source: 'field' | 'lab';
+  sampleSize?: number;
+  error?: string;
+}
+
+export interface SiteFacts {
+  pagesFound: number;
+  pagesCrawled: number;
+  assetsScanned: number;
+  totalWeight: number;
+  title: string;
+  description: string;
+  tech: string[];
+  psi?: PsiMetrics;
+  botsBlocked: string[];
+  robotsFound: boolean;
+  sitemapFound: boolean;
+  https: boolean;
+}
+
+export interface AuditResult {
+  id: string;
+  url: string;
+  finalUrl: string;
+  host: string;
+  createdAt: string;
+  durationMs: number;
+  score: number;
+  grade: string;
+  verdict: string;
+  headline: string;
+  pillars: PillarResult[];
+  top: Finding[];
+  findings: Finding[];
+  facts: SiteFacts;
+}
+
+export const PILLAR_LABEL: Record<Pillar, string> = {
+  ai: 'AI visibility',
+  search: 'Search',
+  speed: 'Speed',
+  trust: 'Trust',
+};
+
+export const PILLAR_WEIGHT: Record<Pillar, number> = {
+  ai: 0.28,
+  search: 0.3,
+  speed: 0.24,
+  trust: 0.18,
+};
+
+export const SEVERITY_PENALTY: Record<Severity, number> = {
+  critical: 30,
+  high: 16,
+  medium: 8,
+  low: 3,
+};
