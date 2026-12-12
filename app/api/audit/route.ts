@@ -5,6 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { normalizeUrl } from "@/lib/utils";
 import { runAuditPipeline } from "@/lib/audit-runner";
 
+// The pipeline runs inside this request. A fire-and-forget job dies with the
+// function on serverless and leaves the row spinning at running 0% forever.
+export const maxDuration = 60;
+
 const schema = z.object({
   url: z.string().min(1).max(2048),
 });
@@ -59,23 +63,28 @@ export async function POST(request: Request) {
       });
     }
 
-    // Fire-and-forget background pipeline - user can close the tab
-    // Using void + setImmediate to ensure response is sent first
-    setImmediate(() => {
-      runAuditPipeline(audit).catch((err) => {
-        console.error(`[AuditPipeline] Failed for audit ${audit.id}:`, err);
-        // Mark audit as errored
-        prisma.audit.update({
+    // Run the pipeline to completion inside the request so a failure is recorded
+    // as a failure instead of leaving a row that never finishes.
+    try {
+      await runAuditPipeline(audit);
+    } catch (err) {
+      console.error(`[AuditPipeline] Failed for audit ${audit.id}:`, err);
+      await prisma.audit
+        .update({
           where: { id: audit.id },
-          data: { status: "error", progress: 0 },
-        }).catch(() => {});
-      });
-    });
+          data: { status: "error", progress: 0, currentStep: "Failed" },
+        })
+        .catch(() => {});
+      return NextResponse.json(
+        { auditId: audit.id, status: "error", error: err instanceof Error ? err.message : "The audit did not finish" },
+        { status: 502 },
+      );
+    }
 
     return NextResponse.json({
       auditId: audit.id,
-      status: "pending",
-      message: "Audit started. You can safely close this tab — we'll keep running it in the background.",
+      status: "complete",
+      message: "Audit finished.",
     });
   } catch (error) {
     console.error("[POST /api/audit]", error);

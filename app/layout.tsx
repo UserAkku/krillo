@@ -51,17 +51,22 @@ export const metadata: Metadata = {
 
 import { Providers } from "./providers";
 import NextTopLoader from "nextjs-toploader";
+import { auth } from "@/lib/auth";
 
 import { ClientFooterWrapper } from "@/components/shared/ClientFooterWrapper";
 import { ChromeFooter, ChromeNav } from "@/components/shared/Chrome";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Read the session on the server so the header is right in the first paint,
+  // on every route, instead of waiting for the client to fetch it.
+  const session = await auth();
+
   return (
     <html lang="en" className={`${anton.variable} ${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
         <NextTopLoader color="#1C1919" height={4} showSpinner={false} shadow="none" zIndex={1600} />
         <Providers>
-          <ChromeNav />
+          <ChromeNav session={session} />
           <main className="flex-1">{children}</main>
           <ClientFooterWrapper>
             <ChromeFooter />

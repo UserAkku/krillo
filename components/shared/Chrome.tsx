@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
+import type { Session } from "next-auth";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { Brand } from "@/components/shared/Brand";
 
-function OrangeNav() {
-  const { data: session } = useSession();
+function OrangeNav({ session }: { session: Session | null }) {
   return (
     <header className="site-head">
       <div className="wrap nav">
@@ -88,10 +88,10 @@ function OrangeFooter() {
 }
 
 /** The landing page carries its own chrome; every other page keeps the app's. */
-export function ChromeNav() {
+export function ChromeNav({ session }: { session: Session | null }) {
   const pathname = usePathname();
-  if (pathname === "/") return <OrangeNav />;
-  return <Navbar />;
+  if (pathname === "/") return <OrangeNav session={session} />;
+  return <Navbar session={session} />;
 }
 
 export function ChromeFooter() {

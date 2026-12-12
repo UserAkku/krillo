@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
+import type { Session } from "next-auth";
 import { Button } from "@/components/shared/button";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
-export function Navbar() {
-  const { data: session } = useSession();
+export function Navbar({ session }: { session: Session | null }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
