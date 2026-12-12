@@ -93,8 +93,8 @@ export function ChromeNav({ session }: { session: Session | null }) {
   return <Navbar session={session} />;
 }
 
-export function ChromeFooter() {
+export function ChromeFooter({ session }: { session: Session | null }) {
   const pathname = usePathname();
   if (pathname === "/") return <OrangeFooter />;
-  return <Footer />;
+  return <Footer session={session} />;
 }
