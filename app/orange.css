@@ -644,7 +644,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 .r-nm-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
 .r-nm-checks a{font-size:13.5px;text-decoration:underline;text-underline-offset:2px;opacity:.8;min-height:32px;display:inline-flex;align-items:center}
 .r-end{display:flex;flex-direction:column;gap:18px}
-@media(min-width:820px){.r-end{flex-direction:row;align-items:center;justify-content:space-between}}
 .r-end p{font-size:16px;line-height:1.5;max-width:56ch}
 .r-end p a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .r-end-actions{display:flex;flex-wrap:wrap;gap:10px}
