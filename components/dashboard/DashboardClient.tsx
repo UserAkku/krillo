@@ -55,7 +55,9 @@ function AuditCard({ audit, index }: { audit: AuditRow & { revision?: number }; 
       </div>
       {status === "complete" && (
         <div className="dash-score">
-          {audit.checks ? (
+          {audit.checks && audit.checks.measured === 0 ? (
+            <span className="dash-score-lbl">Not measured</span>
+          ) : audit.checks ? (
             <>
               <span className="dash-score-num">
                 {audit.checks.passed}/{audit.checks.measured}
