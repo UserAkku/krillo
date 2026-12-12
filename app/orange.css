@@ -370,27 +370,95 @@ ul,ol{margin:0;padding:0;list-style:none}
   .foot-grid p{max-width:none}
 }
 
-/* ---------- port fixes: card measure, headline ---------- */
-@media(min-width:820px){
-  .ev-grid{grid-template-columns:132px minmax(0,1fr)}
-}
-.ev-grid .fixcol{min-width:0}
-.ev-grid .fix{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start}
-.ev-grid .fix>div{min-width:0}
-.ev-grid .fix .tag{white-space:nowrap}
-@media(min-width:1000px){
-  .hero-grid{grid-template-columns:1fr 1.06fr;gap:40px}
-  .hero h1{font-size:clamp(1.9rem,2.9vw,2.75rem);max-width:26ch;line-height:1.02;letter-spacing:-.02em}
-}
-.ev-grid .fix{grid-template-columns:22px minmax(0,1fr) auto;gap:8px}
-.ev-grid .fix .tag{font-size:10px;padding:2px 5px}
-.ev-grid .pillars .pillar{padding:9px 11px}
-
 /* ---------- legibility + rhythm ---------- */
 .hero .meta{opacity:1;color:var(--ink)}
 .hero .meta span{opacity:.78;font-weight:500}
-@media(min-width:1000px){
-  .hero-grid{align-items:center}
-  .hero{padding-block:clamp(24px,3.4vw,46px) clamp(26px,3.6vw,48px)}
-}
+.hero{padding-block:clamp(26px,4vw,54px) clamp(30px,4.6vw,60px)}
 .wl-form .field{min-width:0}
+
+/* the card's pillar column stacks vertically, as the standalone build has it */
+@media(min-width:820px){
+  .ev-grid .pillars{grid-template-columns:1fr}
+}
+
+/* ============================================================
+   v4 - one grid, one section pattern, one type scale, one rhythm.
+   Type scale:  display-xl clamp(2.05,5vw,3.6rem) | display-l clamp(1.7,3.2vw,2.4rem)
+                display-m 1.0625rem | body .9375rem | small .8125rem | label .6875rem mono
+   Spacing:     --s1 8 | --s2 12 | --s3 16 | --s4 24 | --s5 32 | --s6 48 | section clamp(52,6.5vw,88)
+   Card:        cream paper, 1px line-2, radius 12, padding clamp(18,2.2vw,26)
+   ============================================================ */
+.krillo-orange{
+  --s1:8px; --s2:12px; --s3:16px; --s4:24px; --s5:32px; --s6:48px;
+  --section:clamp(52px,6.5vw,88px);
+  --measure:1120px;
+}
+.krillo-orange .wrap{max-width:var(--measure);padding-inline:clamp(20px,5vw,40px);margin-inline:auto}
+
+.krillo-orange .sec{padding-block:var(--section);background:var(--paper);color:var(--ink)}
+.krillo-orange .sec.ink{background:var(--ink);color:var(--paper)}
+.krillo-orange .sec + .sec:not(.ink){border-top:1px solid var(--line-2)}
+.krillo-orange .sec-rule{height:1px;border:0;background:var(--line-2);margin:clamp(40px,5vw,64px) 0}
+
+.krillo-orange .sec-head{max-width:660px;margin:0 auto var(--s5);text-align:center}
+.krillo-orange .sec-head .lbl{display:block;margin-bottom:var(--s2)}
+.krillo-orange .sec-head h2{margin:0;font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.06;letter-spacing:-.028em;text-wrap:balance}
+.krillo-orange .sec-head .sub{margin:var(--s2) auto 0;max-width:52ch;font-size:.9375rem;line-height:1.55}
+
+.krillo-orange .lbl{font-family:var(--mono);font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;opacity:.62}
+
+.krillo-orange .card{background:#fffdf9;border:1px solid var(--line-2);border-radius:12px;padding:clamp(18px,2.2vw,26px)}
+.krillo-orange .card .n{font-family:var(--mono);font-size:.6875rem;letter-spacing:.14em;opacity:.5}
+.krillo-orange .card h3{margin:var(--s2) 0 var(--s1);font-size:1.0625rem;line-height:1.25;letter-spacing:-.02em}
+.krillo-orange .card p{margin:0;font-size:.9375rem;line-height:1.55;opacity:.75}
+.krillo-orange .card ul{margin:var(--s3) 0 0;padding:0;list-style:none}
+.krillo-orange .card li{border-top:1px solid var(--line-2);padding:var(--s1) 0;font-size:.8125rem;opacity:.75}
+.krillo-orange .card.ink{background:var(--ink);color:var(--paper);border-color:var(--ink);max-width:640px;margin:0 auto}
+.krillo-orange .card.center{text-align:center}
+.krillo-orange .card.center .btn{margin-top:var(--s4)}
+.krillo-orange .card-lede{font-size:.9375rem;line-height:1.55;opacity:.8;margin:0 auto;max-width:46ch}
+
+.krillo-orange .card-grid{display:grid;gap:var(--s3)}
+.krillo-orange .card-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.krillo-orange .card-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.krillo-orange .card-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .krillo-orange .card-grid.three,
+  .krillo-orange .card-grid.four{grid-template-columns:1fr}
+}
+
+.krillo-orange .lead-form{max-width:640px;margin:0 auto}
+.krillo-orange .lead-form .wl-form{justify-content:center;margin-top:0}
+.krillo-orange .lead-form .field{min-width:0}
+.krillo-orange .lead-form .btn{margin-top:var(--s1)}
+.krillo-orange .lead-form .wl-ok{text-align:center;margin-top:var(--s3)}
+.krillo-orange .lead-mail{margin:var(--s4) auto 0;text-align:center;font-size:.8125rem;opacity:.7}
+.krillo-orange .lead-mail a{color:inherit;text-decoration:underline}
+
+.krillo-orange .faq-list{max-width:760px;margin:0 auto;border-top:1px solid var(--line-2)}
+.krillo-orange .faq-item summary{font-size:1.0625rem;padding:var(--s3) 0}
+.krillo-orange .faq-item p{font-size:.9375rem;padding-bottom:var(--s3)}
+
+.krillo-orange .closing{padding-block:var(--section);text-align:center;border-top:1px solid var(--ink)}
+.krillo-orange .closing h2{font-size:clamp(1.7rem,3.2vw,2.4rem);margin:0 auto;max-width:22ch;letter-spacing:-.028em;line-height:1.06}
+.krillo-orange .closing .sub{margin:var(--s2) auto 0;max-width:48ch;font-size:.9375rem;opacity:.85}
+.krillo-orange .closing .btn{margin-top:var(--s5)}
+
+.krillo-orange .sample-line{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line-2)}
+.krillo-orange .sample-line .sub{margin:0;text-align:left}
+
+/* storytelling bits on the same rhythm */
+.krillo-orange .sec-note{max-width:56ch;margin:var(--s5) auto 0;text-align:center;font-size:.9375rem;line-height:1.55;opacity:.72}
+.krillo-orange .proof-row{display:flex;justify-content:center}
+
+/* ---------- identity ---------- */
+.krillo-orange .brand{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.krillo-orange .brand-lockup{display:inline-flex;align-items:center;gap:9px}
+.krillo-orange .brand-mark{display:block;flex:0 0 auto}
+.krillo-orange .brand-word{font-family:'Clash Display','Switzer',system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.03em;line-height:1}
+
+/* identity, global: the nav and footer sit outside the page wrapper */
+.brand-lockup{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.brand-mark{display:block;flex:0 0 auto}
+.brand-word{font-family:'Clash Display','Switzer',system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.03em;line-height:1}
+.brand .mark{display:none}

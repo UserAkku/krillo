@@ -72,20 +72,16 @@ export function Lead() {
   }
 
   return (
-    <section className="band ink" id="rank">
-      <div className="wrap wait-grid">
-        <div>
-          <div className="lbl">Done measuring?</div>
-          <h2 style={{ marginTop: 10 }}>Want your site to rank better?</h2>
-          <p>Tell us where to reach you. We look at the site, then come back with what we would change and in what order.</p>
-          <p style={{ marginTop: 18 }}>
-            Would rather just email?{" "}
-            <a href={`mailto:${CONTACT}`} style={{ textDecoration: "underline" }}>
-              {CONTACT}
-            </a>
+    <section className="sec ink" id="rank">
+      <div className="wrap">
+        <div className="sec-head">
+          <span className="lbl">Done measuring?</span>
+          <h2>Want your site to rank better?</h2>
+          <p className="sub">
+            Tell us where to reach you. We look at the site, then come back with what we would change and in what order.
           </p>
         </div>
-        <div>
+        <div className="lead-form">
           {state === "done" ? (
             <div className="wl-ok" role="status">
               <div className="big">Got it.</div>
@@ -156,6 +152,10 @@ export function Lead() {
           <div className="err" role="alert">
             {error}
           </div>
+          <p className="lead-mail">
+            Would rather just email?{" "}
+            <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+          </p>
         </div>
       </div>
     </section>

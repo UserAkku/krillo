@@ -129,7 +129,6 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
 
   return (
     <section className="wrap hero" id="audit">
-      <div className="hero-grid">
       <div className="hero-copy">
         <h1>
           Your site is leaking customers. <em>Find where.</em>
@@ -182,7 +181,6 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
           </span>
         </div>
         <Panel result={result ?? sample} />
-      </div>
       </div>
     </section>
   );

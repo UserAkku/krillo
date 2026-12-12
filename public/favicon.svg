@@ -1,24 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Slight drop shadow (brutal offset) -->
-  <rect x="4" y="4" width="26" height="26" rx="3" fill="#2D2323"/>
-
-  <!-- Tilted tile body -->
-  <g transform="rotate(-4, 16, 16)">
-    <!-- Lime yellow background -->
-    <rect x="2" y="2" width="26" height="26" rx="3" fill="#E7F664"/>
-    <!-- Thick brutal border -->
-    <rect x="2" y="2" width="26" height="26" rx="3" fill="none" stroke="#2D2323" stroke-width="2.5"/>
-
-    <!-- Bold K -->
-    <text
-      x="15"
-      y="22"
-      text-anchor="middle"
-      font-family="Arial Black, Impact, Helvetica Neue, sans-serif"
-      font-weight="900"
-      font-size="20"
-      fill="#2D2323"
-      letter-spacing="-1"
-    >K</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="32" height="32">
+  <path fill="#1A1512" d="M7.2 2H16.6c.8 0 1.55.32 2.1.88l6.42 6.42c.56.56.88 1.32.88 2.1V21a5 5 0 0 1-5 5H7.2a5.2 5.2 0 0 1-5.2-5.2V7.2A5.2 5.2 0 0 1 7.2 2Z"/>
 </svg>

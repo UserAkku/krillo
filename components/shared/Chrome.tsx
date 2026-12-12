@@ -5,14 +5,15 @@ import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
+import { Brand } from "@/components/shared/Brand";
 
 function OrangeNav() {
   const { data: session } = useSession();
   return (
     <header className="site-head">
       <div className="wrap nav">
-        <Link className="brand" href="/">
-          <span className="mark">k</span>krillo
+        <Link className="brand" href="/" aria-label="Krillo home">
+          <Brand size={26} />
         </Link>
         <nav className="nav-links" aria-label="Main">
           <a href="/#checks">What we check</a>
@@ -51,8 +52,8 @@ function OrangeFooter() {
     <footer className="site-foot">
       <div className="wrap foot-grid">
         <div>
-          <Link className="brand" href="/">
-            <span className="mark">k</span>krillo
+          <Link className="brand" href="/" aria-label="Krillo home">
+            <Brand size={26} />
           </Link>
           <p>Website audits, with the evidence and the fix.</p>
         </div>

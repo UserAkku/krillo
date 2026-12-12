@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Clash Display';src:url(/fonts/clash-600.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'Clash Display';src:url(/fonts/clash-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Switzer';src:url(/fonts/switzer-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'IBM Plex Mono';src:url(/fonts/plexmono-500.woff2) format('woff2');font-weight:500}
+:root{--orange:#D9562A;--ink:#16120E;--paper:#F3EDE4;--onink:#F2743F}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;background:var(--orange);color:var(--ink);font-family:'Switzer',sans-serif;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Clash Display';font-weight:700;font-size:26px;letter-spacing:-.03em}
+.brand svg{display:block;flex:0 0 auto}
+.lbl{font-family:'IBM Plex Mono';font-weight:500;font-size:13px;letter-spacing:.15em;text-transform:uppercase;opacity:.65}
+h1{font-family:'Clash Display';font-weight:600;font-size:84px;line-height:.95;letter-spacing:-.035em;max-width:19ch}
+h1 em{font-style:normal;color:var(--paper)}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.panel{background:var(--ink);color:var(--paper);border-radius:16px;padding:26px 30px;display:flex;align-items:center;gap:34px;min-width:420px}
+.score{font-family:'Clash Display';font-weight:600;font-size:64px;line-height:.85;letter-spacing:-.04em}
+.score small{font-size:22px;opacity:.6;letter-spacing:0}
+.pillars{display:flex;gap:24px}
+.p{display:flex;flex-direction:column;gap:6px}
+.p .k{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.p .v{font-family:'Clash Display';font-size:26px;line-height:1}
+</style></head><body>
+<div class="top">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><path fill="#16120E" d="M7.2 2H16.6c.8 0 1.55.32 2.1.88l6.42 6.42c.56.56.88 1.32.88 2.1V21a5 5 0 0 1-5 5H7.2a5.2 5.2 0 0 1-5.2-5.2V7.2A5.2 5.2 0 0 1 7.2 2Z"/></svg> krillo</div>
+  <div class="lbl">38 checks &middot; under a minute &middot; free to run</div>
+</div>
+<h1>Your site is leaking customers. <em>Find where.</em></h1>
+<div class="row">
+  <div class="lbl" style="max-width:22ch;line-height:1.7">AI visibility, search, speed and trust. Each finding carries the evidence and the fix.</div>
+  <div class="panel">
+    <div><div class="lbl" style="opacity:.5">Leak score</div><div class="score">81<small>/100</small></div></div>
+    <div class="pillars">
+      <div class="p"><span class="k">AI</span><span class="v">73</span></div>
+      <div class="p"><span class="k">Search</span><span class="v">71</span></div>
+      <div class="p"><span class="k">Speed</span><span class="v">98</span></div>
+      <div class="p"><span class="k">Trust</span><span class="v">87</span></div>
+    </div>
+  </div>
+</div>
+</body></html>
