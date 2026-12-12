@@ -1,3 +1,6 @@
+import type { Artefact, CheckResult, EvidenceRef } from './record';
+import type { PillarSummary } from './pillar';
+
 export type Pillar = 'ai' | 'search' | 'speed' | 'trust';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
 
@@ -21,14 +24,8 @@ export interface Finding {
   confidence: number;
   pages?: string[];
   docs?: string;
-}
-
-export interface PillarResult {
-  pillar: Pillar;
-  label: string;
-  score: number;
-  findings: Finding[];
-  line: string;
+  /** Where in the stored artefacts this finding's evidence lives. Never empty. */
+  evidenceRefs: EvidenceRef[];
 }
 
 export interface PsiMetrics {
@@ -66,13 +63,17 @@ export interface AuditResult {
   host: string;
   createdAt: string;
   durationMs: number;
-  score: number;
-  grade: string;
+  engineVersion: string;
+  fetchRegion: string;
   verdict: string;
   headline: string;
-  pillars: PillarResult[];
+  /** Per pillar: how many checks were measured and passed, or why it was not measured. No 0-100 score. */
+  pillars: PillarSummary[];
   top: Finding[];
   findings: Finding[];
+  /** One result per catalogue check, in catalogue order. */
+  checks: CheckResult[];
+  artefacts: Artefact[];
   facts: SiteFacts;
 }
 
@@ -81,13 +82,6 @@ export const PILLAR_LABEL: Record<Pillar, string> = {
   search: 'Search',
   speed: 'Speed',
   trust: 'Trust',
-};
-
-export const PILLAR_WEIGHT: Record<Pillar, number> = {
-  ai: 0.28,
-  search: 0.3,
-  speed: 0.24,
-  trust: 0.18,
 };
 
 export const SEVERITY_PENALTY: Record<Severity, number> = {

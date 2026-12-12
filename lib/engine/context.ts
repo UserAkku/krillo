@@ -2,6 +2,7 @@ import { fetchDoc, head, mapLimit, normalizeInput, type FetchResult, type HeadRe
 import { parseHtml, resolveUrl, sameHost, words, type ParsedHtml } from './html';
 import { parseRobots, parseSitemapXml, AI_AGENTS, type RobotsInfo, type SitemapInfo } from './files';
 import { runPsi } from './psi';
+import { ArtefactStore, type ArtefactKind } from './record';
 import type { PsiMetrics } from './types';
 
 export interface Page {
@@ -17,6 +18,8 @@ export interface Page {
   words: number;
   redirects: string[];
   finalUrl: string;
+  /** The stored response this page was parsed from. */
+  artefact: string;
 }
 
 export interface Asset {
@@ -29,6 +32,7 @@ export interface Asset {
   contentType: string;
   thirdParty: boolean;
   ext: string;
+  artefact: string;
 }
 
 export interface UaProbe {
@@ -36,9 +40,18 @@ export interface UaProbe {
   status: number;
   bytes: number;
   ok: boolean;
+  artefact: string;
+}
+
+export interface LinkProbe {
+  url: string;
+  status: number;
+  artefact: string;
 }
 
 export interface Ctx {
+  /** Every raw response this scan read. Checks cite these and nothing else. */
+  store: ArtefactStore;
   input: string;
   origin: string;
   host: string;
@@ -47,11 +60,15 @@ export interface Ctx {
   robots: RobotsInfo;
   sitemap: SitemapInfo;
   assets: Asset[];
-  llms: { found: boolean; bytes: number; status: number };
+  llms: { found: boolean; bytes: number; status: number; artefact: string };
   aiProbes: UaProbe[];
-  probes: Record<string, { status: number; contentType: string }>;
+  probes: Record<string, { status: number; contentType: string; artefact: string }>;
   httpRedirect: number;
+  httpArtefact: string;
+  /** Internal links from the homepage, each requested once. */
+  links: LinkProbe[];
   psi: PsiMetrics;
+  psiArtefact: string;
   psiMs: number;
   tech: string[];
 }
@@ -59,7 +76,7 @@ export interface Ctx {
 const GPTBOT_UA = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot';
 const CLAUDE_UA = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +claudebot@anthropic.com';
 
-function toPage(res: FetchResult, parsed: ParsedHtml): Page {
+function toPage(res: FetchResult, parsed: ParsedHtml, artefact: string): Page {
   let path = '/';
   try { path = new URL(res.finalUrl).pathname; } catch { /* ignore */ }
   return {
@@ -75,7 +92,42 @@ function toPage(res: FetchResult, parsed: ParsedHtml): Page {
     words: words(parsed.text),
     redirects: res.redirects,
     finalUrl: res.finalUrl,
+    artefact,
   };
+}
+
+function recordFetch(store: ArtefactStore, kind: ArtefactKind, res: FetchResult): string {
+  return store.add({
+    kind,
+    url: res.url,
+    finalUrl: res.finalUrl,
+    request: { method: 'GET', userAgent: res.ua },
+    statusCode: res.status,
+    responseHeaders: res.headers,
+    body: res.body,
+    byteSize: res.bytes,
+    fetchedAt: res.fetchedAt,
+    timing: { totalMs: res.ms },
+    redirects: res.redirects,
+    error: res.error,
+  });
+}
+
+function recordHead(store: ArtefactStore, kind: ArtefactKind, h: HeadResult): string {
+  return store.add({
+    kind,
+    url: h.url,
+    finalUrl: h.url,
+    request: { method: 'GET', userAgent: h.ua },
+    statusCode: h.status,
+    responseHeaders: h.headers,
+    byteSize: h.contentLength,
+    fetchedAt: h.fetchedAt,
+    timing: { totalMs: h.ms },
+    redirects: [],
+    error: h.error,
+    note: 'Headers only: the body was not downloaded.',
+  });
 }
 
 function detectTech(home: Page, headers: Record<string, string>, extra: string[]): string[] {
@@ -167,20 +219,18 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     console.log('[krillo-timing] ' + JSON.stringify(marks));
   };
   const maxPages = opts.maxPages ?? 10;
+  const store = new ArtefactStore();
   const target = normalizeInput(input);
   const origin = new URL(target).origin;
   const host = new URL(target).hostname;
 
-  const psiPromise: Promise<{ m: PsiMetrics; ms: number }> = opts.skipPsi
-    ? Promise.resolve({ m: { source: 'lab' as const }, ms: 0 })
-    : (() => {
-        const t0 = Date.now();
-        return runPsi(origin, { key: opts.psiKey }).then((m) => ({ m, ms: Date.now() - t0 }));
-      })();
+  const psiPromise = opts.skipPsi
+    ? Promise.resolve(null)
+    : runPsi(origin, { key: opts.psiKey });
 
   onProgress('Fetching your homepage', 8);
   const homeRes = await fetchDoc(origin + '/', { timeoutMs: 20000 });
-  const home = toPage(homeRes, parseHtml(homeRes.body));
+  const home = toPage(homeRes, parseHtml(homeRes.body), recordFetch(store, 'http_response', homeRes));
   const finalOrigin = homeRes.finalUrl ? new URL(homeRes.finalUrl).origin : origin;
   const finalHost = new URL(finalOrigin).hostname;
 
@@ -192,6 +242,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   ]);
   const robotsParsed = parseRobots(robotsRes.ok ? robotsRes.body : '');
   const robots: RobotsInfo = {
+    artefact: recordFetch(store, 'robots_txt', robotsRes),
     found: robotsRes.ok && robotsRes.body.trim().length > 0,
     status: robotsRes.status,
     text: robotsRes.body,
@@ -202,7 +253,9 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     found: llmsRes.ok && /text\/plain|markdown|text\/x-markdown/i.test(llmsRes.contentType) && llmsRes.body.trim().length > 40,
     bytes: llmsRes.bytes,
     status: llmsRes.status,
+    artefact: recordFetch(store, 'llms_txt', llmsRes),
   };
+  const httpArtefact = recordFetch(store, 'probe', httpRes);
 
   onProgress('Checking how AI crawlers are treated', 26);
   const [gptProbe, claudeProbe] = await Promise.all([
@@ -211,18 +264,20 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   ]);
   const baseline = Math.max(homeRes.bytes, 1);
   const aiProbes: UaProbe[] = [
-    { agent: 'GPTBot', status: gptProbe.status, bytes: gptProbe.bytes, ok: gptProbe.ok && gptProbe.bytes > baseline * 0.25 },
-    { agent: 'ClaudeBot', status: claudeProbe.status, bytes: claudeProbe.bytes, ok: claudeProbe.ok && claudeProbe.bytes > baseline * 0.25 },
+    { agent: 'GPTBot', status: gptProbe.status, bytes: gptProbe.bytes, ok: gptProbe.ok && gptProbe.bytes > baseline * 0.25, artefact: recordFetch(store, 'probe', gptProbe) },
+    { agent: 'ClaudeBot', status: claudeProbe.status, bytes: claudeProbe.bytes, ok: claudeProbe.ok && claudeProbe.bytes > baseline * 0.25, artefact: recordFetch(store, 'probe', claudeProbe) },
   ];
 
   onProgress('Finding every page you publish', 34);
   const sitemapCandidates = robots.sitemaps.length
     ? robots.sitemaps.slice(0, 2)
     : [finalOrigin + '/sitemap.xml', finalOrigin + '/sitemap_index.xml'];
-  let sitemap: SitemapInfo = { found: false, url: sitemapCandidates[0], status: 0, urls: [], lastmod: null, isIndex: false };
+  let sitemap: SitemapInfo = { found: false, url: sitemapCandidates[0], status: 0, urls: [], lastmod: null, isIndex: false, artefacts: [] };
   let lastSitemapStatus = 0;
+  const sitemapArtefacts: string[] = [];
   for (const candidate of sitemapCandidates) {
     const res = await fetchDoc(candidate, { timeoutMs: 12000, maxBytes: 2_000_000 });
+    sitemapArtefacts.push(recordFetch(store, 'sitemap', res));
     lastSitemapStatus = res.status;
     if (!res.ok || !res.body.includes('<')) continue;
     const parsed = parseSitemapXml(res.body);
@@ -235,6 +290,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
       const childBodies = await mapLimit(children, 3, (u) => fetchDoc(u, { timeoutMs: 12000, maxBytes: 2_000_000 }));
       const all: string[] = [];
       for (const cb of childBodies) {
+        sitemapArtefacts.push(recordFetch(store, 'sitemap', cb));
         if (!cb.ok) continue;
         const cp = parseSitemapXml(cb.body);
         all.push(...cp.urls.filter((u) => !/\.xml$/i.test(u)));
@@ -249,18 +305,19 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
       urls: urls.filter((u) => /^https?:\/\//i.test(u)),
       lastmod: lastmods.sort().slice(-1)[0] ?? null,
       isIndex,
+      artefacts: sitemapArtefacts,
     };
     break;
   }
 
-  if (!sitemap.found) sitemap = { ...sitemap, status: lastSitemapStatus };
+  if (!sitemap.found) sitemap = { ...sitemap, status: lastSitemapStatus, artefacts: sitemapArtefacts };
 
   onProgress('Crawling your pages', 46);
   const candidates = pickPages(sitemap.urls, finalHost, maxPages - 1);
   const extraPages = candidates.filter((u) => u !== finalOrigin + '/' && u !== finalOrigin);
   const pageResults = await mapLimit(extraPages.slice(0, maxPages - 1), 6, async (u) => {
     const res = await fetchDoc(u, { timeoutMs: 15000, maxBytes: 1_500_000 });
-    return toPage(res, parseHtml(res.body));
+    return toPage(res, parseHtml(res.body), recordFetch(store, 'http_response', res));
   });
   const pages: Page[] = [home, ...pageResults.filter((p) => p.ok)];
 
@@ -305,6 +362,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
       contentType: h.contentType,
       thirdParty: !sameHost(a.url, finalOrigin),
       ext: extOf(a.url),
+      artefact: recordHead(store, 'asset_head', h),
     } as Asset;
   });
 
@@ -312,17 +370,47 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   const probePaths = ['/.env', '/.git/config', '/package.json', '/.DS_Store'];
   const probeResults = await mapLimit(probePaths, 4, async (p) => {
     const r = await head(finalOrigin + p, 8000);
-    return [p, { status: r.status, contentType: r.contentType }] as const;
+    return [p, { status: r.status, contentType: r.contentType, artefact: recordHead(store, 'probe', r) }] as const;
   });
   const probes: Ctx['probes'] = {};
   for (const [p, v] of probeResults) probes[p] = v;
 
+  onProgress('Following the links on your homepage', 82);
+  const internalLinks: string[] = [];
+  for (const t of home.parsed.tags) {
+    if (t.name !== 'a' || !t.attrs.href) continue;
+    const abs = resolveUrl(t.attrs.href, finalOrigin);
+    if (abs && sameHost(abs, finalOrigin) && !internalLinks.includes(abs)) internalLinks.push(abs);
+  }
+  const links: LinkProbe[] = await mapLimit(internalLinks.slice(0, 14), 8, async (u) => {
+    const r = await head(u, 8000);
+    return { url: u, status: r.status, artefact: recordHead(store, 'http_response', r) };
+  });
+
   onProgress('Collecting real-user speed data', 88);
-  const psiOut = await psiPromise;
+  const psiRun = await psiPromise;
+  const psiArtefact = psiRun
+    ? store.add({
+        kind: 'psi_json',
+        url: psiRun.url,
+        finalUrl: psiRun.url,
+        request: { method: 'GET', userAgent: 'Krillo (PageSpeed Insights API)' },
+        statusCode: psiRun.status,
+        responseHeaders: {},
+        body: psiRun.body,
+        byteSize: psiRun.body.length,
+        fetchedAt: psiRun.fetchedAt,
+        timing: { totalMs: psiRun.ms },
+        redirects: [],
+        error: psiRun.metrics.error,
+        note: psiRun.note,
+      })
+    : '';
 
   const tech = detectTech(home, home.headers, []);
   done();
   return {
+    store,
     input,
     origin: finalOrigin,
     host: finalHost,
@@ -335,8 +423,11 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     aiProbes,
     probes,
     httpRedirect: httpRes.status,
-    psi: psiOut.m,
-    psiMs: psiOut.ms,
+    httpArtefact,
+    links,
+    psi: psiRun?.metrics ?? { source: 'lab', error: 'not-requested' },
+    psiArtefact,
+    psiMs: psiRun?.ms ?? 0,
     tech,
   };
 }

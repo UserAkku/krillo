@@ -10,6 +10,9 @@ export interface FetchResult {
   redirects: string[];
   contentType: string;
   error?: string;
+  /** The user agent the request was sent with. */
+  ua: string;
+  fetchedAt: string;
 }
 
 export interface HeadResult {
@@ -21,9 +24,12 @@ export interface HeadResult {
   encoding: string;
   ms: number;
   error?: string;
+  headers: Record<string, string>;
+  ua: string;
+  fetchedAt: string;
 }
 
-const UA_CHROME =
+export const UA_CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 export function normalizeInput(input: string): string {
@@ -61,6 +67,7 @@ export async function fetchDoc(
   const redirects: string[] = [];
   let current = url;
   const started = Date.now();
+  const fetchedAt = new Date(started).toISOString();
   try {
     for (let hop = 0; hop < 6; hop++) {
       const res = await timedFetch(current, {
@@ -76,7 +83,7 @@ export async function fetchDoc(
       if (res.status >= 300 && res.status < 400 && headers.location) {
         if (opts.stopOnRedirect) {
           try { await res.body?.cancel(); } catch { /* ignore */ }
-          return { url, finalUrl: current, status: res.status, ok: false, headers, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: headers['content-type'] || '' };
+          return { url, finalUrl: current, status: res.status, ok: false, headers, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: headers['content-type'] || '', ua, fetchedAt };
         }
         redirects.push(current);
         current = new URL(headers.location, current).toString();
@@ -101,9 +108,11 @@ export async function fetchDoc(
         ms: Date.now() - started,
         redirects,
         contentType,
+        ua,
+        fetchedAt,
       };
     }
-    return { url, finalUrl: current, status: 508, ok: false, headers: {}, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: '', error: 'Too many redirects' };
+    return { url, finalUrl: current, status: 508, ok: false, headers: {}, body: '', bytes: 0, ms: Date.now() - started, redirects, contentType: '', error: 'Too many redirects', ua, fetchedAt };
   } catch (err) {
     return {
       url,
@@ -117,12 +126,15 @@ export async function fetchDoc(
       redirects,
       contentType: '',
       error: err instanceof Error ? err.message : String(err),
+      ua,
+      fetchedAt,
     };
   }
 }
 
 export async function head(url: string, timeoutMs = 12000, opts: { compressed?: boolean } = {}): Promise<HeadResult> {
   const started = Date.now();
+  const fetchedAt = new Date(started).toISOString();
   const reqHeaders: Record<string, string> = { 'user-agent': UA_CHROME };
   if (opts.compressed) reqHeaders['accept-encoding'] = 'gzip, br, zstd';
   else reqHeaders.range = 'bytes=0-0';
@@ -140,9 +152,12 @@ export async function head(url: string, timeoutMs = 12000, opts: { compressed?: 
       cacheControl: h['cache-control'] || '',
       encoding: h['content-encoding'] || '',
       ms: Date.now() - started,
+      headers: h,
+      ua: UA_CHROME,
+      fetchedAt,
     };
   } catch (err) {
-    return { url, status: 0, contentType: '', contentLength: 0, cacheControl: '', encoding: '', ms: Date.now() - started, error: err instanceof Error ? err.message : String(err) };
+    return { url, status: 0, contentType: '', contentLength: 0, cacheControl: '', encoding: '', ms: Date.now() - started, error: err instanceof Error ? err.message : String(err), headers: {}, ua: UA_CHROME, fetchedAt };
   }
 }
 
