@@ -167,7 +167,7 @@ export function Hero({ sample }: { sample: AuditResult | null }) {
         <div className="meta">
           <span>38 checks</span>
           <span>Under a minute</span>
-          <span>No signup</span>
+          <span>Free to run</span>
         </div>
       </div>
       <div className="evidence">
