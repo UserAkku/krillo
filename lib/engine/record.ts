@@ -57,7 +57,8 @@ export class ArtefactStore {
 
   add(a: Omit<Artefact, 'ref' | 'bodySha256' | 'truncated' | 'fetchRegion' | 'body'> & { body?: string }): string {
     const ref = `a${++this.n}`;
-    const full = a.body ?? '';
+    // Postgres text cannot hold NUL; strip it before hashing so the hash matches what is stored.
+    const full = (a.body ?? '').replace(/\u0000/g, '');
     const body = full.length > MAX_STORED_BODY ? full.slice(0, MAX_STORED_BODY) : full;
     this.items.set(ref, {
       ...a,
