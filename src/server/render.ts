@@ -68,7 +68,6 @@ export function header(active?: string): string {
     <a href="/#faq">FAQ</a>
   </nav>
   <div class="nav-cta">
-    <a class="signin" href="/sample">Sample report</a>
     <a class="btn sm" href="/#audit">Run free audit</a>
   </div>
 </div></div></header>`;
@@ -232,11 +231,11 @@ export function pageHome(sample: AuditResult | null): string {
       </div>
       ${scoreCard(sample)}
       <div class="hero-form">
-        <p class="lede">Krillo finds what your site leaks, in forty seconds.</p>
+        <p class="lede">Krillo finds what your site leaks, in under a minute.</p>
         ${auditForm()}
         <div class="trust-row">
           <span><span class="tick">&#10003;</span>38 checks</span>
-          <span><span class="tick">&#10003;</span>40 seconds</span>
+          <span><span class="tick">&#10003;</span>Under a minute</span>
           <span><span class="tick">&#10003;</span>No signup</span>
         </div>
       </div>
