@@ -456,3 +456,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .sev.high{background:var(--orange);color:var(--ink)}
 .sev.medium{border:1px solid var(--line-2)}
 .sev.low{border:1px solid var(--line)}
+
+/* the report head is dark: its buttons must be light */
+.report-head .btn.ghost{color:var(--paper);border-color:var(--line-inv-2);background:transparent}
+.report-head .btn.ghost:hover{background:rgba(243,237,228,.14)}
+.report-head .email-report-note{color:var(--paper);opacity:.7}
