@@ -40,13 +40,26 @@ export default function SupportPage() {
     setSuccess(false);
 
     try {
-      const res = await fetch("/api/support", {
+      // Web3Forms takes form submissions from the browser on the free plan.
+      const key = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "";
+      if (!key) throw new Error("The form is not connected yet. Email us instead.");
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: key,
+          subject: `Krillo support: ${subject}`,
+          from_name: name,
+          replyto: email,
+          name,
+          email,
+          subject,
+          message,
+          botcheck: false,
+        }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to send message");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error(data?.message || "Failed to send message");
       setSuccess(true);
       setName("");
       setEmail("");
