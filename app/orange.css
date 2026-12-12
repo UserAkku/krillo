@@ -421,3 +421,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .app-shell{min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--sans)}
 .app-shell > main{flex:1}
 .field input{border:0;outline:none;box-shadow:none;background:transparent}
+
+/* no UA or autofill decoration inside the sign-in field */
+.signin input{-webkit-appearance:none;appearance:none;border:0;background:transparent;text-decoration:none;box-shadow:none}
+.signin input::placeholder{text-decoration:none}
+.signin input:-webkit-autofill{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px var(--paper) inset}
