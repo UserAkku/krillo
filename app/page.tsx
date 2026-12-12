@@ -10,7 +10,7 @@ import type { EvidenceReport } from "@/lib/report/load";
 const sample = sampleJson as unknown as EvidenceReport;
 const heroSample = {
   host: sample.audit.host,
-  createdAt: sample.audit.createdAt,
+  createdAtLabel: new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(sample.audit.createdAt)),
   pillars: sample.pillars,
   top: sample.findings.slice(0, 3).map((f) => ({ id: f.id, title: f.title, why: f.why, effortMinutes: f.effortMinutes })),
 };
