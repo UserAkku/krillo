@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { sendEmail } from "@/lib/brevo";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -16,8 +14,6 @@ const schema = z.object({
   company: z.string().max(0).optional(),
 });
 
-const NOTIFY_TO = "akhileshkumaroffical@gmail.com";
-
 const recent = new Map<string, number[]>();
 
 function rateLimited(ip: string): boolean {
@@ -29,10 +25,6 @@ function rateLimited(ip: string): boolean {
     if (!times.some((t) => now - t < 60 * 60 * 1000)) recent.delete(key);
   }
   return hits.length > 5;
-}
-
-function esc(s: string): string {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 }
 
 export async function POST(request: Request) {
@@ -63,35 +55,42 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  const key = process.env.WEB3FORMS_ACCESS_KEY;
+  if (!key) {
+    console.error("lead: WEB3FORMS_ACCESS_KEY is not set");
+    return NextResponse.json({ error: "The form is not connected yet. Email us instead." }, { status: 500 });
+  }
+
   const { name, email, phone, siteUrl } = parsed.data;
 
   try {
-    await prisma.lead.create({
-      data: {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: key,
+        subject: `Krillo lead: ${name}`,
+        from_name: name,
+        replyto: email,
         name,
         email,
         phone,
-        siteUrl: siteUrl && siteUrl.length > 0 ? siteUrl : null,
-        source: "landing",
-      },
+        site: siteUrl || "not given",
+        source: "krillo.tech landing page",
+      }),
     });
+    const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+    if (!res.ok || !data?.success) {
+      console.error("lead: Web3Forms rejected the submission", res.status, data?.message);
+      return NextResponse.json(
+        { error: "Could not send that. Try again, or email us directly." },
+        { status: 502 },
+      );
+    }
   } catch (err) {
-    console.error("lead: could not save", err);
-    return NextResponse.json({ error: "Could not save that. Try again in a minute." }, { status: 500 });
+    console.error("lead: Web3Forms request failed", err);
+    return NextResponse.json({ error: "Could not send that. Try again, or email us directly." }, { status: 502 });
   }
-
-  void sendEmail({
-    to: NOTIFY_TO,
-    subject: `New Krillo lead: ${name}`,
-    htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px">
-      <h2 style="margin:0 0 12px">New lead from the landing page</h2>
-      <p style="margin:4px 0"><b>Name:</b> ${esc(name)}</p>
-      <p style="margin:4px 0"><b>Email:</b> ${esc(email)}</p>
-      <p style="margin:4px 0"><b>Phone:</b> ${esc(phone)}</p>
-      <p style="margin:4px 0"><b>Site:</b> ${esc(siteUrl || "not given")}</p>
-      <p style="margin:4px 0;color:#666">Saved in the Lead table at ${new Date().toISOString()}</p>
-    </div>`,
-  });
 
   return NextResponse.json({ ok: true });
 }
