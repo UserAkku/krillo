@@ -3,26 +3,35 @@ import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getAuditForViewer } from "@/lib/audit-access";
+import { cache } from "react";
+import { PrivateReport } from "@/components/report/PrivateReport";
+import { getAuditAccess } from "@/lib/audit-access";
 import { loadEvidenceReport } from "@/lib/report/load";
 import { EvidenceReport } from "@/components/report/EvidenceReport";
 import { LegacyReport } from "@/components/report/LegacyReport";
 import { reportDate } from "@/lib/report/load";
 
-/**
- * A report is one site's data, not a page for a search result. It stays
- * crawlable so this noindex is actually read, and it is never indexed.
- */
-export const metadata: Metadata = {
-  title: "Audit report",
-  robots: { index: false, follow: false },
-};
+type Props = { params: { id: string } };
 
-export default async function AuditPage({ params }: { params: { id: string } }) {
+const getReport = cache(async (id: string) => {
   const session = await auth();
   const viewerId = session?.user?.id ?? null;
-  const audit = await getAuditForViewer(params.id, viewerId);
-  if (!audit) notFound();
+  return { viewerId, access: await getAuditAccess(id, viewerId) };
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { access } = await getReport(params.id);
+  return {
+    title: access.status === "private" ? { absolute: "Private report" } : "Audit report",
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function AuditPage({ params }: Props) {
+  const { viewerId, access } = await getReport(params.id);
+  if (access.status === "missing") notFound();
+  if (access.status === "private") return <PrivateReport id={params.id} />;
+  const { audit } = access;
 
   // Scans run to completion inside the request that starts them, so a row that
   // is not complete never finished. Say so; never show a progress bar that
