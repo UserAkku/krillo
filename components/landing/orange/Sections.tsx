@@ -39,28 +39,35 @@ export function Sections({ findings }: { findings: ReportFinding[] }) {
     ["search.duplicate-titles", "Three pages shared a title"],
     ["speed.large-html", "The homepage sent 500 KB of HTML"],
   ];
+  // The proof block quotes the saved sample by check id. If the sample no longer
+  // carries both findings, show nothing rather than render a headline without
+  // the evidence under it.
+  const proof = examples.flatMap(([id, title]) => {
+    const finding = findings.find((f) => f.checkId === id);
+    return finding ? [{ id, title, finding }] : [];
+  });
+  const showProof = proof.length === examples.length;
   return (
     <>
+      {showProof ? (
       <section className="proof">
         <div className="wrap">
           <h2>Two findings from one scan</h2>
           <div className="proof-list">
-            {examples.map(([id, title], i) => {
-              const finding = findings.find((f) => f.checkId === id)!;
-              return (
-                <article key={id}>
-                  <h3>
-                    <span>0{i + 1}</span> {title}
-                  </h3>
-                  <code>{finding.check?.evidence[0].excerpt}</code>
-                  <p>{finding.fix[0]}</p>
-                  <Link href={`/sample#f-${id}`}>View evidence ↗</Link>
-                </article>
-              );
-            })}
+            {proof.map(({ id, title, finding }, i) => (
+              <article key={id}>
+                <h3>
+                  <span>0{i + 1}</span> {title}
+                </h3>
+                <code>{finding.check?.evidence[0]?.excerpt}</code>
+                <p>{finding.fix[0]}</p>
+                <Link href={`/sample#f-${id}`}>View evidence ↗</Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
+      ) : null}
       <div className="plan-note">
         <div className="wrap">
           <p>Every check, finding and fix is free. Paid plans let you compare scans over time.</p>

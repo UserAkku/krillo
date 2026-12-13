@@ -26,6 +26,12 @@ test("homepage uses two saved findings, five questions and a permission notice",
   assert.match(html, /\d{3,} bytes/);
   assert.doesNotMatch(html, /npm ci|trust.no-csp/);
 });
+test("homepage shows the proof block only when both saved findings are present", () => {
+  const incomplete = report.findings.filter((f) => f.checkId !== "search.duplicate-titles");
+  const heading = /Two findings from one scan/;
+  assert.doesNotMatch(renderToStaticMarkup(<Sections findings={incomplete} />), heading);
+  assert.match(renderToStaticMarkup(<Sections findings={report.findings} />), heading);
+});
 test("Start here links to the first three complete findings without removing any", () => {
   const html = renderToStaticMarkup(
     <EvidenceReport report={report} mode="sample" viewerId={null} />,
