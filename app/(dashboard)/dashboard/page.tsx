@@ -1,3 +1,4 @@
+import { reportDate } from "@/lib/report/load";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -63,6 +64,7 @@ export default async function DashboardPage() {
     stalled: isStalled(a),
     displayStatus: displayStatus(a),
     techStack: a.techStack as Record<string, string> | null,
+    scanned: reportDate((a.status === "complete" ? a.createdAt : a.jobStartedAt ?? a.createdAt).toISOString()),
     createdAt: a.createdAt.toISOString(),
     jobCompletedAt: a.jobCompletedAt?.toISOString() ?? null,
     issueCount: a._count?.issues ?? 0,

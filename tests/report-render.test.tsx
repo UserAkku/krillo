@@ -119,3 +119,16 @@ test('live reports require artefact references even when excerpts exist', () => 
   assert.doesNotMatch(page, /class="r-finding"|class="r-check (pass|fail|warn)"/);
   assert.match(page, /No stored evidence/);
 });
+
+test('only owners can open report actions, and the confirmation identifies the scan and evidence', () => {
+  const report = structuredClone(snaps['shop.test']);
+  report.audit.userId = 'owner';
+  const render = (viewerId: string | null) => renderToStaticMarkup(<EvidenceReport report={report} viewerId={viewerId} />);
+  const owner = render('owner');
+  assert.match(owner, /aria-label="Report actions"/);
+  assert.match(owner, /Delete the report for shop\.test scanned \d+ [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} IST\?/);
+  assert.match(owner, /permanently deletes the stored evidence/);
+  for (const page of [render(null), render('other'), html['shop.test']]) {
+    assert.doesNotMatch(page, /Report actions|Delete report/);
+  }
+});

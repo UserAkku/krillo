@@ -1,3 +1,4 @@
+import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -21,6 +22,7 @@ export default async function AuditPage({ params }: { params: { id: string } }) 
       <div className="report r2">
         <section className="report-head">
           <div className="wrap">
+            {viewerId && viewerId === audit.userId && <DeleteReport id={audit.id} host={audit.hostname} scanned={reportDate((audit.jobStartedAt ?? audit.createdAt).toISOString())} />}
             <p className="lbl">Audit report</p>
             <h1 className="r-host">{audit.hostname}</h1>
             <p className="r-headline">This scan did not finish, so there is no report.</p>
