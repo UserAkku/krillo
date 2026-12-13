@@ -37,13 +37,14 @@ export interface PsiMetrics {
   si?: number;
   perfScore?: number;
   source: 'field' | 'lab';
-  sampleSize?: number;
   error?: string;
 }
 
 export interface SiteFacts {
   pagesFound: number;
   pagesCrawled: number;
+  pagesUnread: number;
+  unreadPaths: string[];
   assetsScanned: number;
   totalWeight: number;
   title: string;

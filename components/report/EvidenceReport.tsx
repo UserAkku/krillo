@@ -217,7 +217,8 @@ function FindingCard({ f, n, auditId }: { f: ReportFinding; n: number; auditId: 
 
 export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Report; viewerId: string | null; mode?: "live" | "sample" }) {
   const sample = mode === "sample";
-  const { audit } = report;
+  const { audit, facts } = report;
+  const requested = facts ? facts.pagesCrawled + facts.pagesUnread : 0;
   const { checks, pillars, findings, headline } = presentReport(report, sample);
   const measured = pillars.reduce((s, p) => s + p.measured, 0);
   const allPassed = measured > 0 && pillars.every(p => p.passed === p.measured);
@@ -249,6 +250,11 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
                 ? `${measured} of ${total} checks could be measured, and every one passed.`
                 : `${measured} of ${total} checks could be measured. ${findings.length} finding${findings.length === 1 ? "" : "s"}, each with the response it came from.`}
           </p>
+          {facts && facts.pagesUnread > 0 && (
+            <p className="r-summary">
+              {`Of ${requested} ${requested === 1 ? "page" : "pages"} requested, ${facts.pagesCrawled} ${facts.pagesCrawled === 1 ? "was" : "were"} read and ${facts.pagesUnread} could not be read.`}
+            </p>
+          )}
           {sample ? (
             <div className="r-head-actions">
               <Link className="btn on-ink" href="/#audit">Run this on your site</Link>

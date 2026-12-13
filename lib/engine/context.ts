@@ -56,6 +56,7 @@ export interface Ctx {
   host: string;
   home: Page;
   pages: Page[];
+  unreadPaths: string[];
   robots: RobotsInfo;
   sitemap: SitemapInfo;
   assets: Asset[];
@@ -243,7 +244,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   const robotsParsed = parseRobots(robotsRes.ok ? robotsRes.body : '');
   const robots: RobotsInfo = {
     artefact: recordFetch(store, 'robots_txt', robotsRes),
-    found: robotsRes.ok && robotsRes.body.trim().length > 0,
+    found: robotsParsed.groups.length > 0 || robotsParsed.sitemaps.length > 0,
     status: robotsRes.status,
     text: robotsRes.body,
     groups: robotsParsed.groups,
@@ -415,6 +416,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     host: finalHost,
     home,
     pages,
+    unreadPaths: [home, ...pageResults].filter(p => !p.ok || !p.htmlBytes).map(p => new URL(p.url).pathname),
     robots,
     sitemap,
     assets: assetHeads,

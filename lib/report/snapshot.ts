@@ -54,6 +54,7 @@ export function toReportSnapshot(result: AuditResult, id = 'sample'): EvidenceRe
     .sort((a, b) => order[a.severity] - order[b.severity] || a.checkId.localeCompare(b.checkId));
   return {
     kind: 'evidence',
+    facts: result.facts,
     audit: { id, host: result.host, url: result.finalUrl, createdAt: result.createdAt, isPublic: true, userId: null },
     engineVersion: result.engineVersion,
     headline: result.headline,

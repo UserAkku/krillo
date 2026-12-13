@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { CATALOG_BY_ID, type CatalogEntry } from '@/lib/engine/catalog';
 import { summarisePillars, type PillarSummary } from '@/lib/engine/pillar';
-import type { CodeFix, Severity } from '@/lib/engine/types';
+import type { CodeFix, Severity, SiteFacts } from '@/lib/engine/types';
 
 /**
  * Everything the report renders, read from the evidence tables. Nothing here is
@@ -51,6 +51,7 @@ export interface ReportFinding {
 export interface EvidenceReport {
   kind: 'evidence';
   audit: { id: string; host: string; url: string; createdAt: string; isPublic: boolean; userId: string | null };
+  facts?: Pick<SiteFacts, 'pagesCrawled' | 'pagesUnread' | 'unreadPaths'>;
   engineVersion: string;
   headline: string;
   verdict: string;
@@ -134,9 +135,10 @@ export async function loadEvidenceReport(auditId: string): Promise<EvidenceRepor
   // The engine's own order is not stored, so sort by a rule that never changes: severity, then check id.
   findings.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.checkId.localeCompare(b.checkId));
 
-  const summary = (audit.summary ?? {}) as { headline?: string; verdict?: string; fetchRegion?: string; durationMs?: number };
+  const summary = (audit.summary ?? {}) as { facts?: EvidenceReport['facts']; headline?: string; verdict?: string; fetchRegion?: string; durationMs?: number };
   return {
     kind: 'evidence',
+    facts: summary.facts,
     audit: { id: audit.id, host: audit.hostname, url: audit.url, createdAt: audit.createdAt.toISOString(), isPublic: audit.isPublic, userId: audit.userId },
     engineVersion: audit.engineVersion,
     headline: summary.headline ?? '',
