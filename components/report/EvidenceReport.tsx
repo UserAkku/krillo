@@ -99,7 +99,7 @@ function PillarBlock({ p, checks, auditId }: { p: PillarSummary; checks: Present
   const mine = checks.filter((c) => c.pillar === p.pillar);
   const order: Record<string, number> = { fail: 0, warn: 1, pass: 2, info: 3, not_measured: 4, error: 5, not_applicable: 6 };
   mine.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.checkId.localeCompare(b.checkId));
-  const reasons = groupReasons(p.unmeasured);
+  const gaps = p.unmeasured.length - p.notApplicable;
   return (
     <div className={`r-pillar ${p.state}`} id={`pillar-${p.pillar}`}>
       <div className="r-pillar-head">
@@ -114,17 +114,18 @@ function PillarBlock({ p, checks, auditId }: { p: PillarSummary; checks: Present
         {p.state === "measured" && <Tally p={p} />}
         <span className="r-pillar-line">
           {p.state === "measured"
-            ? `${p.failed + p.warned} to fix${p.unmeasured.length ? `, ${p.unmeasured.length} not measured` : ""}${p.notApplicable ? `, ${p.notApplicable} did not apply` : ""}`
+            ? `${p.failed + p.warned} to fix${gaps ? `, ${gaps} not measured` : ""}${p.notApplicable ? `, ${p.notApplicable} did not apply` : ""}`
             : pillarLine(p)}
         </span>
       </div>
-      {p.state === "not_measured" && reasons.length > 0 && (
+      {p.unmeasured.length > 0 && (
         <div className="r-reasons">
           <p className="lbl">Why there is no result</p>
           <ul>
-            {reasons.map((r) => (
-              <li key={r.reason}>
-                {r.reason} <span className="r-reason-n">({r.checks.length} check{r.checks.length === 1 ? "" : "s"})</span>
+            {p.unmeasured.map((r) => (
+              <li key={r.checkId}>
+                <strong>{mine.find(c => c.checkId === r.checkId)?.catalog?.title ?? r.checkId}</strong>
+                {" — "}{r.status === "not_applicable" ? "Does not apply to this site" : r.status === "info" ? "Informational" : "Could not be measured"}. {r.reason}
               </li>
             ))}
           </ul>

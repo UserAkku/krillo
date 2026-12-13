@@ -156,3 +156,21 @@ test('an unreadable pass reduces the pillar and header counts and replaces the s
   assert.ok(!page.includes(report.headline));
   assert.match(page, /A stored measurement could not be re-read\./);
 });
+
+test('pillar reasons account for every remaining row without counting inapplicable checks twice', () => {
+  const report = structuredClone(snaps['shop.test']);
+  const gap = report.checks.find(c => c.checkId === 'speed.weak-cache')!;
+  gap.status = 'not_measured';
+  gap.reason = 'No response from the asset server.';
+  const page = renderToStaticMarkup(<EvidenceReport report={report} mode="sample" viewerId={null} />);
+  const summary = visibleText(page.split('id="pillar-speed">')[1].split('<details')[0]).replace(/\s+/g, ' ');
+  assert.match(summary, /1 not measured, 2 did not apply/);
+  assert.match(summary, /Could not be measured\. No response from the asset server\./);
+  assert.match(summary, /Does not apply to this site\. The homepage has 1 img tag/);
+  for (const snapshot of Object.values(snaps)) {
+    for (const p of snapshot.pillars) {
+      assert.equal(p.measured + p.unmeasured.length, p.total);
+      assert.equal(p.unmeasured.filter(r => r.status === 'not_applicable').length, p.notApplicable);
+    }
+  }
+});
