@@ -2909,24 +2909,48 @@
      "artefactId": null,
      "kind": "dns_json",
      "source": "https://dns.google/resolve?name=nodejs.org&type=TXT",
-     "status": 0,
-     "excerpt": "GET https://dns.google/resolve?name=nodejs.org&type=TXT -> no response (fetch failed)",
+     "status": 200,
+     "excerpt": "GET https://dns.google/resolve?name=nodejs.org&type=TXT -> HTTP 200, 377 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:22.242Z"
+     "capturedAt": "2026-12-13T17:03:04.835Z"
     },
     {
      "id": "sample-c52-e1",
      "artefactId": null,
      "kind": "dns_json",
      "source": "https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT",
-     "status": 0,
-     "excerpt": "GET https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT -> no response (fetch failed)",
+     "status": 200,
+     "excerpt": "GET https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT -> HTTP 200, 394 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:22.250Z"
+     "capturedAt": "2026-12-13T17:03:04.926Z"
+    },
+    {
+     "id": "sample-c52-e2",
+     "artefactId": null,
+     "kind": "dns_json",
+     "source": "https://dns.google/resolve?name=nodejs.org&type=TXT",
+     "status": 200,
+     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"google-site-verification=v0MKccGKHVIlJbu0s9K45qnPGB7EBWnKzjpsd010r4E\"},{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=spf1 include:aspmx.googlemail.com -all\"}],\"Comment\":\"Response from 172.64.32.195.\"}",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-13T17:03:04.835Z"
+    },
+    {
+     "id": "sample-c52-e3",
+     "artefactId": null,
+     "kind": "dns_json",
+     "source": "https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT",
+     "status": 200,
+     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=DMARC1; p=reject; rua=mailto:8034befc5d5d4365b2c2b7788459754b@dmarc-reports.cloudflare.net,mailto:build@iojs.org; ruf=mailto:build@iojs.org; sp=reject; ri=86400\"}],\"Comment\":\"Response from 108.162.192.195.\"}",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-13T17:03:04.926Z"
     }
    ]
   }
