@@ -63,7 +63,7 @@ export function summarisePillar(pillar: Pillar, rows: PillarRow[]): PillarSummar
     notApplicable: count('not_applicable'),
     unmeasured: mine
       .filter((r) => !MEASURED_STATUSES.has(r.status))
-      .map((r) => ({ checkId: r.checkId, status: r.status, reason: r.reason || 'No reason was recorded.' })),
+      .map((r) => ({ checkId: r.checkId, status: r.status, reason: r.reason ?? '' })),
   };
 }
 
