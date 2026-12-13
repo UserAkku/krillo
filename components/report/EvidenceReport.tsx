@@ -122,12 +122,18 @@ function PillarBlock({ p, checks, auditId }: { p: PillarSummary; checks: Present
         <div className="r-reasons">
           <p className="lbl">Why there is no result</p>
           <ul>
-            {p.unmeasured.map((r) => (
-              <li key={r.checkId}>
-                <strong>{mine.find(c => c.checkId === r.checkId)?.catalog?.title ?? r.checkId}</strong>
-                {" — "}{r.status === "not_applicable" ? "Does not apply to this site" : r.status === "info" ? "Informational" : "Could not be measured"}. {r.reason}
-              </li>
-            ))}
+            {p.unmeasured.map((r) => {
+              const check = mine.find(c => c.checkId === r.checkId);
+              const detail = r.status === "info"
+                ? check?.measurement
+                : ((r.status === "not_applicable" ? "Does not apply to this site" : "Could not be measured") + ". " + r.reason).trim();
+              return (
+                <li key={r.checkId}>
+                  <strong>{check?.catalog?.title ?? r.checkId}</strong>
+                  {detail && ` — ${detail}`}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -315,9 +321,9 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
               </p>
             </div>
             <ul className="r-nm">
-              {groupReasons(notMeasured.map((c) => ({ checkId: c.checkId, status: c.status, reason: c.reason ?? "No reason was recorded." }))).map((g) => (
+              {groupReasons(notMeasured.map((c) => ({ checkId: c.checkId, status: c.status, reason: c.reason ?? "" }))).map((g) => (
                 <li key={g.reason}>
-                  <p>{g.reason}</p>
+                  {g.reason && <p>{g.reason}</p>}
                   <p className="r-nm-checks">
                     {g.checks.map((id) => (
                       <Link key={id} href={`/checks#${id}`}>

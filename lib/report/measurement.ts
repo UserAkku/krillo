@@ -104,6 +104,7 @@ export function presentCheck(c: ReportCheck, sample: boolean) {
   const backed = c.evidence.some(e => (sample || e.artefactId) && e.excerpt.trim());
   const measurement = backed && formats[c.checkId]?.(c.value);
   if (measurement) return { ...c, measurement };
+  if (c.status === 'info') return { ...c, measurement: '' };
   const reason = backed ? 'The saved measurement could not be read.' : 'No stored evidence for this check.';
   return { ...c, status: 'not_measured', reason, measurement: reason };
 }

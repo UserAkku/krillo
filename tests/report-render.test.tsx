@@ -46,6 +46,22 @@ describe('the rendered report', () => {
     });
   }
 
+  test('informational reasons show the check title and its available measurement', () => {
+    const report = structuredClone(snaps['shop.test']);
+    const check = report.checks.find(c => c.checkId === 'speed.no-field-data')!;
+    check.status = 'info';
+    check.reason = null;
+    check.value = { source: 'lab' };
+    const render = () => renderToStaticMarkup(<EvidenceReport report={report} mode="sample" viewerId={null} />);
+    const page = render();
+    const title = check.catalog!.title.replaceAll("'", '&#x27;');
+    assert.ok(page.includes(`<li><strong>${title}</strong> — Lab test · single run</li>`));
+    assert.doesNotMatch(page, /No reason was recorded/);
+
+    check.value = null;
+    assert.ok(render().includes(`<li><strong>${title}</strong></li>`));
+  });
+
   test('every finding renders with its measured value and at least one piece of evidence', () => {
     const cards = html['shop.test'].split('<article class="r-finding"').slice(1);
     assert.equal(cards.length, snaps['shop.test'].findings.length, 'a finding did not render');
