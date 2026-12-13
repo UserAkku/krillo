@@ -2,6 +2,7 @@ import { Hero } from "@/components/landing/orange/Hero";
 import { ExampleReport, Sections, questions } from "@/components/landing/orange/Sections";
 import "@/components/landing/orange/landing.css";
 import sampleJson from "@/lib/engine/sample.json";
+import { CATALOG } from "@/lib/engine/catalog";
 import type { EvidenceReport } from "@/lib/report/load";
 import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/site";
@@ -33,7 +34,7 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <Hero>
+      <Hero checkCount={CATALOG.length}>
         <ExampleReport />
       </Hero>
       <Sections findings={sample.findings} />

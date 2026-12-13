@@ -15,7 +15,9 @@ export type ArtefactKind =
   | 'llms_txt'
   | 'asset_head'
   | 'probe'
-  | 'psi_json';
+  | 'psi_json'
+  | 'dns_json'
+  | 'feed';
 
 export interface Artefact {
   ref: string;

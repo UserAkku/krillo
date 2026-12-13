@@ -2,6 +2,7 @@ import { fetchDoc, head, mapLimit, normalizeInput, type FetchResult, type HeadRe
 import { parseHtml, resolveUrl, sameHost, words, type ParsedHtml } from './html';
 import { parseRobots, parseSitemapXml, AI_AGENTS, type RobotsInfo, type SitemapInfo } from './files';
 import { runPsi } from './psi';
+import { lookupTxt, type DnsAnswer } from './dns';
 import { ArtefactStore, type ArtefactKind } from './record';
 import type { PsiMetrics } from './types';
 
@@ -72,6 +73,10 @@ export interface Ctx {
   psiArtefact: string;
   psiMs: number;
   tech: string[];
+  /** DNS TXT answers for the apex domain and its DMARC record, stored like any other response. */
+  dns: { spf: DnsAnswer; dmarc: DnsAnswer };
+  /** A published product feed, when the platform exposes one. */
+  feed: { found: boolean; url: string; status: number; artefact: string; body: string };
 }
 
 const GPTBOT_UA = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot';
@@ -258,6 +263,24 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
   };
   const httpArtefact = recordFetch(store, 'probe', httpRes);
 
+  onProgress('Reading the DNS records for your domain', 22);
+  const [spfAnswer, dmarcAnswer] = await Promise.all([
+    lookupTxt(finalHost, store),
+    lookupTxt('_dmarc.' + finalHost, store),
+  ]);
+  const dns = { spf: spfAnswer, dmarc: dmarcAnswer };
+
+  // A machine-readable product feed is the cheapest honest source of what a store
+  // sells and what it charges: the platform publishes it, so nothing is inferred.
+  const feedRes = await fetchDoc(finalOrigin + '/products.json', { timeoutMs: 10000, maxBytes: 1_500_000 });
+  const feed = {
+    found: feedRes.ok && /json/i.test(feedRes.contentType || '') && feedRes.body.trim().length > 2,
+    url: finalOrigin + '/products.json',
+    status: feedRes.status,
+    artefact: recordFetch(store, 'feed', feedRes),
+    body: feedRes.ok ? feedRes.body : '',
+  };
+
   onProgress('Checking how AI crawlers are treated', 26);
   const [gptProbe, claudeProbe] = await Promise.all([
     fetchDoc(finalOrigin + '/', { ua: GPTBOT_UA, timeoutMs: 15000, maxBytes: 400000 }),
@@ -431,5 +454,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     psiArtefact,
     psiMs: psiRun?.ms ?? 0,
     tech,
+    dns,
+    feed,
   };
 }

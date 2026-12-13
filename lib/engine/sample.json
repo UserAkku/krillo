@@ -1,18 +1,46 @@
 {
  "kind": "evidence",
+ "facts": {
+  "pagesFound": 1690,
+  "pagesCrawled": 5,
+  "pagesUnread": 5,
+  "unreadPaths": [
+   "/en/blog/release/v010.13",
+   "/en/blog/release/v1015.2",
+   "/en/blog/release/v1613.1",
+   "/en/blog/release/v228.0",
+   "/en/blog/release/v66.0"
+  ],
+  "assetsScanned": 24,
+  "totalWeight": 545993,
+  "title": "Node.js — Run JavaScript Everywhere",
+  "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+  "tech": [
+   "Next.js",
+   "Cloudflare",
+   "Vercel"
+  ],
+  "psi": {
+   "source": "lab",
+   "error": "no-api-key"
+  },
+  "robotsFound": true,
+  "sitemapFound": true,
+  "https": true
+ },
  "audit": {
   "id": "sample",
   "host": "nodejs.org",
   "url": "https://nodejs.org/en",
-  "createdAt": "2026-12-12T18:29:43.049Z",
+  "createdAt": "2026-12-13T17:17:21.349Z",
   "isPublic": true,
   "userId": null
  },
  "engineVersion": "2026.12.1",
  "headline": "10 problems found, none critical.",
- "verdict": "40 of 52 checks could be measured on this scan. The first thing to fix is 1 title is shared by several pages.",
+ "verdict": "40 of 53 checks could be measured on this scan. The first thing to fix is 1 title is shared by several pages.",
  "fetchRegion": "local",
- "durationMs": 1390,
+ "durationMs": 5266,
  "pillars": [
   {
    "pillar": "ai",
@@ -24,7 +52,13 @@
    "warned": 2,
    "failed": 1,
    "notApplicable": 1,
-   "unmeasured": []
+   "unmeasured": [
+    {
+     "checkId": "ai.schema-no-sameas",
+     "status": "not_applicable",
+     "reason": "No Organization structured data was found, so there is no sameAs property to check."
+    }
+   ]
   },
   {
    "pillar": "search",
@@ -47,7 +81,7 @@
    "passed": 4,
    "warned": 2,
    "failed": 0,
-   "notApplicable": 5,
+   "notApplicable": 4,
    "unmeasured": [
     {
      "checkId": "speed.lcp-poor",
@@ -70,6 +104,31 @@
      "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
     },
     {
+     "checkId": "speed.heavy-images",
+     "status": "not_applicable",
+     "reason": "The homepage HTML references no images."
+    },
+    {
+     "checkId": "speed.legacy-image-format",
+     "status": "not_applicable",
+     "reason": "The homepage HTML references no images."
+    },
+    {
+     "checkId": "speed.no-compression",
+     "status": "not_measured",
+     "reason": "No fetched script or stylesheet exceeded the 2 KB threshold for checking compression."
+    },
+    {
+     "checkId": "speed.images-no-dimensions",
+     "status": "not_applicable",
+     "reason": "The homepage HTML has no img tags."
+    },
+    {
+     "checkId": "speed.no-lazy-loading",
+     "status": "not_applicable",
+     "reason": "The homepage has 0 img tags; lazy loading matters from about six."
+    },
+    {
      "checkId": "speed.no-field-data",
      "status": "not_measured",
      "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site."
@@ -80,13 +139,24 @@
    "pillar": "trust",
    "label": "Trust",
    "state": "measured",
-   "total": 10,
+   "total": 11,
    "measured": 9,
    "passed": 5,
    "warned": 4,
    "failed": 0,
    "notApplicable": 1,
-   "unmeasured": []
+   "unmeasured": [
+    {
+     "checkId": "trust.cookie-flags",
+     "status": "not_applicable",
+     "reason": "The homepage response set no cookies."
+    },
+    {
+     "checkId": "trust.email-auth",
+     "status": "not_measured",
+     "reason": "The DNS TXT lookups for nodejs.org did not return a usable answer (fetch failed), so email authentication could not be read. Nothing here is a finding about your domain."
+    }
+   ]
   }
  ],
  "checks": [
@@ -100,7 +170,7 @@
     "robotsFound": true,
     "blocksAll": false
    },
-   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "measuredAt": "2026-12-13T17:17:26.453Z",
    "catalog": {
     "id": "ai.robots-blocks-all",
     "version": 1,
@@ -122,7 +192,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     },
     {
      "id": "sample-c0-e1",
@@ -134,7 +204,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     }
    ]
   },
@@ -148,7 +218,7 @@
     "robotsFound": true,
     "blocked": []
    },
-   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "measuredAt": "2026-12-13T17:17:26.454Z",
    "catalog": {
     "id": "ai.robots-blocks-ai-bots",
     "version": 1,
@@ -170,7 +240,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     },
     {
      "id": "sample-c1-e1",
@@ -182,7 +252,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     },
     {
      "id": "sample-c1-e2",
@@ -194,7 +264,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     }
    ]
   },
@@ -205,21 +275,21 @@
    "status": "pass",
    "reason": null,
    "value": {
-    "browserBytes": 512483,
+    "browserBytes": 512513,
     "probes": [
      {
       "agent": "GPTBot",
       "status": 200,
-      "bytes": 512483
+      "bytes": 512513
      },
      {
       "agent": "ClaudeBot",
       "status": 200,
-      "bytes": 512483
+      "bytes": 512513
      }
     ]
    },
-   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "measuredAt": "2026-12-13T17:17:26.454Z",
    "catalog": {
     "id": "ai.firewall-blocks-ai",
     "version": 1,
@@ -237,11 +307,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512513 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c2-e1",
@@ -249,11 +319,11 @@
      "kind": "probe",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ as GPTBot -> HTTP 200, 512483 bytes",
+     "excerpt": "GET https://nodejs.org/ as GPTBot -> HTTP 200, 512513 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.315Z"
+     "capturedAt": "2026-12-13T17:17:22.487Z"
     },
     {
      "id": "sample-c2-e2",
@@ -261,11 +331,11 @@
      "kind": "probe",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ as ClaudeBot -> HTTP 200, 512483 bytes",
+     "excerpt": "GET https://nodejs.org/ as ClaudeBot -> HTTP 200, 512513 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.315Z"
+     "capturedAt": "2026-12-13T17:17:22.489Z"
     }
    ]
   },
@@ -279,7 +349,7 @@
     "words": 425,
     "scripts": 31
    },
-   "measuredAt": "2026-12-12T18:29:44.417Z",
+   "measuredAt": "2026-12-13T17:17:26.462Z",
    "catalog": {
     "id": "ai.content-not-in-html",
     "version": 1,
@@ -297,11 +367,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "425 words of visible text in 512483 bytes of HTML, with 31 script tags",
+     "excerpt": "425 words of visible text in 512513 bytes of HTML, with 31 script tags",
      "locator": {
       "derived": "visible words in the served HTML, scripts and styles removed"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c3-e1",
@@ -313,7 +383,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -326,7 +396,7 @@
    "value": {
     "types": []
    },
-   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "measuredAt": "2026-12-13T17:17:26.463Z",
    "catalog": {
     "id": "ai.no-organization-schema",
     "version": 1,
@@ -348,7 +418,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c4-e1",
@@ -360,7 +430,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/download/alpha"
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c4-e2",
@@ -372,7 +442,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/npm"
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c4-e3",
@@ -384,7 +454,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c4-e4",
@@ -396,7 +466,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -407,7 +477,7 @@
    "status": "not_applicable",
    "reason": "No Organization structured data was found, so there is no sameAs property to check.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "measuredAt": "2026-12-13T17:17:26.463Z",
    "catalog": {
     "id": "ai.schema-no-sameas",
     "version": 1,
@@ -429,7 +499,7 @@
    "value": {
     "types": []
    },
-   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "measuredAt": "2026-12-13T17:17:26.464Z",
    "catalog": {
     "id": "ai.no-content-schema",
     "version": 1,
@@ -451,7 +521,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c6-e1",
@@ -463,7 +533,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/download/alpha"
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c6-e2",
@@ -475,7 +545,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/npm"
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c6-e3",
@@ -487,7 +557,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c6-e4",
@@ -499,7 +569,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -513,7 +583,7 @@
     "averageWords": 278,
     "pages": 5
    },
-   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "measuredAt": "2026-12-13T17:17:26.468Z",
    "catalog": {
     "id": "ai.thin-content",
     "version": 1,
@@ -535,7 +605,7 @@
      "locator": {
       "derived": "visible words in /en"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c7-e1",
@@ -547,7 +617,7 @@
      "locator": {
       "derived": "visible words in /en/download/alpha"
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c7-e2",
@@ -559,7 +629,7 @@
      "locator": {
       "derived": "visible words in /en/blog/npm"
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c7-e3",
@@ -571,7 +641,7 @@
      "locator": {
       "derived": "visible words in /en/blog/all/page/181"
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c7-e4",
@@ -583,7 +653,7 @@
      "locator": {
       "derived": "visible words in /en/blog/year-2022/page/9"
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -597,7 +667,7 @@
     "found": true,
     "bytes": 15010
    },
-   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "measuredAt": "2026-12-13T17:17:26.469Z",
    "catalog": {
     "id": "ai.no-llms-txt",
     "version": 1,
@@ -619,7 +689,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.252Z"
+     "capturedAt": "2026-12-13T17:17:21.906Z"
     },
     {
      "id": "sample-c8-e1",
@@ -631,7 +701,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.252Z"
+     "capturedAt": "2026-12-13T17:17:21.906Z"
     }
    ]
   },
@@ -645,7 +715,7 @@
     "noindex": [],
     "pages": 5
    },
-   "measuredAt": "2026-12-12T18:29:44.418Z",
+   "measuredAt": "2026-12-13T17:17:26.470Z",
    "catalog": {
     "id": "ai.noindex-pages",
     "version": 1,
@@ -667,7 +737,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c9-e1",
@@ -679,7 +749,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c9-e2",
@@ -691,7 +761,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c9-e3",
@@ -703,7 +773,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c9-e4",
@@ -715,7 +785,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -729,7 +799,7 @@
     "pages": 5,
     "missing": []
    },
-   "measuredAt": "2026-12-12T18:29:44.421Z",
+   "measuredAt": "2026-12-13T17:17:26.493Z",
    "catalog": {
     "id": "search.missing-title",
     "version": 1,
@@ -751,7 +821,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c10-e1",
@@ -763,7 +833,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c10-e2",
@@ -775,7 +845,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c10-e3",
@@ -787,7 +857,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c10-e4",
@@ -799,7 +869,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -833,7 +903,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-12T18:29:44.423Z",
+   "measuredAt": "2026-12-13T17:17:26.535Z",
    "catalog": {
     "id": "search.title-too-long",
     "version": 1,
@@ -855,7 +925,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c11-e1",
@@ -867,7 +937,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c11-e2",
@@ -879,7 +949,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c11-e3",
@@ -891,7 +961,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c11-e4",
@@ -903,7 +973,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -926,7 +996,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-12T18:29:44.425Z",
+   "measuredAt": "2026-12-13T17:17:26.549Z",
    "catalog": {
     "id": "search.duplicate-titles",
     "version": 1,
@@ -948,7 +1018,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c12-e1",
@@ -960,7 +1030,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c12-e2",
@@ -972,7 +1042,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -986,7 +1056,7 @@
     "pages": 5,
     "missing": []
    },
-   "measuredAt": "2026-12-12T18:29:44.425Z",
+   "measuredAt": "2026-12-13T17:17:26.550Z",
    "catalog": {
     "id": "search.missing-description",
     "version": 1,
@@ -1008,7 +1078,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c13-e1",
@@ -1020,7 +1090,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c13-e2",
@@ -1032,7 +1102,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c13-e3",
@@ -1044,7 +1114,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c13-e4",
@@ -1056,7 +1126,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -1070,7 +1140,7 @@
     "pages": 5,
     "missing": []
    },
-   "measuredAt": "2026-12-12T18:29:44.425Z",
+   "measuredAt": "2026-12-13T17:17:26.550Z",
    "catalog": {
     "id": "search.missing-canonical",
     "version": 1,
@@ -1092,7 +1162,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c14-e1",
@@ -1104,7 +1174,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c14-e2",
@@ -1116,7 +1186,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c14-e3",
@@ -1128,7 +1198,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c14-e4",
@@ -1140,7 +1210,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -1174,7 +1244,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "measuredAt": "2026-12-13T17:17:26.568Z",
    "catalog": {
     "id": "search.h1-problem",
     "version": 1,
@@ -1196,7 +1266,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c15-e1",
@@ -1208,7 +1278,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c15-e2",
@@ -1220,7 +1290,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c15-e3",
@@ -1232,7 +1302,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c15-e4",
@@ -1244,7 +1314,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     }
    ]
   },
@@ -1257,7 +1327,7 @@
    "value": {
     "found": true
    },
-   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "measuredAt": "2026-12-13T17:17:26.569Z",
    "catalog": {
     "id": "search.no-robots",
     "version": 1,
@@ -1279,7 +1349,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     },
     {
      "id": "sample-c16-e1",
@@ -1291,7 +1361,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.251Z"
+     "capturedAt": "2026-12-13T17:17:21.903Z"
     }
    ]
   },
@@ -1306,7 +1376,7 @@
     "url": "https://nodejs.org/sitemap.xml",
     "urls": 1690
    },
-   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "measuredAt": "2026-12-13T17:17:26.569Z",
    "catalog": {
     "id": "search.no-sitemap",
     "version": 1,
@@ -1328,7 +1398,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.497Z"
+     "capturedAt": "2026-12-13T17:17:22.963Z"
     },
     {
      "id": "sample-c17-e1",
@@ -1340,7 +1410,7 @@
      "locator": {
       "line": 4
      },
-     "capturedAt": "2026-12-12T18:29:43.497Z"
+     "capturedAt": "2026-12-13T17:17:22.963Z"
     }
    ]
   },
@@ -1353,7 +1423,7 @@
    "value": {
     "urls": 1690
    },
-   "measuredAt": "2026-12-12T18:29:44.428Z",
+   "measuredAt": "2026-12-13T17:17:26.569Z",
    "catalog": {
     "id": "search.empty-sitemap",
     "version": 1,
@@ -1375,7 +1445,7 @@
      "locator": {
       "derived": "loc entries in the sitemap"
      },
-     "capturedAt": "2026-12-12T18:29:43.497Z"
+     "capturedAt": "2026-12-13T17:17:22.963Z"
     },
     {
      "id": "sample-c18-e1",
@@ -1387,7 +1457,7 @@
      "locator": {
       "line": 4
      },
-     "capturedAt": "2026-12-12T18:29:43.497Z"
+     "capturedAt": "2026-12-13T17:17:22.963Z"
     }
    ]
   },
@@ -1400,7 +1470,7 @@
    "value": {
     "internalLinks": 11
    },
-   "measuredAt": "2026-12-12T18:29:44.433Z",
+   "measuredAt": "2026-12-13T17:17:26.578Z",
    "catalog": {
     "id": "search.few-internal-links",
     "version": 1,
@@ -1422,7 +1492,7 @@
      "locator": {
       "derived": "distinct same-host anchor hrefs in the homepage HTML"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c19-e1",
@@ -1434,7 +1504,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c19-e2",
@@ -1446,7 +1516,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c19-e3",
@@ -1458,7 +1528,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -1473,7 +1543,7 @@
     "noResponse": 0,
     "broken": []
    },
-   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "measuredAt": "2026-12-13T17:17:26.578Z",
    "catalog": {
     "id": "search.broken-links",
     "version": 1,
@@ -1491,23 +1561,23 @@
      "kind": "http_response",
      "source": "https://nodejs.org/en",
      "status": 206,
-     "excerpt": "GET https://nodejs.org/en -> HTTP 206, 512483 bytes",
+     "excerpt": "GET https://nodejs.org/en -> HTTP 206, 512513 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.231Z"
+     "capturedAt": "2026-12-13T17:17:25.782Z"
     },
     {
      "id": "sample-c20-e1",
      "artefactId": null,
      "kind": "http_response",
      "source": "https://nodejs.org/learn",
-     "status": 206,
-     "excerpt": "GET https://nodejs.org/learn -> HTTP 206, 64967 bytes",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/learn -> HTTP 200, 0 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.232Z"
+     "capturedAt": "2026-12-13T17:17:25.784Z"
     },
     {
      "id": "sample-c20-e2",
@@ -1519,7 +1589,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.232Z"
+     "capturedAt": "2026-12-13T17:17:25.785Z"
     },
     {
      "id": "sample-c20-e3",
@@ -1527,11 +1597,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/en/download",
      "status": 206,
-     "excerpt": "GET https://nodejs.org/en/download -> HTTP 206, 298256 bytes",
+     "excerpt": "GET https://nodejs.org/en/download -> HTTP 206, 302163 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.232Z"
+     "capturedAt": "2026-12-13T17:17:25.785Z"
     }
    ]
   },
@@ -1545,7 +1615,7 @@
     "ogTitle": true,
     "ogImage": true
    },
-   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "measuredAt": "2026-12-13T17:17:26.578Z",
    "catalog": {
     "id": "search.weak-open-graph",
     "version": 1,
@@ -1567,7 +1637,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c21-e1",
@@ -1579,7 +1649,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -1596,7 +1666,7 @@
      "https://nodejs.org/en"
     ]
    },
-   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "measuredAt": "2026-12-13T17:17:26.579Z",
    "catalog": {
     "id": "search.redirect-chain",
     "version": 1,
@@ -1618,7 +1688,7 @@
      "locator": {
       "derived": "redirect hops followed for the homepage"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c22-e1",
@@ -1626,11 +1696,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512513 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -1643,7 +1713,7 @@
    "value": {
     "status": 308
    },
-   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "measuredAt": "2026-12-13T17:17:26.579Z",
    "catalog": {
     "id": "search.http-served",
     "version": 1,
@@ -1665,7 +1735,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.252Z"
+     "capturedAt": "2026-12-13T17:17:21.908Z"
     },
     {
      "id": "sample-c23-e1",
@@ -1677,7 +1747,7 @@
      "locator": {
       "header": "location"
      },
-     "capturedAt": "2026-12-12T18:29:43.252Z"
+     "capturedAt": "2026-12-13T17:17:21.908Z"
     }
    ]
   },
@@ -1690,7 +1760,7 @@
    "value": {
     "lang": "en-GB"
    },
-   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "measuredAt": "2026-12-13T17:17:26.579Z",
    "catalog": {
     "id": "search.no-lang",
     "version": 1,
@@ -1712,7 +1782,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -1725,7 +1795,7 @@
    "value": {
     "viewport": "width=device-width, initial-scale=1.0"
    },
-   "measuredAt": "2026-12-12T18:29:44.434Z",
+   "measuredAt": "2026-12-13T17:17:26.579Z",
    "catalog": {
     "id": "search.no-viewport",
     "version": 1,
@@ -1747,7 +1817,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -1758,7 +1828,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "measuredAt": "2026-12-13T17:17:26.582Z",
    "catalog": {
     "id": "speed.lcp-poor",
     "version": 1,
@@ -1780,7 +1850,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.049Z"
+     "capturedAt": "2026-12-13T17:17:21.354Z"
     }
    ]
   },
@@ -1791,7 +1861,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "measuredAt": "2026-12-13T17:17:26.582Z",
    "catalog": {
     "id": "speed.lcp-slow",
     "version": 1,
@@ -1813,7 +1883,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.049Z"
+     "capturedAt": "2026-12-13T17:17:21.354Z"
     }
    ]
   },
@@ -1824,7 +1894,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "measuredAt": "2026-12-13T17:17:26.583Z",
    "catalog": {
     "id": "speed.inp-slow",
     "version": 1,
@@ -1846,7 +1916,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.049Z"
+     "capturedAt": "2026-12-13T17:17:21.354Z"
     }
    ]
   },
@@ -1857,7 +1927,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "measuredAt": "2026-12-13T17:17:26.583Z",
    "catalog": {
     "id": "speed.cls-shift",
     "version": 1,
@@ -1879,7 +1949,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.049Z"
+     "capturedAt": "2026-12-13T17:17:21.354Z"
     }
    ]
   },
@@ -1890,10 +1960,10 @@
    "status": "pass",
    "reason": null,
    "value": {
-    "medianMs": 112,
+    "medianMs": 419,
     "pages": 5
    },
-   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "measuredAt": "2026-12-13T17:17:26.583Z",
    "catalog": {
     "id": "speed.slow-server",
     "version": 1,
@@ -1909,49 +1979,49 @@
      "id": "sample-c30-e0",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/download/alpha",
+     "source": "https://nodejs.org/en/blog/all/page/181",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/download/alpha took 66ms",
+     "excerpt": "GET https://nodejs.org/en/blog/all/page/181 took 314ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-12T18:29:43.642Z"
+     "capturedAt": "2026-12-13T17:17:23.648Z"
     },
     {
      "id": "sample-c30-e1",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "source": "https://nodejs.org/en/blog/npm",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/blog/year-2022/page/9 took 102ms",
+     "excerpt": "GET https://nodejs.org/en/blog/npm took 398ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-12T18:29:43.738Z"
+     "capturedAt": "2026-12-13T17:17:23.616Z"
     },
     {
      "id": "sample-c30-e2",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/blog/all/page/181",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/blog/all/page/181 took 112ms",
+     "excerpt": "GET https://nodejs.org/en/blog/year-2022/page/9 took 419ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-12T18:29:43.722Z"
+     "capturedAt": "2026-12-13T17:17:23.671Z"
     },
     {
      "id": "sample-c30-e3",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/blog/npm",
+     "source": "https://nodejs.org/en/download/alpha",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/blog/npm took 113ms",
+     "excerpt": "GET https://nodejs.org/en/download/alpha took 471ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-12T18:29:43.710Z"
+     "capturedAt": "2026-12-13T17:17:23.168Z"
     },
     {
      "id": "sample-c30-e4",
@@ -1959,11 +2029,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ took 197ms",
+     "excerpt": "GET https://nodejs.org/ took 521ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -1974,12 +2044,12 @@
    "status": "pass",
    "reason": null,
    "value": {
-    "totalBytes": 545963,
-    "htmlBytes": 512483,
+    "totalBytes": 545993,
+    "htmlBytes": 512513,
     "assetsSized": 2,
     "assetsRequested": 24
    },
-   "measuredAt": "2026-12-12T18:29:44.435Z",
+   "measuredAt": "2026-12-13T17:17:26.583Z",
    "catalog": {
     "id": "speed.page-weight",
     "version": 1,
@@ -1997,11 +2067,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "Homepage HTML: 512483 bytes",
+     "excerpt": "Homepage HTML: 512513 bytes",
      "locator": {
       "derived": "bytes of the homepage HTML as received"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c31-e1",
@@ -2013,7 +2083,7 @@
      "locator": {
       "header": "content-range"
      },
-     "capturedAt": "2026-12-12T18:29:43.913Z"
+     "capturedAt": "2026-12-13T17:17:24.108Z"
     },
     {
      "id": "sample-c31-e2",
@@ -2025,7 +2095,7 @@
      "locator": {
       "header": "content-range"
      },
-     "capturedAt": "2026-12-12T18:29:43.912Z"
+     "capturedAt": "2026-12-13T17:17:24.108Z"
     }
    ]
   },
@@ -2036,7 +2106,7 @@
    "status": "not_applicable",
    "reason": "The homepage HTML references no images.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.584Z",
    "catalog": {
     "id": "speed.heavy-images",
     "version": 1,
@@ -2056,7 +2126,7 @@
    "status": "not_applicable",
    "reason": "The homepage HTML references no images.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.587Z",
    "catalog": {
     "id": "speed.legacy-image-format",
     "version": 1,
@@ -2073,10 +2143,10 @@
    "id": "sample-c34",
    "checkId": "speed.no-compression",
    "pillar": "speed",
-   "status": "not_applicable",
-   "reason": "Every external script and stylesheet is under 2 KB, so compression barely matters.",
+   "status": "not_measured",
+   "reason": "No fetched script or stylesheet exceeded the 2 KB threshold for checking compression.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.587Z",
    "catalog": {
     "id": "speed.no-compression",
     "version": 1,
@@ -2087,7 +2157,44 @@
     "doesNotProve": "Compression of the HTML itself or of other pages.",
     "deterministic": true
    },
-   "evidence": []
+   "evidence": [
+    {
+     "id": "sample-c34-e0",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/chunks/3yw064nwti5-2.css",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/_next/static/immutable/chunks/3yw064nwti5-2.css -> HTTP 200, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-13T17:17:24.109Z"
+    },
+    {
+     "id": "sample-c34-e1",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/chunks/3chmj2xy1nd4o.css",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/_next/static/immutable/chunks/3chmj2xy1nd4o.css -> HTTP 200, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-13T17:17:24.109Z"
+    },
+    {
+     "id": "sample-c34-e2",
+     "artefactId": null,
+     "kind": "asset_head",
+     "source": "https://nodejs.org/_next/static/immutable/chunks/3y8cnrd-sqz5s.css",
+     "status": 200,
+     "excerpt": "GET https://nodejs.org/_next/static/immutable/chunks/3y8cnrd-sqz5s.css -> HTTP 200, 0 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-13T17:17:24.109Z"
+    }
+   ]
   },
   {
    "id": "sample-c35",
@@ -2099,7 +2206,7 @@
     "checked": 2,
     "weak": []
    },
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.588Z",
    "catalog": {
     "id": "speed.weak-cache",
     "version": 1,
@@ -2121,7 +2228,7 @@
      "locator": {
       "header": "cache-control"
      },
-     "capturedAt": "2026-12-12T18:29:43.912Z"
+     "capturedAt": "2026-12-13T17:17:24.108Z"
     },
     {
      "id": "sample-c35-e1",
@@ -2133,7 +2240,7 @@
      "locator": {
       "header": "cache-control"
      },
-     "capturedAt": "2026-12-12T18:29:43.913Z"
+     "capturedAt": "2026-12-13T17:17:24.108Z"
     }
    ]
   },
@@ -2147,7 +2254,7 @@
     "blockingScripts": 1,
     "stylesheets": 4
    },
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.589Z",
    "catalog": {
     "id": "speed.render-blocking",
     "version": 1,
@@ -2169,7 +2276,7 @@
      "locator": {
       "derived": "script tags without async/defer/module plus stylesheet links"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c36-e1",
@@ -2181,7 +2288,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c36-e2",
@@ -2193,7 +2300,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c36-e3",
@@ -2205,7 +2312,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c36-e4",
@@ -2217,7 +2324,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2230,7 +2337,7 @@
    "value": {
     "thirdPartyHosts": []
    },
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.589Z",
    "catalog": {
     "id": "speed.third-party",
     "version": 1,
@@ -2252,7 +2359,7 @@
      "locator": {
       "derived": "distinct hosts of assets referenced by the homepage HTML, other than the site itself"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2263,7 +2370,7 @@
    "status": "not_applicable",
    "reason": "The homepage HTML has no img tags.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.589Z",
    "catalog": {
     "id": "speed.images-no-dimensions",
     "version": 1,
@@ -2283,7 +2390,7 @@
    "status": "not_applicable",
    "reason": "The homepage has 0 img tags; lazy loading matters from about six.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.590Z",
    "catalog": {
     "id": "speed.no-lazy-loading",
     "version": 1,
@@ -2303,9 +2410,9 @@
    "status": "warn",
    "reason": null,
    "value": {
-    "htmlBytes": 512483
+    "htmlBytes": 512513
    },
-   "measuredAt": "2026-12-12T18:29:44.436Z",
+   "measuredAt": "2026-12-13T17:17:26.590Z",
    "catalog": {
     "id": "speed.large-html",
     "version": 1,
@@ -2323,11 +2430,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "Homepage HTML: 512483 bytes (500 KB)",
+     "excerpt": "Homepage HTML: 512513 bytes (501 KB)",
      "locator": {
       "derived": "bytes of the homepage HTML as received"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     },
     {
      "id": "sample-c40-e1",
@@ -2335,11 +2442,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+     "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512513 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2350,7 +2457,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.590Z",
    "catalog": {
     "id": "speed.no-field-data",
     "version": 1,
@@ -2372,7 +2479,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:43.049Z"
+     "capturedAt": "2026-12-13T17:17:21.354Z"
     }
    ]
   },
@@ -2385,7 +2492,7 @@
    "value": {
     "hsts": "max-age=31536000; includeSubDomains; preload"
    },
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.592Z",
    "catalog": {
     "id": "trust.no-hsts",
     "version": 1,
@@ -2407,7 +2514,7 @@
      "locator": {
       "header": "strict-transport-security"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2421,7 +2528,7 @@
     "csp": false,
     "reportOnly": false
    },
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.592Z",
    "catalog": {
     "id": "trust.no-csp",
     "version": 1,
@@ -2439,11 +2546,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "No content-security-policy header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+     "excerpt": "No content-security-policy header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
      "locator": {
       "headers": "all"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2456,7 +2563,7 @@
    "value": {
     "nosniff": "nosniff"
    },
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.592Z",
    "catalog": {
     "id": "trust.no-nosniff",
     "version": 1,
@@ -2478,7 +2585,7 @@
      "locator": {
       "header": "x-content-type-options"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2492,7 +2599,7 @@
     "xFrameOptions": null,
     "frameAncestors": false
    },
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.592Z",
    "catalog": {
     "id": "trust.no-frame-protection",
     "version": 1,
@@ -2510,11 +2617,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "No x-frame-options header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+     "excerpt": "No x-frame-options header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
      "locator": {
       "headers": "all"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2527,7 +2634,7 @@
    "value": {
     "insecure": []
    },
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.594Z",
    "catalog": {
     "id": "trust.mixed-content",
     "version": 1,
@@ -2549,7 +2656,7 @@
      "locator": {
       "derived": "src and href attributes of loaded resources in the homepage HTML"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2583,7 +2690,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.602Z",
    "catalog": {
     "id": "trust.exposed-files",
     "version": 1,
@@ -2605,7 +2712,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.133Z"
+     "capturedAt": "2026-12-13T17:17:25.442Z"
     },
     {
      "id": "sample-c47-e1",
@@ -2617,7 +2724,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.133Z"
+     "capturedAt": "2026-12-13T17:17:25.442Z"
     },
     {
      "id": "sample-c47-e2",
@@ -2629,7 +2736,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.134Z"
+     "capturedAt": "2026-12-13T17:17:25.445Z"
     },
     {
      "id": "sample-c47-e3",
@@ -2641,7 +2748,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-12T18:29:44.134Z"
+     "capturedAt": "2026-12-13T17:17:25.445Z"
     }
    ]
   },
@@ -2652,14 +2759,14 @@
    "status": "not_applicable",
    "reason": "The homepage response set no cookies.",
    "value": null,
-   "measuredAt": "2026-12-12T18:29:44.437Z",
+   "measuredAt": "2026-12-13T17:17:26.602Z",
    "catalog": {
     "id": "trust.cookie-flags",
     "version": 1,
     "pillar": "trust",
-    "title": "Cookies set by the homepage are Secure",
+    "title": "Security flags on homepage cookies",
     "reads": "set-cookie header on the homepage response",
-    "proves": "Whether a set-cookie header is present without the Secure attribute.",
+    "proves": "Which Set-Cookie headers lack Secure, HttpOnly or SameSite.",
     "doesNotProve": "Cookies set later by JavaScript or on other pages.",
     "deterministic": true
    },
@@ -2675,7 +2782,7 @@
     "contactLink": null,
     "mentionsContact": false
    },
-   "measuredAt": "2026-12-12T18:29:44.438Z",
+   "measuredAt": "2026-12-13T17:17:26.603Z",
    "catalog": {
     "id": "trust.no-contact",
     "version": 1,
@@ -2697,7 +2804,7 @@
      "locator": {
       "derived": "anchor hrefs and visible text of the homepage"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2710,7 +2817,7 @@
    "value": {
     "privacyLink": "https://privacy-policy.openjsf.org/"
    },
-   "measuredAt": "2026-12-12T18:29:44.438Z",
+   "measuredAt": "2026-12-13T17:17:26.609Z",
    "catalog": {
     "id": "trust.no-privacy",
     "version": 1,
@@ -2732,7 +2839,7 @@
      "locator": {
       "line": 68
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
     }
    ]
   },
@@ -2745,7 +2852,7 @@
    "value": {
     "action": false
    },
-   "measuredAt": "2026-12-12T18:29:44.438Z",
+   "measuredAt": "2026-12-13T17:17:26.612Z",
    "catalog": {
     "id": "trust.no-cta",
     "version": 1,
@@ -2767,7 +2874,83 @@
      "locator": {
       "derived": "labels of links and buttons, and the visible text, of the homepage"
      },
-     "capturedAt": "2026-12-12T18:29:43.050Z"
+     "capturedAt": "2026-12-13T17:17:21.355Z"
+    }
+   ]
+  },
+  {
+   "id": "sample-c52",
+   "checkId": "trust.email-auth",
+   "pillar": "trust",
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "spf": "v=spf1 include:aspmx.googlemail.com -all",
+    "spfQualifier": "-all",
+    "spfLookups": 1,
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:8034befc5d5d4365b2c2b7788459754b@dmarc-reports.cloudflare.net,mailto:build@iojs.org; ruf=mailto:build@iojs.org; sp=reject; ri=86400",
+    "dmarcPolicy": "reject",
+    "dmarcPct": null
+   },
+   "measuredAt": "2026-12-13T17:17:26.612Z",
+   "catalog": {
+    "id": "trust.email-auth",
+    "version": 1,
+    "pillar": "trust",
+    "title": "Nobody can send email as your domain",
+    "reads": "The DNS TXT record for your domain and for _dmarc.your domain, over DNS over HTTPS",
+    "proves": "Whether the domain publishes SPF and DMARC, what the SPF record ends in, and which DMARC policy a receiver is told to apply. The record text is shown verbatim.",
+    "doesNotProve": "Whether your mail actually passes those checks, or whether DKIM is set up on the service that sends it.",
+    "deterministic": true
+   },
+   "evidence": [
+    {
+     "id": "sample-c52-e0",
+     "artefactId": null,
+     "kind": "dns_json",
+     "source": "https://dns.google/resolve?name=nodejs.org&type=TXT",
+     "status": 200,
+     "excerpt": "GET https://dns.google/resolve?name=nodejs.org&type=TXT -> HTTP 200, 377 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-13T17:03:04.835Z"
+    },
+    {
+     "id": "sample-c52-e1",
+     "artefactId": null,
+     "kind": "dns_json",
+     "source": "https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT",
+     "status": 200,
+     "excerpt": "GET https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT -> HTTP 200, 394 bytes",
+     "locator": {
+      "status": true
+     },
+     "capturedAt": "2026-12-13T17:03:04.926Z"
+    },
+    {
+     "id": "sample-c52-e2",
+     "artefactId": null,
+     "kind": "dns_json",
+     "source": "https://dns.google/resolve?name=nodejs.org&type=TXT",
+     "status": 200,
+     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"google-site-verification=v0MKccGKHVIlJbu0s9K45qnPGB7EBWnKzjpsd010r4E\"},{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=spf1 include:aspmx.googlemail.com -all\"}],\"Comment\":\"Response from 172.64.32.195.\"}",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-13T17:03:04.835Z"
+    },
+    {
+     "id": "sample-c52-e3",
+     "artefactId": null,
+     "kind": "dns_json",
+     "source": "https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT",
+     "status": 200,
+     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=DMARC1; p=reject; rua=mailto:8034befc5d5d4365b2c2b7788459754b@dmarc-reports.cloudflare.net,mailto:build@iojs.org; ruf=mailto:build@iojs.org; sp=reject; ri=86400\"}],\"Comment\":\"Response from 108.162.192.195.\"}",
+     "locator": {
+      "line": 1
+     },
+     "capturedAt": "2026-12-13T17:03:04.926Z"
     }
    ]
   }
@@ -2802,7 +2985,7 @@
     "value": {
      "types": []
     },
-    "measuredAt": "2026-12-12T18:29:44.418Z",
+    "measuredAt": "2026-12-13T17:17:26.463Z",
     "catalog": {
      "id": "ai.no-organization-schema",
      "version": 1,
@@ -2824,7 +3007,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c4-e1",
@@ -2836,7 +3019,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/download/alpha"
       },
-      "capturedAt": "2026-12-12T18:29:43.642Z"
+      "capturedAt": "2026-12-13T17:17:23.168Z"
      },
      {
       "id": "sample-c4-e2",
@@ -2848,7 +3031,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/npm"
       },
-      "capturedAt": "2026-12-12T18:29:43.710Z"
+      "capturedAt": "2026-12-13T17:17:23.616Z"
      },
      {
       "id": "sample-c4-e3",
@@ -2860,7 +3043,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
       },
-      "capturedAt": "2026-12-12T18:29:43.722Z"
+      "capturedAt": "2026-12-13T17:17:23.648Z"
      },
      {
       "id": "sample-c4-e4",
@@ -2872,7 +3055,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
       },
-      "capturedAt": "2026-12-12T18:29:43.738Z"
+      "capturedAt": "2026-12-13T17:17:23.671Z"
      }
     ]
    }
@@ -2914,7 +3097,7 @@
       }
      ]
     },
-    "measuredAt": "2026-12-12T18:29:44.425Z",
+    "measuredAt": "2026-12-13T17:17:26.549Z",
     "catalog": {
      "id": "search.duplicate-titles",
      "version": 1,
@@ -2936,7 +3119,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.710Z"
+      "capturedAt": "2026-12-13T17:17:23.616Z"
      },
      {
       "id": "sample-c12-e1",
@@ -2948,7 +3131,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.722Z"
+      "capturedAt": "2026-12-13T17:17:23.648Z"
      },
      {
       "id": "sample-c12-e2",
@@ -2960,7 +3143,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.738Z"
+      "capturedAt": "2026-12-13T17:17:23.671Z"
      }
     ]
    }
@@ -2992,7 +3175,7 @@
     "value": {
      "types": []
     },
-    "measuredAt": "2026-12-12T18:29:44.418Z",
+    "measuredAt": "2026-12-13T17:17:26.464Z",
     "catalog": {
      "id": "ai.no-content-schema",
      "version": 1,
@@ -3014,7 +3197,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c6-e1",
@@ -3026,7 +3209,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/download/alpha"
       },
-      "capturedAt": "2026-12-12T18:29:43.642Z"
+      "capturedAt": "2026-12-13T17:17:23.168Z"
      },
      {
       "id": "sample-c6-e2",
@@ -3038,7 +3221,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/npm"
       },
-      "capturedAt": "2026-12-12T18:29:43.710Z"
+      "capturedAt": "2026-12-13T17:17:23.616Z"
      },
      {
       "id": "sample-c6-e3",
@@ -3050,7 +3233,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
       },
-      "capturedAt": "2026-12-12T18:29:43.722Z"
+      "capturedAt": "2026-12-13T17:17:23.648Z"
      },
      {
       "id": "sample-c6-e4",
@@ -3062,7 +3245,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
       },
-      "capturedAt": "2026-12-12T18:29:43.738Z"
+      "capturedAt": "2026-12-13T17:17:23.671Z"
      }
     ]
    }
@@ -3092,7 +3275,7 @@
      "averageWords": 278,
      "pages": 5
     },
-    "measuredAt": "2026-12-12T18:29:44.418Z",
+    "measuredAt": "2026-12-13T17:17:26.468Z",
     "catalog": {
      "id": "ai.thin-content",
      "version": 1,
@@ -3114,7 +3297,7 @@
       "locator": {
        "derived": "visible words in /en"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c7-e1",
@@ -3126,7 +3309,7 @@
       "locator": {
        "derived": "visible words in /en/download/alpha"
       },
-      "capturedAt": "2026-12-12T18:29:43.642Z"
+      "capturedAt": "2026-12-13T17:17:23.168Z"
      },
      {
       "id": "sample-c7-e2",
@@ -3138,7 +3321,7 @@
       "locator": {
        "derived": "visible words in /en/blog/npm"
       },
-      "capturedAt": "2026-12-12T18:29:43.710Z"
+      "capturedAt": "2026-12-13T17:17:23.616Z"
      },
      {
       "id": "sample-c7-e3",
@@ -3150,7 +3333,7 @@
       "locator": {
        "derived": "visible words in /en/blog/all/page/181"
       },
-      "capturedAt": "2026-12-12T18:29:43.722Z"
+      "capturedAt": "2026-12-13T17:17:23.648Z"
      },
      {
       "id": "sample-c7-e4",
@@ -3162,7 +3345,7 @@
       "locator": {
        "derived": "visible words in /en/blog/year-2022/page/9"
       },
-      "capturedAt": "2026-12-12T18:29:43.738Z"
+      "capturedAt": "2026-12-13T17:17:23.671Z"
      }
     ]
    }
@@ -3171,8 +3354,8 @@
    "id": "sample-f9",
    "checkId": "speed.large-html",
    "severity": "medium",
-   "title": "The HTML itself is 500 KB",
-   "measured": "The homepage document is 500 KB before any asset is fetched.",
+   "title": "The HTML itself is 501 KB",
+   "measured": "The homepage document is 501 KB before any asset is fetched.",
    "why": "A large document delays the first paint and usually means content is being inlined that should be fetched or rendered on the server.",
    "fix": [
     "Move inline data to a JSON endpoint or an island that loads after paint.",
@@ -3189,9 +3372,9 @@
     "status": "warn",
     "reason": null,
     "value": {
-     "htmlBytes": 512483
+     "htmlBytes": 512513
     },
-    "measuredAt": "2026-12-12T18:29:44.436Z",
+    "measuredAt": "2026-12-13T17:17:26.590Z",
     "catalog": {
      "id": "speed.large-html",
      "version": 1,
@@ -3209,11 +3392,11 @@
       "kind": "http_response",
       "source": "https://nodejs.org/",
       "status": 200,
-      "excerpt": "Homepage HTML: 512483 bytes (500 KB)",
+      "excerpt": "Homepage HTML: 512513 bytes (501 KB)",
       "locator": {
        "derived": "bytes of the homepage HTML as received"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c40-e1",
@@ -3221,11 +3404,11 @@
       "kind": "http_response",
       "source": "https://nodejs.org/",
       "status": 200,
-      "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512483 bytes",
+      "excerpt": "GET https://nodejs.org/ -> HTTP 200, 512513 bytes",
       "locator": {
        "status": true
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      }
     ]
    }
@@ -3258,7 +3441,7 @@
      "blockingScripts": 1,
      "stylesheets": 4
     },
-    "measuredAt": "2026-12-12T18:29:44.436Z",
+    "measuredAt": "2026-12-13T17:17:26.589Z",
     "catalog": {
      "id": "speed.render-blocking",
      "version": 1,
@@ -3280,7 +3463,7 @@
       "locator": {
        "derived": "script tags without async/defer/module plus stylesheet links"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c36-e1",
@@ -3292,7 +3475,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c36-e2",
@@ -3304,7 +3487,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c36-e3",
@@ -3316,7 +3499,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      },
      {
       "id": "sample-c36-e4",
@@ -3328,7 +3511,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      }
     ]
    }
@@ -3357,7 +3540,7 @@
      "contactLink": null,
      "mentionsContact": false
     },
-    "measuredAt": "2026-12-12T18:29:44.438Z",
+    "measuredAt": "2026-12-13T17:17:26.603Z",
     "catalog": {
      "id": "trust.no-contact",
      "version": 1,
@@ -3379,7 +3562,7 @@
       "locator": {
        "derived": "anchor hrefs and visible text of the homepage"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      }
     ]
    }
@@ -3411,7 +3594,7 @@
      "csp": false,
      "reportOnly": false
     },
-    "measuredAt": "2026-12-12T18:29:44.437Z",
+    "measuredAt": "2026-12-13T17:17:26.592Z",
     "catalog": {
      "id": "trust.no-csp",
      "version": 1,
@@ -3429,11 +3612,11 @@
       "kind": "http_response",
       "source": "https://nodejs.org/",
       "status": 200,
-      "excerpt": "No content-security-policy header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+      "excerpt": "No content-security-policy header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
       "locator": {
        "headers": "all"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      }
     ]
    }
@@ -3461,7 +3644,7 @@
     "value": {
      "action": false
     },
-    "measuredAt": "2026-12-12T18:29:44.438Z",
+    "measuredAt": "2026-12-13T17:17:26.612Z",
     "catalog": {
      "id": "trust.no-cta",
      "version": 1,
@@ -3483,7 +3666,7 @@
       "locator": {
        "derived": "labels of links and buttons, and the visible text, of the homepage"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      }
     ]
    }
@@ -3515,7 +3698,7 @@
      "xFrameOptions": null,
      "frameAncestors": false
     },
-    "measuredAt": "2026-12-12T18:29:44.437Z",
+    "measuredAt": "2026-12-13T17:17:26.592Z",
     "catalog": {
      "id": "trust.no-frame-protection",
      "version": 1,
@@ -3533,11 +3716,11 @@
       "kind": "http_response",
       "source": "https://nodejs.org/",
       "status": 200,
-      "excerpt": "No x-frame-options header. HTTP 200 sent 18 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+      "excerpt": "No x-frame-options header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
       "locator": {
        "headers": "all"
       },
-      "capturedAt": "2026-12-12T18:29:43.050Z"
+      "capturedAt": "2026-12-13T17:17:21.355Z"
      }
     ]
    }

@@ -1,6 +1,7 @@
 import type { Ctx } from '../context';
 import { failed, notApplicable, notMeasured, pass, type Recorder } from '../record';
 import { homeUnreadable } from './gates';
+import { summariseDmarc, summariseSpf } from '../dns';
 
 export async function trustChecks(ctx: Ctx, r: Recorder): Promise<void> {
   const { ev } = r;
@@ -257,6 +258,92 @@ export async function trustChecks(ctx: Ctx, r: Recorder): Promise<void> {
         confidence: 0.7,
       },
       ev.derived(home, 'labels of links and buttons, and the visible text, of the homepage', 'No link or button label and no phrase in the homepage HTML matches buy, book, order, get started, contact or a quote'),
+    );
+  });
+
+  await r.check('trust.email-auth', () => {
+    const spf = summariseSpf(ctx.dns.spf.records);
+    const dmarc = summariseDmarc(ctx.dns.dmarc.records);
+    const answers = [ev.status(ctx.dns.spf.artefact), ev.status(ctx.dns.dmarc.artefact)].filter(Boolean) as NonNullable<ReturnType<typeof ev.status>>[];
+
+    if (!ctx.dns.spf.records.length && !ctx.dns.dmarc.records.length) {
+      const why = ctx.dns.spf.error || ctx.dns.dmarc.error;
+      return notMeasured(
+        `The DNS TXT lookups for ${ctx.host} did not return a usable answer${why ? ` (${why})` : ''}, so email authentication could not be read. Nothing here is a finding about your domain.`,
+        ...answers,
+      );
+    }
+
+    const spfEvidence = ev.line(ctx.dns.spf.artefact, /v=spf1/i);
+    const dmarcEvidence = ev.line(ctx.dns.dmarc.artefact, /v=DMARC1/i);
+    const evidence = [...answers, spfEvidence, dmarcEvidence].filter(Boolean) as NonNullable<ReturnType<typeof ev.status>>[];
+    const value = {
+      spf: spf.record,
+      spfQualifier: spf.qualifier,
+      spfLookups: spf.lookups,
+      dmarc: dmarc.record,
+      dmarcPolicy: dmarc.policy,
+      dmarcPct: dmarc.pct,
+    };
+
+    const enforced = dmarc.policy === 'quarantine' || dmarc.policy === 'reject';
+    if (dmarc.present && enforced && spf.present && spf.qualifier === '-all') {
+      return pass(value, ...evidence);
+    }
+
+    if (!dmarc.present) {
+      return failed(
+        value,
+        {
+          severity: 'high',
+          title: 'Anyone can send email as your domain',
+          evidence: spf.present
+            ? `No DMARC record is published at _dmarc.${ctx.host}, so a receiver has no instruction to reject mail that fails your SPF record. Your SPF record is: ${spf.record}`
+            : `No DMARC record is published at _dmarc.${ctx.host} and no SPF record is published for ${ctx.host}. A forged sender using your domain is not blocked by either.`,
+          why: 'Without DMARC, an attacker can send invoices, password resets or support replies from your domain and most inboxes will deliver them. It is also the first thing a payment provider or a security review looks for.',
+          fix: [
+            `Publish a DMARC record at _dmarc.${ctx.host} starting at p=none so you can watch the reports without breaking mail.`,
+            'Once the reports show only your own senders passing, move the policy to p=quarantine and then p=reject.',
+            'Publish SPF as one record ending in -all that lists every service that sends your mail, and keep it under ten DNS lookups.',
+          ],
+          code: {
+            lang: 'txt',
+            body: `_dmarc.${ctx.host}.  TXT  "v=DMARC1; p=none; rua=mailto:dmarc@${ctx.host}"\n${ctx.host}.  TXT  "v=spf1 include:YOUR_SENDING_SERVICE -all"`,
+          },
+          effortMinutes: 20,
+          impact: 5,
+          confidence: 1,
+        },
+        ...evidence,
+      );
+    }
+
+    const parts: string[] = [];
+    if (dmarc.policy === 'none') parts.push(`the DMARC policy is p=none${dmarc.pct !== null && dmarc.pct < 100 ? ` at pct=${dmarc.pct}` : ''}, which asks receivers to report but not to block`);
+    if (!dmarc.policy) parts.push('the DMARC record does not set a usable policy tag');
+    if (!spf.present) parts.push('no SPF record is published');
+    if (spf.present && spf.qualifier === '~all') parts.push('the SPF record ends in ~all, a soft fail that many receivers treat as a pass');
+    if (spf.present && spf.qualifier !== '-all' && spf.qualifier !== '~all') parts.push('the SPF record does not end in -all');
+    if (spf.present && spf.lookups > 10) parts.push(`the SPF record needs ${spf.lookups} DNS lookups, over the limit of ten, which is a permanent error at some receivers`);
+
+    return failed(
+      value,
+      {
+        severity: 'medium',
+        title: 'Your domain is only partly protected against forged email',
+        evidence: `DMARC is published${dmarc.record ? ` as: ${dmarc.record}` : ''}. ${spf.present ? `SPF is published as: ${spf.record}` : 'No SPF record is published.'} What is not enforced: ${parts.join('; ')}.`,
+        why: 'A policy that observes but does not block still lets a forged invoice or password reset reach an inbox. Tightening it is a configuration change, not a code change.',
+        fix: [
+          'Read the DMARC reports for a few weeks to see every service that sends mail as your domain.',
+          'Add each legitimate sender to SPF or give it its own DKIM key.',
+          'Then raise the DMARC policy to p=quarantine, and later p=reject, with pct=100.',
+        ],
+        code: { lang: 'txt', body: `_dmarc.${ctx.host}.  TXT  "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@${ctx.host}"` },
+        effortMinutes: 20,
+        impact: 3,
+        confidence: 1,
+      },
+      ...evidence,
     );
   });
 }

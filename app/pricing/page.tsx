@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { prices } from "@/lib/billing/prices";
+import { CATALOG } from "@/lib/engine/catalog";
 import { Buy } from "@/components/billing/Buy";
 
 export const metadata = { title: "Pricing", alternates: { canonical: "/pricing" } };
@@ -30,7 +31,7 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
             <h2>Free</h2>
             <strong>Free forever</strong>
             <ul>
-              <li>One scan of any site, all 52 checks</li>
+              <li>One scan of any site, all {CATALOG.length} checks</li>
               <li>Every measurement, every piece of evidence and the fix for each finding</li>
               <li>Share a link, delete or re-run</li>
               <li>One scan a day signed out, ten a day signed in</li>
