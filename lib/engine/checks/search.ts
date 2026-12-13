@@ -2,7 +2,7 @@ import type { Ctx, Page } from '../context';
 import { parseSitemapXml } from '../files';
 import { resolveUrl, sameHost } from '../html';
 import { failed, notApplicable, notMeasured, pass, type EvidenceRef, type Recorder } from '../record';
-import { fileUnreadable, homeUnreadable, listPaths, readablePages } from './gates';
+import { fileUnreadable, homeChallenged, homeUnreadable, listPaths, readablePages } from './gates';
 
 export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
   const { ev } = r;
@@ -361,6 +361,21 @@ export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
     const status = ctx.httpRedirect;
     if (status === 0) return notMeasured(`Our request for http://${ctx.host}/ got no response (${r.store.get(ctx.httpArtefact)?.error ?? 'the connection failed'}), so we cannot say how plain http is handled.`, ev.status(ctx.httpArtefact));
     const evidence = [ev.status(ctx.httpArtefact), status >= 300 && status < 400 ? ev.header(ctx.httpArtefact, 'location') : null];
+    if (status >= 400 && status < 600) {
+      if (homeGap && status === ctx.home.status && homeChallenged(ctx)) {
+        return notMeasured(homeGap, ev.status(ctx.home.artefact), ...evidence);
+      }
+      return failed({ status }, {
+        severity: 'high',
+        title: `The plain http URL returns HTTP ${status} instead of redirecting`,
+        evidence: `http://${ctx.host}/ returned HTTP ${status} without redirecting or serving the page.`,
+        why: 'Visitors and crawlers landing on this URL get an error.',
+        fix: ['Redirect the plain http URL to its https equivalent with a 301 or 308.'],
+        effortMinutes: 15,
+        impact: 4,
+        confidence: 0.95,
+      }, ...evidence);
+    }
     if (status !== 200) return pass({ status }, ...evidence);
     return failed(
       { status },

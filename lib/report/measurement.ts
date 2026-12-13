@@ -22,7 +22,7 @@ const types = format({ types: z.array(z.string()) }, v => v.types.join(', ') || 
 const lcp = format({ source, lcpMs: count }, v => `${origin(v.source)} · ${v.lcpMs} ms`);
 const found = format({ found: flag }, v => v.found ? 'File found' : 'File missing');
 
-const formats: Record<string, (value: unknown) => string | null> = {
+export const formats: Record<string, (value: unknown) => string | null> = {
   'ai.robots-blocks-all': format({ robotsFound: flag, blocksAll: flag.optional() }, v =>
     !v.robotsFound ? 'No robots.txt found' : v.blocksAll ? 'All crawlers blocked' : 'No blanket block'),
   'ai.robots-blocks-ai-bots': format({ blocked: z.array(z.string()) }, v =>

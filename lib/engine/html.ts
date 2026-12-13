@@ -123,7 +123,15 @@ export function words(text: string): number {
   return text.split(/\s+/).filter((w) => w.length > 1).length;
 }
 
-export function jsonLdTypes(blocks: string[]): string[] {
+export function parseJsonLd(blocks: string[]) {
+  const parsed: unknown[] = [];
+  for (const block of blocks) {
+    try { parsed.push(JSON.parse(block.trim())); } catch { /* counted below */ }
+  }
+  return { total: blocks.length, failed: blocks.length - parsed.length, parsed };
+}
+
+export function jsonLdTypes(blocks: string[] | ReturnType<typeof parseJsonLd>): string[] {
   const types: string[] = [];
   const walk = (node: any) => {
     if (!node) return;
@@ -136,13 +144,12 @@ export function jsonLdTypes(blocks: string[]): string[] {
       if (node[key]) walk(node[key]);
     }
   };
-  for (const b of blocks) {
-    try { walk(JSON.parse(b.trim())); } catch { /* malformed */ }
-  }
+  const result = Array.isArray(blocks) ? parseJsonLd(blocks) : blocks;
+  result.parsed.forEach(walk);
   return types;
 }
 
-export function jsonLdNodes(blocks: string[]): any[] {
+export function jsonLdNodes(blocks: string[] | ReturnType<typeof parseJsonLd>): any[] {
   const out: any[] = [];
   const walk = (node: any) => {
     if (!node) return;
@@ -151,8 +158,7 @@ export function jsonLdNodes(blocks: string[]): any[] {
     out.push(node);
     for (const key of ['@graph', 'mainEntity']) if (node[key]) walk(node[key]);
   };
-  for (const b of blocks) {
-    try { walk(JSON.parse(b.trim())); } catch { /* malformed */ }
-  }
+  const result = Array.isArray(blocks) ? parseJsonLd(blocks) : blocks;
+  result.parsed.forEach(walk);
   return out;
 }

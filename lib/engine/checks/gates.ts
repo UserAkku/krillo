@@ -11,12 +11,16 @@ function got(status: number, error?: string): string {
   return `HTTP ${status}`;
 }
 
+export function homeChallenged(ctx: Ctx) {
+  const h = ctx.home;
+  return (h.status === 403 || h.status === 503 || h.status === 429) && (h.headers['cf-ray'] || h.headers['x-sucuri-id'] || h.headers['server']?.toLowerCase().includes('cloudflare'));
+}
+
 /** Null when the homepage was read; otherwise why every homepage check is not measured. */
 export function homeUnreadable(ctx: Ctx): string | null {
   const h = ctx.home;
   if (h.ok && h.htmlBytes > 0) return null;
-  const challenged = (h.status === 403 || h.status === 503 || h.status === 429) && (h.headers['cf-ray'] || h.headers['x-sucuri-id'] || h.headers['server']?.toLowerCase().includes('cloudflare'));
-  if (challenged) {
+  if (homeChallenged(ctx)) {
     return `The site's bot protection answered our request for the homepage with ${got(h.status)}, so we never saw the page. This check could not run; it is not a finding about the site.`;
   }
   return `Our request for the homepage got ${got(h.status, h.error)}, so there was no page to read. This check could not run; it is not a finding about the site.`;
