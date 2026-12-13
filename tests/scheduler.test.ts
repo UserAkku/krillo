@@ -22,7 +22,7 @@ test("monitor compares by ID, including both directions of a flip", () => {
   assert.deepEqual(flips.map((f) => f.checkId).sort(), ["rule0", "rule1"]);
 });
 
-test("one owner email for multiple flips, none for a baseline, unchanged or unmeasured checks", async () => {
+test("one owner email for multiple flips, none for a baseline, unchanged checks", async () => {
   const messages: Parameters<typeof sendEmail>[0][] = [];
   const send: typeof sendEmail = async (message) => {
     messages.push(message);
@@ -32,7 +32,6 @@ test("one owner email for multiple flips, none for a baseline, unchanged or unme
   for (const [a, b] of [
     [[], before],
     [before, before],
-    [before, checks("error", "not_measured", "pass")],
   ]) {
     assert.equal(await notifyChanges(target, "current", a, b, send), false);
   }
@@ -46,6 +45,10 @@ test("one owner email for multiple flips, none for a baseline, unchanged or unme
   assert.match(messages[0].htmlContent, /pass → fail/);
   assert.match(messages[0].htmlContent, /fail → pass/);
   assert.match(messages[0].htmlContent, /\/audit\/current/);
+  assert.match(messages[0].htmlContent, /\/billing/);
+  await notifyChanges(target, "next", before, checks("error", "not_measured", "warn"), send);
+  assert.match(messages[1].htmlContent, /fail → not_measured/);
+  assert.match(messages[1].htmlContent, /error → warn/);
 });
 
 test("cron fails closed and accepts no query string secret", async () => {
@@ -64,4 +67,13 @@ test("cron fails closed and accepts no query string secret", async () => {
     if (original === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = original;
   }
+});
+
+test("every ID counts once, including unchanged passes and checks in only one scan", () => {
+  const before = checks("pass", "error", "warn", "fail", "pass");
+  const after = [...checks("pass", "pass", "fail", "error"), { checkId: "added", status: "warn" }];
+  const { counts, flips } = compareChecks(before, after);
+  assert.deepEqual(counts, { Fixed: 2, New: 1, "Still failing": 1, "Still not measured": 2 });
+  assert.equal(Object.values(counts).reduce((a, b) => a + b), new Set([...before, ...after].map(c => c.checkId)).size);
+  assert.deepEqual(flips.map(f => f.checkId), ["rule1", "rule3", "rule4", "added"]);
 });

@@ -26,7 +26,7 @@ export async function dailyLimitReached(userId: string): Promise<boolean> {
   return count >= FREE_DAILY_LIMIT && count >= (await monitoringPlan(userId)).limit;
 }
 
-export async function runAndStoreScan(input: string, actor: string | { ipHash: string }): Promise<ScanOutcome> {
+export async function runAndStoreScan(input: string, actor: string | { ipHash: string }, options: { scheduled?: boolean; signal?: AbortSignal } = {}): Promise<ScanOutcome> {
   let target: string;
   try {
     target = normalizeInput(input);
@@ -34,7 +34,7 @@ export async function runAndStoreScan(input: string, actor: string | { ipHash: s
     return { ok: false, status: 400, error: 'That does not look like a domain' };
   }
   const userId = typeof actor === "string" ? actor : null;
-  if (userId && await dailyLimitReached(userId)) {
+  if (userId && !options.scheduled && await dailyLimitReached(userId)) {
     return { ok: false, status: 429, error: `Daily audit limit reached. Try again tomorrow.` };
   }
 
@@ -56,6 +56,7 @@ export async function runAndStoreScan(input: string, actor: string | { ipHash: s
     return { ok: false, status: 502, error: err instanceof Error ? err.message : 'The audit did not run' };
   }
 
+  options.signal?.throwIfAborted();
   let stored: PersistedScan;
   try {
     stored = await persistScan(prisma, result, { userId, isGuest: !userId });
@@ -72,6 +73,7 @@ export async function runAndStoreScan(input: string, actor: string | { ipHash: s
   }
   console.log('[krillo-store] ' + JSON.stringify(stored));
 
+  if (options.scheduled) return { ok: true, result, stored };
   const today = new Date().toDateString();
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { lastAuditDate: true } });
   await prisma.user.update({
