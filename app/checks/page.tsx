@@ -69,6 +69,7 @@ export default function ChecksPage() {
       <section className="r-band end">
         <div className="wrap r-end">
           <p>See it on a real site before you run your own.</p>
+          <p>Want to know what a report looks like before you run one?{" "}<Link href="/website-audit-report-example">See a real report explained line by line</Link>.</p>
           <p>
             Want the same list as a working checklist, with the fix written next to each check?{" "}
             <Link href="/website-audit-checklist">Open the {CATALOG.length}-point checklist</Link>.

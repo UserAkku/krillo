@@ -801,3 +801,6 @@ ul,ol{margin:0;padding:0;list-style:none}
  .answer li span{max-width:none;text-align:left}
  .answer-state{font-size:11px;max-width:86px}
 }
+
+/* Prose in a full-width band stays readable instead of running the page width. */
+.r-band .wrap>p{max-width:68ch}

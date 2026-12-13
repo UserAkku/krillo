@@ -133,8 +133,9 @@ export default function ChecklistPage() {
       <section className="r-band end">
         <div className="wrap r-end">
           <p>
-            The same list, without the fixes: <Link href="/checks">every check and what it does not prove</Link>.
-            Or run it on a site and read the evidence yourself.
+            New to this? <Link href="/how-to-audit-a-website">How to audit a website</Link> walks the same
+            ground in five passes. The same list without the fixes is on{" "}
+            <Link href="/checks">the catalogue page</Link>. Or run it on a site and read the evidence yourself.
           </p>
           <div className="r-end-actions">
             <Link className="btn" href="/#audit">Run an audit</Link>
