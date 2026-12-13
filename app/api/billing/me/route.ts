@@ -1,3 +1,4 @@
+import { confirmation } from "@/lib/billing/confirmation";
 import { auth } from "@/lib/auth";
 import { activeFor } from "@/lib/billing/entitlements";
 import { isBillingConfigured } from "@/lib/billing/dodo";
@@ -5,11 +6,13 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   const userId = (await auth())?.user?.id;
   const configured = isBillingConfigured();
   const headers = { "Cache-Control": "no-store" };
   if (!userId) return Response.json({ configured }, { headers });
+  const query = new URL(request.url).searchParams;
+  if (query.has("since")) return Response.json(await confirmation(userId, query), { headers });
   const [user, subscriptions, grants] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { plan: true } }),
     prisma.dodoSubscription.findMany({

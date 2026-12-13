@@ -1,3 +1,4 @@
+import { monitoringPlan } from '@/lib/billing/monitoring';
 import { reserve } from './guest';
 import { prisma } from '@/lib/prisma';
 import { normalizeInput } from '@/lib/engine/net';
@@ -19,10 +20,10 @@ export type ScanOutcome =
   | { ok: false; status: number; error: string };
 
 export async function dailyLimitReached(userId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, auditsToday: true, lastAuditDate: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { auditsToday: true, lastAuditDate: true } });
   const sameDay = user?.lastAuditDate?.toDateString() === new Date().toDateString();
   const count = sameDay ? (user?.auditsToday ?? 0) : 0;
-  return (user?.plan ?? 'free') === 'free' && count >= FREE_DAILY_LIMIT;
+  return count >= FREE_DAILY_LIMIT && count >= (await monitoringPlan(userId)).limit;
 }
 
 export async function runAndStoreScan(input: string, actor: string | { ipHash: string }): Promise<ScanOutcome> {
@@ -34,7 +35,7 @@ export async function runAndStoreScan(input: string, actor: string | { ipHash: s
   }
   const userId = typeof actor === "string" ? actor : null;
   if (userId && await dailyLimitReached(userId)) {
-    return { ok: false, status: 429, error: `Daily audit limit reached (${FREE_DAILY_LIMIT} a day on the free plan). Try again tomorrow.` };
+    return { ok: false, status: 429, error: `Daily audit limit reached. Try again tomorrow.` };
   }
 
   const slot = typeof actor === 'string' ? null : await reserve(actor.ipHash);

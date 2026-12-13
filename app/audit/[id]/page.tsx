@@ -1,3 +1,4 @@
+import { PaidLayer } from "@/components/report/PaidLayer";
 import type { Metadata } from "next";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
@@ -60,7 +61,7 @@ export default async function AuditPage({ params }: Props) {
   }
 
   const report = await loadEvidenceReport(audit.id);
-  if (report) return <EvidenceReport report={report} viewerId={viewerId} />;
+  if (report) return <EvidenceReport layer={<PaidLayer audit={audit} viewerId={viewerId} />} report={report} viewerId={viewerId} />;
 
   return (
     <LegacyReport

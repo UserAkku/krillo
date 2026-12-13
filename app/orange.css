@@ -712,3 +712,29 @@ ul,ol{margin:0;padding:0;list-style:none}
 /* Checklist and pillar cards carry prose, not just a definition list. */
 .r-cat-item>p{margin-top:8px}
 .r-cat-item a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+
+/* Billing and report comparisons */
+.commerce,.comparison{background:var(--paper);color:var(--ink);padding-block:clamp(36px,6vw,80px);border-block:1px solid var(--ink)}
+.commerce h1{font:600 clamp(40px,6vw,78px)/1.06 var(--display);letter-spacing:-.035em;margin:14px 0 22px}
+.commerce-intro{max-width:60ch;font-size:clamp(18px,2vw,23px)}
+.commerce h2,.comparison h2{font:600 30px/1.15 var(--display);margin:32px 0 12px}
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.offers article{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line-2);padding:clamp(18px,2vw,30px);border-radius:var(--r);background:#fffaf2}
+.offers article:nth-child(2){border-top:5px solid var(--orange);padding-top:calc(clamp(18px,2vw,30px) - 4px)}
+.offers h2,.comparison h2{margin:0}
+.offers strong{font:600 clamp(21px,2.2vw,29px)/1.25 var(--mono);color:var(--orange-deep)}
+.offers ul{flex:1}
+.offers li,.comparison li{padding:10px 0;border-top:1px solid var(--line)}
+.offers select{display:block;width:100%;padding:10px;background:white;border:1px solid var(--line-2);border-radius:6px}
+.commerce .btn{margin-block:14px;text-decoration:none}
+.offers .btn{width:100%;margin-bottom:0}
+.offers button:disabled{cursor:not-allowed;background:var(--paper-2);color:#63584e;border-color:var(--line-2);transform:none}
+.bill-row{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding:16px 0;border-block:1px solid var(--line);margin-bottom:18px;overflow-wrap:anywhere}
+.commerce a:not(.btn),.bill-row a,.comparison a:not(.btn){text-decoration:underline;text-underline-offset:4px}
+.comparison .wrap{display:grid;gap:18px;justify-items:start}
+.comparison p{max-width:68ch;font-size:18px}
+.comparison details,.changes{width:100%;border-top:1px solid var(--line);padding-block:16px}
+.comparison summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+.changes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.changes dd{font:600 32px var(--display)}
+@media(max-width:850px){.offers{grid-template-columns:1fr}.changes{grid-template-columns:1fr 1fr}}

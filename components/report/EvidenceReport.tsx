@@ -222,7 +222,7 @@ function FindingCard({ f, n, auditId }: { f: ReportFinding; n: number; auditId: 
   );
 }
 
-export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Report; viewerId: string | null; mode?: "live" | "sample" }) {
+export function EvidenceReport({ layer, report, viewerId, mode = "live" }: { layer?: React.ReactNode; report: Report; viewerId: string | null; mode?: "live" | "sample" }) {
   const sample = mode === "sample";
   const { audit, facts } = report;
   const requested = facts ? facts.pagesCrawled + facts.pagesUnread : 0;
@@ -292,6 +292,7 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
         </div>
       </section>
 
+      {layer}
       <section className="r-band alt" id="findings">
         <div className="wrap">
           <div className="r-section-head">

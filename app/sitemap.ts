@@ -9,6 +9,7 @@ import { absoluteUrl } from "@/lib/site";
  */
 const ROUTES: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/pricing", priority: 0.8, changeFrequency: "weekly" },
   { path: "/checks", priority: 0.9, changeFrequency: "monthly" },
   { path: "/website-audit-checklist", priority: 0.9, changeFrequency: "monthly" },
   { path: "/ai-visibility", priority: 0.8, changeFrequency: "monthly" },

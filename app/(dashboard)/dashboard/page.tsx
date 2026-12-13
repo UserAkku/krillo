@@ -1,3 +1,4 @@
+import { monitoringPlan } from "@/lib/billing/monitoring";
 import { reportDate } from "@/lib/report/load";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -10,10 +11,10 @@ export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const [user, audits] = await Promise.all([
+  const [user, audits, monitoring] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { name: true, email: true, auditsToday: true, plan: true, createdAt: true },
+      select: { name: true, email: true, auditsToday: true, lastAuditDate: true, createdAt: true },
     }),
     prisma.audit.findMany({
       where: { userId: session.user.id },
@@ -38,6 +39,7 @@ export default async function DashboardPage() {
         _count: { select: { issues: true } },
       },
     }),
+    monitoringPlan(session.user.id),
   ]);
 
   // Per audit: how many of its checks were measured and how many passed, counted
@@ -75,8 +77,10 @@ export default async function DashboardPage() {
       user={{
         name: user?.name ?? null,
         email: user?.email ?? "",
-        plan: user?.plan ?? "free",
-        auditsToday: user?.auditsToday ?? 0,
+        plan: monitoring.sites ? `Monitoring on ${monitoring.sites} site${monitoring.sites===1?"":"s"}` : "Free",
+        renewal: monitoring.renewal?.toLocaleDateString("en-US",{dateStyle:"medium",timeZone:"UTC"}),
+        limit: monitoring.limit,
+        auditsToday: user?.lastAuditDate?.toDateString() === new Date().toDateString() ? user.auditsToday : 0,
         memberSince: user?.createdAt?.toISOString() ?? "",
       }}
       audits={serialized}

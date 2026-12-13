@@ -26,7 +26,7 @@ type AuditRow = {
 };
 
 type Props = {
-  user: { name: string | null; email: string; plan: string; auditsToday: number; memberSince: string };
+  user: { name: string | null; email: string; plan: string; limit?: number; renewal?: string; auditsToday: number; memberSince: string };
   audits: AuditRow[];
   stats: { total: number; totalIssues: number; running: number };
 };
@@ -132,11 +132,17 @@ export function DashboardClient({ user, audits, stats }: Props) {
           <Link className="btn" href="/#audit">New audit</Link>
         </div>
 
+        <div className="bill-row">
+          <strong>{user.plan}</strong>
+          {user.renewal && <span>Next renewal {user.renewal}</span>}
+          <Link href="/billing">Manage billing</Link>
+          <Link href="/pricing">Pricing</Link>
+        </div>
         <div className="grid3 dash-stats">
           {[
             { label: "Audits", value: stats.total },
             { label: "Findings", value: stats.totalIssues },
-            { label: "Today", value: `${user.auditsToday}/10` },
+            { label: "Today", value: `${user.auditsToday}/${user.limit ?? 10}` },
           ].map((stat, i) => (
             <div className="cell" key={stat.label}>
               <div className="n">0{i + 1}</div>
