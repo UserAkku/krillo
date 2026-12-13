@@ -136,10 +136,11 @@ export async function loadEvidenceReport(auditId: string): Promise<EvidenceRepor
   // The engine's own order is not stored, so sort by a rule that never changes: severity, then check id.
   findings.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.checkId.localeCompare(b.checkId));
 
-  const summary = (audit.summary ?? {}) as { facts?: EvidenceReport['facts']; headline?: string; verdict?: string; fetchRegion?: string; durationMs?: number };
+  const summary = (audit.summary ?? {}) as { facts?: EvidenceReport['facts']; business?: EvidenceReport['business']; headline?: string; verdict?: string; fetchRegion?: string; durationMs?: number };
   return {
     kind: 'evidence',
     facts: summary.facts,
+    business: summary.business,
     audit: { id: audit.id, host: audit.hostname, url: audit.url, createdAt: audit.createdAt.toISOString(), isPublic: audit.isPublic, userId: audit.userId },
     engineVersion: audit.engineVersion,
     headline: summary.headline ?? '',
