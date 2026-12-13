@@ -1,3 +1,5 @@
+import { verdictChanges, type VerdictCheck } from "@/lib/report/verdicts";
+import { readableMeasurement } from "@/lib/report/measurement";
 import type { Audit } from "@prisma/client";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -7,11 +9,24 @@ import { compareChecks } from "@/lib/report/compare";
 import { CATALOG_BY_ID } from "@/lib/engine/catalog";
 import { RerunButton } from "./RerunButton";
 
-type Scan = { id: string; createdAt: Date; checkResults: { checkId: string; status: string }[] };
+type Scan = { id: string; createdAt: Date; checkResults: VerdictCheck[] };
 function Changes({ before, after }: { before: Scan; after: Scan }) {
+  const changes = verdictChanges(before.checkResults, after.checkResults);
   const { counts, flips } = compareChecks(before.checkResults, after.checkResults);
   return (
     <>
+      {changes.length > 0 && (
+        <ul className="verdict-changes">
+          {changes.map((change) => (
+            <li key={change.question}>
+              {change.question}{" "}
+              <strong>
+                {change.from.replaceAll("_", " ")} → {change.to.replaceAll("_", " ")}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      )}
       <dl className="changes">
         {Object.entries(counts).map(([title, n]) => (
           <div key={title}>
@@ -44,9 +59,7 @@ export async function PaidLayer({ audit, viewerId }: { audit: Audit; viewerId: s
     return (
       <section className="comparison">
         <div className="wrap">
-          <p>
-            One scan, no history. Paid plans let you compare scans over time.
-          </p>
+          <p>One scan, no history. Paid plans let you compare scans over time.</p>
           <Link className="btn" href={{ pathname: "/pricing", query: { auditId: audit.id } }}>
             See pricing{price ? " · Report " + price.report + " once" : ""}
           </Link>
@@ -54,7 +67,7 @@ export async function PaidLayer({ audit, viewerId }: { audit: Audit; viewerId: s
       </section>
     );
   }
-  const scans = await prisma.audit.findMany({
+  const history = await prisma.audit.findMany({
     where: {
       userId: viewerId,
       hostname: audit.hostname,
@@ -62,8 +75,33 @@ export async function PaidLayer({ audit, viewerId }: { audit: Audit; viewerId: s
       engineVersion: { not: null },
     },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, createdAt: true, checkResults: { select: { checkId: true, status: true } } },
+    select: {
+      id: true,
+      createdAt: true,
+      checkResults: {
+        select: {
+          checkId: true,
+          status: true,
+          value: true,
+          evidence: {
+            select: { artefactId: true, excerpt: true },
+            where: { artefactId: { not: null }, excerpt: { not: null } },
+          },
+        },
+      },
+    },
   });
+  const scans = history.map(({ checkResults, ...scan }) => ({
+    ...scan,
+    checkResults: checkResults.map((c) => ({
+      checkId: c.checkId,
+      value: c.value,
+      status:
+        ["pass", "warn", "fail"].includes(c.status) && !readableMeasurement(c, false).measurement
+          ? "not_measured"
+          : c.status,
+    })),
+  }));
   const index = scans.findIndex((s) => s.id === audit.id);
   const current = scans[index];
   const previous = scans[index - 1];

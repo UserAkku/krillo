@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Hero } from "../components/landing/orange/Hero";
-import { Sections } from "../components/landing/orange/Sections";
+import { ExampleReport, Sections } from "../components/landing/orange/Sections";
 import { EvidenceReport } from "../components/report/EvidenceReport";
 import type { EvidenceReport as Report } from "../lib/report/load";
 import sample from "../lib/engine/sample.json";
@@ -11,10 +11,14 @@ const report = sample as unknown as Report;
 test("homepage uses two saved findings, five questions and a permission notice", () => {
   const html = renderToStaticMarkup(
     <>
-      <Hero />
+      <Hero>
+        <ExampleReport />
+      </Hero>
       <Sections findings={report.findings} />
     </>,
   );
+  assert.match(html, /Example report: a real audit of nodejs.org/);
+  assert.equal(html.match(/class="answer-state /g)?.length, 4);
   assert.match(html, /own or are authorised to test/);
   assert.equal(html.match(/<details/g)?.length, 5);
   assert.equal(html.match(/<article/g)?.length, 2);

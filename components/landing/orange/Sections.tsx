@@ -1,3 +1,7 @@
+import { Verdicts } from "@/components/report/Verdicts";
+import { presentReport } from "@/lib/report/measurement";
+import type { EvidenceReport } from "@/lib/report/load";
+import sample from "@/lib/engine/sample.json";
 import Link from "next/link";
 import type { ReportFinding } from "@/lib/report/load";
 
@@ -21,6 +25,15 @@ export const questions = [
   ["Can Krillo predict AI citations?", "No. Each assistant selects its sources."],
 ];
 
+export function ExampleReport() {
+  return (
+    <aside className="example-report">
+      <p className="proof-label">Example report: a real audit of nodejs.org</p>
+      <Verdicts checks={presentReport(sample as unknown as EvidenceReport, true).checks} samplePreview />
+    </aside>
+  );
+}
+
 export function Sections({ findings }: { findings: ReportFinding[] }) {
   const examples = [
     ["search.duplicate-titles", "Three pages shared a title"],
@@ -30,7 +43,6 @@ export function Sections({ findings }: { findings: ReportFinding[] }) {
     <>
       <section className="proof">
         <div className="wrap">
-          <p className="proof-label">Saved audit / nodejs.org</p>
           <h2>Two findings from one scan</h2>
           <div className="proof-list">
             {examples.map(([id, title], i) => {

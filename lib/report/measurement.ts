@@ -97,12 +97,19 @@ export const formats: Record<string, (value: unknown) => string | null> = {
   'trust.no-cta': format({ action: flag }, v => v.action ? 'Action found' : 'No action found'),
 };
 
+type StoredReading = Pick<ReportCheck, "checkId" | "status" | "value"> & {
+  evidence: { artefactId: string | null; excerpt: string | null }[];
+};
+export function readableMeasurement(c: StoredReading, sample: boolean) {
+  const backed = c.evidence.some(e => (sample || e.artefactId) && e.excerpt?.trim());
+  return { backed, measurement: backed && formats[c.checkId]?.(c.value) };
+}
+
 export function presentCheck(c: ReportCheck, sample: boolean) {
   if (['not_measured', 'not_applicable', 'error'].includes(c.status)) {
     return { ...c, measurement: c.reason || 'No result recorded' };
   }
-  const backed = c.evidence.some(e => (sample || e.artefactId) && e.excerpt.trim());
-  const measurement = backed && formats[c.checkId]?.(c.value);
+  const { backed, measurement } = readableMeasurement(c, sample);
   if (measurement) return { ...c, measurement };
   if (c.status === 'info') return { ...c, measurement: '' };
   const reason = backed ? 'The saved measurement could not be read.' : 'No stored evidence for this check.';

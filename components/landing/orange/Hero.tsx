@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-export function Hero() {
+export function Hero({ children }: { children: React.ReactNode }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,42 +53,45 @@ export function Hero() {
   return (
     <section className="audit-intro" id="audit">
       <div className="wrap">
-        <h1>Find what’s broken on your website and what to fix first.</h1>
-        <p>
-          Krillo runs 52 checks for site owners and developers, then shows what went wrong, the evidence and how to fix it.
-        </p>
-        <form onSubmit={submit}>
-          <label htmlFor="audit-url">Website address</label>
-          <div className="url-field">
-            <input
-              id="audit-url"
-              name="url"
-              type="text"
-              required
-              maxLength={2048}
-              inputMode="url"
-              autoComplete="url"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="yourdomain.com"
-              value={url}
-              onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
-            />
-          </div>
-          <button type="submit" disabled={busy}>
-            {busy ? "Running audit…" : "Run the audit"}
-          </button>
-          <div role="status">
-            {error}
-            {limited && (
-              <>
-                {" "}
-                <a href="/login">Sign in</a>
-              </>
-            )}
-          </div>
-        </form>
-        <p className="permission">You may only scan a site you own or are authorised to test.</p>
+        <div>
+          <h1>Find what’s broken on your website and what to fix first.</h1>
+          <p>
+            Krillo runs 52 checks for site owners and developers, then shows what went wrong, the evidence and how to fix it.
+          </p>
+          <form onSubmit={submit}>
+            <label htmlFor="audit-url">Website address</label>
+            <div className="url-field">
+              <input
+                id="audit-url"
+                name="url"
+                type="text"
+                required
+                maxLength={2048}
+                inputMode="url"
+                autoComplete="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="yourdomain.com"
+                value={url}
+                onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
+              />
+            </div>
+            <button type="submit" disabled={busy}>
+              {busy ? "Running audit…" : "Run the audit"}
+            </button>
+            <div role="status">
+              {error}
+              {limited && (
+                <>
+                  {" "}
+                  <a href="/login">Sign in</a>
+                </>
+              )}
+            </div>
+          </form>
+          <p className="permission">You may only scan a site you own or are authorised to test.</p>
+        </div>
+        {children}
       </div>
     </section>
   );

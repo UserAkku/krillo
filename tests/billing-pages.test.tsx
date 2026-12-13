@@ -29,7 +29,16 @@ let count = 10;
 const history = ["fail", "pass", "fail"].map((status, i) => ({
   id: "scan" + i,
   createdAt: new Date(2026, 1, 1 + i),
-  checkResults: checkResults(status),
+  checkResults: [
+    { checkId: "search.missing-title", status, value: { pages: 2, missing: [] } },
+    {
+      checkId: "ai.noindex-pages",
+      status: i === 0 ? "fail" : "pass",
+      value: { noindex: i === 0 ? ["/"] : [], pages: 1 },
+    },
+    { checkId: "search.no-sitemap", status: "pass", value: { found: true, urls: 1 } },
+    { checkId: "search.duplicate-titles", status: "warn", value: { pages: 2, duplicates: [] } },
+  ].map((c) => ({ ...c, evidence: [{ artefactId: "a", excerpt: "evidence" }] })),
 }));
 global.prisma = {
   user: { findUnique: async () => ({ auditsToday: count, lastAuditDate: new Date() }) },
@@ -70,6 +79,7 @@ test("the owner can compare earlier and later scans, shared visitors only get th
   }
   assert.match(html, /scan0/);
   assert.match(html, /scan2/);
+  assert.match(html, /no → partly/);
   assert.match(html, /fail → pass/);
   assert.match(html, /pass → fail/);
   audit.id = "scan0";

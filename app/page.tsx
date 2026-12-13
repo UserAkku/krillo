@@ -1,5 +1,5 @@
 import { Hero } from "@/components/landing/orange/Hero";
-import { Sections, questions } from "@/components/landing/orange/Sections";
+import { ExampleReport, Sections, questions } from "@/components/landing/orange/Sections";
 import "@/components/landing/orange/landing.css";
 import sampleJson from "@/lib/engine/sample.json";
 import type { EvidenceReport } from "@/lib/report/load";
@@ -33,7 +33,9 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <Hero />
+      <Hero>
+        <ExampleReport />
+      </Hero>
       <Sections findings={sample.findings} />
     </>
   );

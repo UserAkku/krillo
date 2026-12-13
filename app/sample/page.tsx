@@ -9,10 +9,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/sample" },
   openGraph: openGraphFor(
     "Sample report",
-    "A real Krillo audit, unedited: every pillar counted check by check, every finding with the response it came from.",
+    "A real Krillo audit, unedited: four questions answered from stored checks, every finding with the response it came from.",
     "/sample",
   ),
-  description: "A real Krillo audit, unedited: every pillar counted check by check, every finding with the response it came from.",
+  description: "A real Krillo audit, unedited: four questions answered from stored checks, every finding with the response it came from.",
 };
 
 // A real scan written by scripts/make-sample.ts, rendered by the same component
