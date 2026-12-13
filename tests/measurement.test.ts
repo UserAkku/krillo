@@ -97,6 +97,7 @@ const cases: Record<string, [unknown, string]> = {
   'trust.no-contact': [{ contactLink: '/contact' }, 'Contact link found'],
   'trust.no-privacy': [{ privacyLink: null, mentionsPolicy: true }, 'Policy mentioned in text'],
   'trust.no-cta': [{ action: true }, 'Action found'],
+  'trust.email-auth': [{ spf: 'v=spf1 -all', spfQualifier: '-all', dmarcPolicy: 'reject' }, 'DMARC reject · SPF -all'],
 };
 
 test('each catalogue check has a formatter example', () => {

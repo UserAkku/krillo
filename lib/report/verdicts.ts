@@ -71,6 +71,7 @@ const partialReasons: Record<string, string> = {
   "trust.no-contact": "we could not find a way to contact you on the homepage",
   "trust.no-privacy": "we could not find a link to your privacy policy",
   "trust.no-cta": "your homepage lacks a clear next step for visitors",
+  "trust.email-auth": "your domain is not fully protected against forged email",
 };
 const headers = {
   "trust.no-hsts": "strict transport security",

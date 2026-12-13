@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Command } from "@/components/landing/orange/Hero";
 import sample from "@/lib/engine/sample.json";
+import { CATALOG } from "@/lib/engine/catalog";
 
 export const metadata = { title: "Documentation", alternates: { canonical: "/docs" } };
 export default function Docs() {
@@ -23,7 +24,7 @@ export default function Docs() {
           crawls. The markup tells you what a site declares. It can’t tell you whether the business name or
           address is correct.
         </p>
-        <Link href="/checks">Browse all 52 checks →</Link>
+        <Link href="/checks">Browse all {CATALOG.length} checks →</Link>
         <h2>Worked example: three pages, one title</h2>
         <p>The saved Node.js audit found the same title tag at three addresses.</p>
         {finding.check?.evidence.map((e) => (

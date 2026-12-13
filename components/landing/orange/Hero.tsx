@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-export function Hero({ children }: { children: React.ReactNode }) {
+export function Hero({ children, checkCount }: { children: React.ReactNode; checkCount: number }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,7 +56,7 @@ export function Hero({ children }: { children: React.ReactNode }) {
         <div>
           <h1>Find what’s broken on your website and what to fix first.</h1>
           <p>
-            Krillo runs 52 checks for site owners and developers, then shows what went wrong, the evidence and how to fix it.
+            Krillo runs {checkCount} checks for site owners and developers, then shows what went wrong, the evidence and how to fix it.
           </p>
           <form onSubmit={submit}>
             <label htmlFor="audit-url">Website address</label>

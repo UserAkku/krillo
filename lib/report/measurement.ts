@@ -95,6 +95,15 @@ export const formats: Record<string, (value: unknown) => string | null> = {
   'trust.no-privacy': format({ privacyLink: optionalText, mentionsPolicy: flag.optional() }, v =>
     v.privacyLink ? 'Policy link found' : v.mentionsPolicy ? 'Policy mentioned in text' : 'No policy link found'),
   'trust.no-cta': format({ action: flag }, v => v.action ? 'Action found' : 'No action found'),
+  'trust.email-auth': format({
+    spf: optionalText,
+    spfQualifier: optionalText,
+    dmarcPolicy: optionalText,
+  }, v => {
+    const dmarc = v.dmarcPolicy ? `DMARC ${v.dmarcPolicy}` : 'No DMARC record';
+    const spf = v.spf ? `SPF ${v.spfQualifier ?? 'present'}` : 'no SPF record';
+    return `${dmarc} · ${spf}`;
+  }),
 };
 
 type StoredReading = Pick<ReportCheck, "checkId" | "status" | "value"> & {
