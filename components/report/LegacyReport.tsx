@@ -1,3 +1,4 @@
+import { Verdicts } from "./Verdicts";
 import { StartHere } from "./StartHere";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
@@ -42,6 +43,7 @@ export function LegacyReport({
           )}
         </div>
       </section>
+      <Verdicts checks={[]} legacy />
       <StartHere items={issues.slice(0, 3).map(issue => ({
         anchor: `issue-${issue.id}`, title: issue.title, fix: issue.fixSuggestion,
       }))} />

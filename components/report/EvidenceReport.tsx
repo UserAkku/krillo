@@ -1,3 +1,4 @@
+import { Verdicts } from "./Verdicts";
 import { StartHere } from "./StartHere";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
@@ -79,7 +80,7 @@ type PresentedCheck = ReturnType<typeof presentCheck>;
 
 function CheckRow({ c, auditId }: { c: PresentedCheck; auditId: string }) {
   return (
-    <li className={`r-check ${c.status}`}>
+    <li className={`r-check ${c.status}`} id={`check-${c.checkId}`}>
       <details>
         <summary>
           <span className="r-check-title">{c.catalog?.title ?? c.checkId}</span>
@@ -276,24 +277,7 @@ export function EvidenceReport({ layer, report, viewerId, mode = "live" }: { lay
         </div>
       </section>
 
-      <section className="r-band">
-        <div className="wrap">
-          <div className="r-section-head">
-            <h2>Four pillars, counted check by check</h2>
-            <p>
-              A pillar shows how many of its measured checks passed. With fewer than {MIN_MEASURED} measured checks it shows
-              &ldquo;not measured&rdquo; and why, never a score. Open one to see every check and what it read.
-            </p>
-          </div>
-          <div className="r-pillars">
-            {pillars.map((p) => (
-              <PillarBlock key={p.pillar} p={p} checks={checks} auditId={audit.id} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {layer}
+      <Verdicts checks={checks} />
       <StartHere items={findings.slice(0, 3).map(f => ({
         anchor: `f-${f.checkId}`, title: f.title, fix: f.fix[0],
       }))} />
@@ -312,6 +296,25 @@ export function EvidenceReport({ layer, report, viewerId, mode = "live" }: { lay
           {findings.map((f, i) => (
             <FindingCard key={f.id} f={f} n={i + 1} auditId={audit.id} />
           ))}
+        </div>
+      </section>
+
+      {layer}
+
+      <section className="r-band">
+        <div className="wrap">
+          <div className="r-section-head">
+            <h2>All checks and evidence</h2>
+            <p>
+              A pillar shows how many of its measured checks passed. With fewer than {MIN_MEASURED} measured checks it shows
+              &ldquo;not measured&rdquo; and why, never a score. Open one to see every check and what it read.
+            </p>
+          </div>
+          <div className="r-pillars">
+            {pillars.map((p) => (
+              <PillarBlock key={p.pillar} p={p} checks={checks} auditId={audit.id} />
+            ))}
+          </div>
         </div>
       </section>
 

@@ -769,3 +769,35 @@ ul,ol{margin:0;padding:0;list-style:none}
 .start-here li{list-style:decimal;margin-left:24px;padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .start-here li::marker{color:var(--orange-deep);font-weight:600}
 .start-here a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Four owner questions, backed by the same checks as the report. */
+.answers{background:var(--paper);color:var(--ink);padding-block:clamp(24px,4vw,54px)}
+.answer{border-top:1px solid var(--line-2);overflow-wrap:anywhere}
+.answer:last-child{border-bottom:1px solid var(--line-2)}
+.answer summary,div.answer{display:grid;grid-template-columns:120px minmax(0,1fr) 28px;gap:6px 22px;padding:22px 0;align-items:center}
+.answer summary{list-style:none;cursor:pointer}
+.answer summary::-webkit-details-marker{display:none}
+.answer summary::after{content:'+';grid-column:3;grid-row:1;font:500 24px var(--mono)}
+.answer[open] summary::after{content:'−'}
+.answer-state{grid-column:1;grid-row:1;justify-self:start;font:600 12px var(--mono);text-transform:uppercase;padding:7px 10px;border-radius:6px;background:var(--paper-2);color:var(--ink)}
+.answer-state.yes{background:#ccebd5;color:#124424}
+.answer-state.no{background:#ffcfbc;color:#78200d}
+.answer-state.partly{background:#ffe2a6;color:#593400}
+.question{grid-column:2;grid-row:1;font:600 clamp(19px,2vw,24px)/1.2 var(--sans)}
+.answer-text{grid-column:2;grid-row:2;max-width:82ch}
+.answer ul{padding-bottom:24px}
+.answer li{display:flex;justify-content:space-between;gap:16px;padding-block:10px;border-top:1px solid var(--line);font-size:15px}
+.answer li a{text-decoration:underline;text-underline-offset:4px}
+.answer li span{max-width:55%;text-align:right}
+.answers.preview{background:none;color:inherit;padding:0 0 36px}
+.answers.preview .wrap{padding:0}
+.preview .answer{border-color:var(--line-inv-2)}
+.preview .answer-text{grid-column:2/-1}
+.r-check:target{outline:2px solid var(--orange);outline-offset:-2px}
+@media(max-width:720px){
+ .answer summary,div.answer{grid-template-columns:auto 1fr auto;gap:10px;padding-block:18px}
+ .answer-text{grid-column:1/-1!important}
+ .answer li{display:grid;gap:4px}
+ .answer li span{max-width:none;text-align:left}
+ .answer-state{font-size:11px;max-width:86px}
+}
