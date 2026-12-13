@@ -8,60 +8,66 @@ export interface HeroSample {
   host: string;
   createdAtLabel: string;
   pillars: PillarSummary[];
-  top: Array<{ id: string; title: string; why: string; effortMinutes: number | null }>;
+  measured: string;
+  sources: string[];
 }
 
-/**
- * The card beside the form: a real scan, counted check by check, exactly as the
- * report counts it. There is no score on it, because the report has none.
- */
-function Panel({ sample }: { sample: HeroSample | null }) {
-  if (!sample) {
-    return (
-      <div className="panel">
-        <p className="panel-empty">Run an audit and the report opens here: every pillar counted check by check, every finding with its evidence.</p>
-      </div>
-    );
-  }
+function Panel({ sample }: { sample: HeroSample }) {
+  const [detail, show] = useState(false);
   return (
-    <div className="panel">
-      <div className="panel-head">
+    <article data-ui="report" className="kl-report">
+      <header>
         <div>
-          <div className="lbl">Sample report</div>
-          <div className="panel-host">{sample.host}</div>
+          <small>Sample report</small>
+          <strong className="kl-host">{sample.host}</strong>
         </div>
-        <div className="panel-right">
-          <div className="sub">Scanned {sample.createdAtLabel}</div>
-        </div>
+        <time>{sample.createdAtLabel}</time>
+      </header>
+      <div className="kl-tabs">
+        <button aria-pressed={!detail} onClick={() => show(false)}>
+          Overview
+        </button>
+        <button aria-pressed={detail} onClick={() => show(true)}>
+          Title evidence
+        </button>
       </div>
-      <div className="ev-grid">
-        <div className="pillars">
-          {sample.pillars.map((p) => (
-            <div className="pillar" key={p.pillar}>
-              <div className="lbl">{p.label}</div>
-              <div className="v">{p.state === "measured" ? `${p.passed} of ${p.measured}` : "Not measured"}</div>
-              <div className="t">{p.state === "measured" ? "checks passed" : "too few checks ran"}</div>
-            </div>
-          ))}
-        </div>
-        <div className="fixcol">
-          {sample.top.map((f, i) => (
-            <div className="fix" key={f.id}>
-              <span className="rank">{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <b>{f.title}</b>
-                <span className="d">{f.why.split(". ")[0].replace(/\.$/, "")}.</span>
+      <div className="kl-stack">
+        <div aria-hidden={detail}>
+          {sample.pillars.map((p) => {
+            const measured = p.measured >= 3 && p.state === "measured";
+            return (
+              <div className="kl-row" key={p.pillar}>
+                <strong>{p.label}</strong>
+                <span>
+                  {measured ? `${p.passed} of ${p.measured} measured checks passed` : "not measured"}
+                </span>
+                {measured && (
+                  <div aria-hidden="true">
+                    {Array.from({ length: p.measured }, (_, i) => (
+                      <i key={i} data-pass={i < p.passed} />
+                    ))}
+                  </div>
+                )}
               </div>
-              {f.effortMinutes ? <span className="tag">{f.effortMinutes} MIN</span> : null}
+            );
+          })}
+        </div>
+        <div aria-hidden={!detail}>
+          <h3>Duplicate page titles</h3>
+          <p>{sample.measured}</p>
+          {sample.sources.map((source) => (
+            <div className="kl-source" key={source}>
+              {source}
             </div>
           ))}
         </div>
       </div>
-    </div>
+      <a href="/sample">Open the full report ↗</a>
+    </article>
   );
 }
 
-export function Hero({ sample, checkCount }: { sample: HeroSample | null; checkCount: number }) {
+export function Hero({ sample, checkCount }: { sample: HeroSample; checkCount: number }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -79,6 +85,7 @@ export function Hero({ sample, checkCount }: { sample: HeroSample | null; checkC
       try {
         const res = await fetch("/api/scan", {
           method: "POST",
+          signal: AbortSignal.timeout(90000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: target }),
         });
@@ -95,7 +102,13 @@ export function Hero({ sample, checkCount }: { sample: HeroSample | null; checkC
         window.location.assign(`/audit/${data.auditId}`);
         return;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "The audit did not run");
+        setError(
+          err instanceof Error && err.name === "TimeoutError"
+            ? "The audit timed out. Check My audits before trying again."
+            : err instanceof Error
+              ? err.message
+              : "The audit did not run",
+        );
       } finally {
         setBusy(false);
       }
@@ -116,60 +129,88 @@ export function Hero({ sample, checkCount }: { sample: HeroSample | null; checkC
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    void run(url);
+    void run(String(new FormData(event.currentTarget).get("url") ?? "").trim());
   }
 
   return (
-    <section className="wrap hero" id="audit">
-      <div className="hero-copy">
-        <h1>
-          Your site is leaking customers. <em>Find where.</em>
-        </h1>
-        <p className="lede">Krillo finds what your site leaks, in under a minute.</p>
-        <form onSubmit={submit} noValidate>
-          <label className="lbl action-label" htmlFor="audit-url">
-            Your website
-          </label>
-          <div className="action">
-            <span className="prefix" aria-hidden="true">
-              https://
-            </span>
-            <input
-              id="audit-url"
-              name="url"
-              type="text"
-              inputMode="url"
-              autoComplete="url"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder="yourdomain.com"
-              aria-label="Your website address"
-              value={url}
-              onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
-            />
-            <button className="btn" type="submit" disabled={busy}>
-              {busy ? "Running" : "Run the audit"}
-            </button>
+    <section className="kl" id="audit">
+      <div className="wrap">
+        <nav aria-label="Main">
+          <a className="kl-skip" href="#audit-url">
+            Skip to audit
+          </a>
+          <a className="kl-brand" href="/">krillo</a>
+          <a href="/checks">{checkCount} checks</a>
+          <a className="kl-wide" href="/sample">
+            View report
+          </a>
+          <a className="kl-wide" href="#faq">
+            FAQ
+          </a>
+          <a href="/dashboard">My audits ↗</a>
+        </nav>
+        <div className="hero-text kl-intro">
+          <div>
+            <h1>
+              Website audit.
+              <br />
+              Find the gaps.
+            </h1>
+            <p>
+              {checkCount} checks cover search, AI visibility, speed and trust. See what failed and how to
+              verify each fix.
+            </p>
+            <form onSubmit={submit}>
+              <label htmlFor="audit-url">Website address</label>
+              <div className="kl-field">
+                <input
+                  id="audit-url"
+                  name="url"
+                  type="text"
+                  required
+                  maxLength={2048}
+                  inputMode="url"
+                  autoComplete="url"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="yourdomain.com"
+
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
+                />
+              </div>
+              <button type="submit" disabled={busy}>
+                {busy ? "Running audit…" : "Run the audit"}
+              </button>
+              <div role="status">{error}</div>
+            </form>
           </div>
-        </form>
-        <div className="err" role="alert">
-          {error}
+          <Panel sample={sample} />
         </div>
-        <div className="meta">
-          <span>{checkCount} checks</span>
-          <span>Under a minute</span>
-          <span>Free to run</span>
-        </div>
-      </div>
-      <div className="evidence">
-        <div className="evidence-top">
-          <span className="lbl">The report you get</span>
-          <span className="lbl evidence-note">
-            {sample ? `A real audit of ${sample.host}` : "Run one above to see it"}
-          </span>
-        </div>
-        <Panel sample={sample} />
       </div>
     </section>
+  );
+}
+
+export function Command() {
+  const command = "npm ci && npx tsx scripts/scan.ts nodejs.org";
+  const [message, setMessage] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(command);
+      setMessage("Copied");
+    } catch {
+      setMessage("Select the command to copy it manually.");
+    }
+    setTimeout(() => setMessage(""), 3500);
+  }
+  return (
+    <>
+      <div className="kl-command" data-ui="command">
+        <code>{command}</code>
+        <button onClick={copy}>Copy command</button>
+      </div>
+      <div role="status">{message}</div>
+    </>
   );
 }
