@@ -7,6 +7,7 @@ import { ENGINE_VERSION } from './catalog';
 import { summarisePillars } from './pillar';
 import { Recorder, fetchRegion } from './record';
 import { buildVerdict, orderFindings, rankFindings } from './score';
+import { extractBusiness } from './business';
 import type { AuditResult, Finding } from './types';
 
 export interface RunOptions extends CrawlOptions {
@@ -56,6 +57,13 @@ export async function runAudit(input: string, opts: RunOptions = {}): Promise<Au
     https: ctx.origin.startsWith('https://'),
   };
 
+  const business = extractBusiness({
+    origin: ctx.origin,
+    pages: ctx.pages,
+    feed: ctx.feed,
+    store: ctx.store,
+  });
+
   const done = Date.now();
   const timing: ScanTiming = { crawlMs: crawled - started, checksMs: done - crawled, totalMs: done - started, artefacts: ctx.store.all().length };
   console.log('[krillo-scan] ' + JSON.stringify({ host: ctx.host, ...timing, measured: pillars.reduce((s, p) => s + p.measured, 0), findings: findings.length }));
@@ -78,6 +86,7 @@ export async function runAudit(input: string, opts: RunOptions = {}): Promise<Au
     checks,
     artefacts: ctx.store.all(),
     facts,
+    business,
     timing,
   };
 }

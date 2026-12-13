@@ -52,6 +52,7 @@ export interface EvidenceReport {
   kind: 'evidence';
   audit: { id: string; host: string; url: string; createdAt: string; isPublic: boolean; userId: string | null };
   facts?: Pick<SiteFacts, 'pagesCrawled' | 'pagesUnread' | 'unreadPaths'>;
+  business?: import('../engine/business').BusinessLayer;
   engineVersion: string;
   headline: string;
   verdict: string;
