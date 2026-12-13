@@ -1,4 +1,4 @@
-import { CATALOG, CATALOG_BY_ID } from "@/lib/engine/catalog";
+import { CATALOG } from "@/lib/engine/catalog";
 import { MIN_MEASURED } from "@/lib/engine/pillar";
 
 // Reuse the engine's evidence floor. One or two readings are too little
@@ -25,6 +25,52 @@ const yesAnswers = {
   google:
     "Yes - every page we read has its own title, one main heading, a sitemap and structured data Google can parse.",
   trust: "Yes - served over HTTPS with the security headers set and every cookie flagged.",
+};
+// Catalog titles describe the passing condition. Explain the observed problem instead.
+const partialReasons: Record<string, string> = {
+  "ai.robots-blocks-all": "your robots.txt rules restrict crawler access",
+  "ai.robots-blocks-ai-bots": "your robots.txt rules restrict some AI crawlers",
+  "ai.firewall-blocks-ai": "AI crawlers do not all receive the same homepage as a browser",
+  "ai.content-not-in-html": "some of your homepage text is missing from the HTML",
+  "ai.no-llms-txt": "we could not read an llms.txt file on your site",
+  "ai.no-organization-schema": "your structured data is missing information about your organization",
+  "ai.schema-no-sameas": "your organization’s structured data does not link to your other profiles",
+  "ai.no-content-schema": "some pages lack structured data about their content",
+  "ai.thin-content": "some pages have very little text to quote",
+  "ai.noindex-pages": "some pages tell Google not to index them",
+  "search.title-too-long": "some titles are too long to fit in a search result",
+  "search.missing-description": "some pages lack a meta description",
+  "search.missing-canonical": "some pages do not declare a canonical URL",
+  "search.h1-problem": "some pages have no main heading or more than one",
+  "search.no-robots": "we could not read your robots.txt file",
+  "search.no-sitemap": "we could not read your sitemap",
+  "search.empty-sitemap": "your sitemap lists no pages",
+  "search.few-internal-links": "your homepage links to very few other pages on your site",
+  "search.broken-links": "some links on your homepage do not work",
+  "search.weak-open-graph": "your page lacks some details for link previews",
+  "search.redirect-chain": "your homepage takes more than one redirect to load",
+  "search.http-served": "the HTTP address does not redirect to HTTPS",
+  "search.no-lang": "your page does not declare its language",
+  "search.no-viewport": "your page lacks a usable viewport setting for phones",
+  "speed.lcp-poor": "the main content takes over four seconds to appear",
+  "speed.lcp-slow": "the main content takes over 2.5 seconds to appear",
+  "speed.inp-slow": "your page takes over 200 ms to respond to interactions",
+  "speed.cls-shift": "content shifts while the page loads",
+  "speed.heavy-images": "some images exceed 400 KB",
+  "speed.legacy-image-format": "some large images use older formats",
+  "speed.no-compression": "some scripts or stylesheets are sent without compression",
+  "speed.weak-cache": "some static files have a cache lifetime of less than a day",
+  "speed.render-blocking": "some files delay the first paint",
+  "speed.third-party": "your page loads files from many third-party domains",
+  "speed.images-no-dimensions": "some images lack dimensions to reserve their space",
+  "speed.no-lazy-loading": "some images below the fold load immediately",
+  "speed.large-html": "your page sends a large HTML document",
+  "speed.no-field-data": "we could not read real-user speed data for your page",
+  "trust.mixed-content": "some resources load over plain HTTP",
+  "trust.exposed-files": "visitors can read files that should be private",
+  "trust.no-contact": "we could not find a way to contact you on the homepage",
+  "trust.no-privacy": "we could not find a link to your privacy policy",
+  "trust.no-cta": "your homepage lacks a clear next step for visitors",
 };
 const headers = {
   "trust.no-hsts": "strict transport security",
@@ -75,11 +121,7 @@ function answer(group: Group, measured: VerdictCheck[]): { state: State; sentenc
   // when a different check actually triggered it.
   const fallback = () =>
     problems.length
-      ? partly(
-          "Partly - " +
-            (CATALOG_BY_ID.get(problems[0].checkId)?.title ?? problems[0].checkId) +
-            " needs attention.",
-        )
+      ? partly(`Partly - ${partialReasons[problems[0].checkId] ?? "one of the checks for this question did not pass"}.`)
       : yes("Yes - all measured checks for this question passed.");
 
   switch (group) {
@@ -196,10 +238,10 @@ function answer(group: Group, measured: VerdictCheck[]): { state: State; sentenc
       if (missing.length === Object.keys(headers).length)
         return no("No - all four security headers we checked are missing.");
       if (issue("trust.cookie-flags")) missing.push("required cookie flags");
-      if (missing.length && passed("search.http-served"))
-        return partly(
-          `Partly - served over HTTPS, but ${new Intl.ListFormat("en").format(missing)} ${missing.length === 1 ? "is" : "are"} missing, so browsers allow less protection than they could.`,
-        );
+      if (missing.length) {
+        const subject = passed("search.http-served") ? "your site uses HTTPS but lacks" : "your site lacks";
+        return partly(`Partly - ${subject} ${new Intl.ListFormat("en").format(missing)}.`);
+      }
       if (
         !problems.length &&
         ["search.http-served", "trust.cookie-flags", ...Object.keys(headers)].every(passed)

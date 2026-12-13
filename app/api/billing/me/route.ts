@@ -8,10 +8,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const userId = (await auth())?.user?.id;
+  const headers = { "Cache-Control": "no-store" };
+  if (!userId) return Response.json({ configured: false }, { headers });
   const { prices, reason } = await pricingStatus();
   const configured = !!prices;
-  const headers = { "Cache-Control": "no-store" };
-  if (!userId) return Response.json({ configured, reason }, { headers });
   const query = new URL(request.url).searchParams;
   if (query.has("since"))
     return Response.json({ ...(await confirmation(userId, query)), configured, reason }, { headers });
