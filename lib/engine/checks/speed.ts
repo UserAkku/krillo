@@ -303,13 +303,15 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
       return !m || parseInt(m[1], 10) < 86400;
     });
     const value = { checked: candidates.length, weak: weak.map((a) => ({ url: a.url, cacheControl: a.cacheControl || null })) };
-    if (weak.length < 3) return pass(value, ...candidates.slice(0, 4).map((a) => ev.header(a.artefact, 'cache-control')));
+    if (weak.length === 0) return pass(value, ...candidates.slice(0, 4).map((a) => ev.header(a.artefact, 'cache-control')));
     return failed(
       value,
       {
-        severity: 'medium',
-        title: `${weak.length} static files are not cached for long`,
-        evidence: `These carry no max-age or less than a day: ${weak.slice(0, 4).map((a) => shortPath(a.url)).join(', ')}.`,
+        severity: weak.length < 3 ? 'low' : 'medium',
+        title: weak.length === 1 ? '1 static file is not cached for long' : `${weak.length} static files are not cached for long`,
+        evidence: weak.length === 1
+          ? `${shortPath(weak[0].url)} has no max-age or one below a day.`
+          : `These carry no max-age or less than a day: ${weak.slice(0, 4).map((a) => shortPath(a.url)).join(', ')}.`,
         why: 'Without a long cache, every repeat visit re-downloads the same files, and your CDN cannot absorb traffic spikes.',
         fix: ['Serve hashed filenames with Cache-Control: public, max-age=31536000, immutable.'],
         code: { lang: 'txt', body: 'Cache-Control: public, max-age=31536000, immutable' },
@@ -383,13 +385,15 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
     if (!imgs.length) return notApplicable('The homepage HTML has no img tags.');
     const noDims = imgs.filter((t) => !(t.attrs.width && t.attrs.height) && !/aspect-ratio/i.test(t.attrs.style || ''));
     const value = { images: imgs.length, withoutDimensions: noDims.length };
-    if (noDims.length < 2) return pass(value, ...imgs.slice(0, 3).map((t) => ev.offset(ctx.home.artefact, t.index)));
+    if (noDims.length === 0) return pass(value, ...imgs.slice(0, 3).map((t) => ev.offset(ctx.home.artefact, t.index)));
     return failed(
       value,
       {
-        severity: 'medium',
-        title: `${noDims.length} images have no width and height, so the page jumps as they load`,
-        evidence: `${noDims.length} of ${imgs.length} img tags on the homepage set neither width nor height, for example ${shortPath(noDims[0].attrs.src || 'inline image')}.`,
+        severity: noDims.length < 2 ? 'low' : 'medium',
+        title: noDims.length === 1 ? '1 image is missing dimensions' : `${noDims.length} images have no width and height, so the page jumps as they load`,
+        evidence: noDims.length === 1
+          ? `${shortPath(noDims[0].attrs.src || 'The inline image')} is missing width or height and has no inline aspect ratio.`
+          : `${noDims.length} of ${imgs.length} img tags on the homepage set neither width nor height, for example ${shortPath(noDims[0].attrs.src || 'inline image')}.`,
         why: 'The browser reserves no space for an image without dimensions, so everything below it shifts down when the image arrives. That shift is what Cumulative Layout Shift measures, and it makes people tap the wrong link.',
         fix: ['Add width and height attributes matching the real aspect ratio.', 'Or set aspect-ratio in CSS on the image container.'],
         code: { lang: 'html', body: '<img src="/photo.avif" width="1200" height="800" alt="..." />' },
@@ -406,12 +410,12 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
     if (imgs.length < 6) return notApplicable(`The homepage has ${imgs.length} img tag${imgs.length === 1 ? '' : 's'}; lazy loading matters from about six.`);
     const eager = imgs.filter((t) => !('loading' in t.attrs) && !('fetchpriority' in t.attrs));
     const value = { images: imgs.length, withoutStrategy: eager.length };
-    if (eager.length < 4) return pass(value, ...imgs.slice(0, 3).map((t) => ev.offset(ctx.home.artefact, t.index)));
+    if (eager.length === 0) return pass(value, ...imgs.slice(0, 3).map((t) => ev.offset(ctx.home.artefact, t.index)));
     return failed(
       value,
       {
         severity: 'low',
-        title: `${eager.length} images load immediately, including ones far below the fold`,
+        title: eager.length < 4 ? `${eager.length} ${eager.length === 1 ? 'image loads' : 'images load'} eagerly without a loading hint` : `${eager.length} images load immediately, including ones far below the fold`,
         evidence: `Only ${imgs.length - eager.length} of ${imgs.length} images on the homepage declare a loading strategy.`,
         why: 'Images below the fold compete with the ones the visitor can actually see, and delay the first paint on a phone.',
         fix: ['Add loading="lazy" to every image that is not in the first screen, and fetchpriority="high" to the one that is.'],

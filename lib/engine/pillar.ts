@@ -41,7 +41,7 @@ export interface PillarSummary {
   failed: number;
   /** Checks that did not apply to this site (they are neither passes nor gaps). */
   notApplicable: number;
-  /** Checks that ran without a pass or fail: not measured, errored, or informational. */
+  /** All checks outside the measured count, including the notApplicable subset. */
   unmeasured: Array<{ checkId: string; status: string; reason: string }>;
 }
 
@@ -62,7 +62,7 @@ export function summarisePillar(pillar: Pillar, rows: PillarRow[]): PillarSummar
     failed: count('fail'),
     notApplicable: count('not_applicable'),
     unmeasured: mine
-      .filter((r) => !MEASURED_STATUSES.has(r.status) && r.status !== 'not_applicable')
+      .filter((r) => !MEASURED_STATUSES.has(r.status))
       .map((r) => ({ checkId: r.checkId, status: r.status, reason: r.reason || 'No reason was recorded.' })),
   };
 }
