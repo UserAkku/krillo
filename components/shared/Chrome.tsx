@@ -14,7 +14,7 @@ function OrangeNav({ session }: { session: Session | null }) {
         <nav className="nav-links" aria-label="Main">
           <Link href="/checks">What we check</Link>
           <a href="/sample">Sample report</a>
-          <a href="/#monitoring">Monitoring</a>
+          <Link href="/pricing">Pricing</Link>
           <a href="/#faq">FAQ</a>
         </nav>
         <div className="nav-cta">

@@ -30,15 +30,24 @@ export async function POST(request: Request) {
     const audit = await prisma.audit.findFirst({
       where: {
         userId: user.id,
+        status: "complete",
+        engineVersion: { not: null },
         ...(data.plan === "report" ? { id: data.auditId } : { hostname: data.hostname }),
       },
       select: { id: true, hostname: true },
     });
     if (!audit) return NextResponse.json({ error: "Audit not found" }, { status: 404 });
 
+    const destination = new URL("/billing/return", SITE_URL);
+    destination.search = new URLSearchParams({
+      plan: data.plan,
+      auditId: audit.id,
+      since: String(Date.now()),
+    }).toString();
     const { checkout_url } = await client.checkoutSessions.create(
       {
         product_cart: [{ product_id: PRODUCTS[data.plan]!, quantity: 1 }],
+        feature_flags: { allow_customer_editing_email: false },
         customer: { email: user.email, name: user.name || user.email },
         metadata: {
           userId: user.id,
@@ -46,11 +55,18 @@ export async function POST(request: Request) {
           auditId: data.plan === "report" ? audit.id : "",
           hostname: audit.hostname,
         },
-        return_url: SITE_URL + "/billing/return",
+        return_url: destination.toString(),
         cancel_url: SITE_URL + "/pricing",
       },
       { headers: { "Idempotency-Key": crypto.randomUUID() } },
     );
+    // Fetch cannot follow a cross-origin checkout redirect. Keep 303 for navigation clients.
+    if (checkout_url && request.headers.get("accept") === "application/json") {
+      return NextResponse.json(
+        { checkoutUrl: checkout_url },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
     if (checkout_url) return NextResponse.redirect(checkout_url, 303);
     console.error("Checkout missing URL");
   } catch (error) {
