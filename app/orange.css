@@ -804,3 +804,37 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 /* Prose in a full-width band stays readable instead of running the page width. */
 .r-band .wrap>p{max-width:68ch}
+
+/* Business layer: quoted facts, labelled inferences, and the gaps. */
+.r-biz { display: grid; gap: 18px; margin-top: 8px; }
+.r-biz-row { border: 1px solid rgba(0,0,0,.12); border-radius: 14px; padding: 16px 18px; background: rgba(255,255,255,.55); }
+.r-biz-row h3 { margin: 0 0 6px; font-size: 1rem; letter-spacing: .01em; }
+.r-biz-lead { margin: 0 0 10px; }
+.r-biz-gap { margin: 0; opacity: .78; }
+.r-biz-list, .r-biz-signals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.r-biz-list li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.r-biz-list li code, .r-biz-signals li code { font-size: .78rem; opacity: .7; word-break: break-all; }
+.r-biz-list li { flex-wrap: wrap; }
+.r-biz-list li span { flex: 1 1 55%; min-width: 0; overflow-wrap: anywhere; }
+.r-biz-list li code { flex: 0 1 auto; text-align: right; }
+/* A URL is one token: on wide screens it never breaks inside the host. If it
+   does not fit it truncates with an ellipsis and keeps the full value in the
+   title attribute. Narrow screens stack it under the name instead. */
+@media (min-width: 641px) {
+  .r-biz-list li code.r-biz-path { display: inline-block; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  .r-biz-signals li code.r-biz-url { white-space: nowrap; }
+}
+.r-biz-signals li { font-size: .92rem; }
+.r-biz-signals q { quotes: "\201C" "\201D"; }
+.r-biz-unknown { border-style: dashed; background: rgba(255,255,255,.35); }
+.r-biz-unknown ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .92rem; }
+.r-biz-more { margin: 10px 0 0; font-size: .88rem; opacity: .8; }
+.r-biz-signals li strong { margin-right: .45em; }
+.r-biz-signals li q { margin-right: .35em; }
+.r-biz-signals li code { margin-left: .15em; }
+@media (max-width: 640px) {
+  .r-biz-list li code.r-biz-path { flex: 1 1 100%; max-width: 100%; display: block; text-align: left; opacity: .62; font-size: .74rem; white-space: normal; overflow: visible; }
+  .r-biz-signals li code { display: block; margin: .25em 0 0; opacity: .62; font-size: .74rem; }
+  .r-biz-signals li code.r-biz-url { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.r-biz-more a { text-decoration: underline; }

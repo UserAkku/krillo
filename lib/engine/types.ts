@@ -57,6 +57,8 @@ export interface SiteFacts {
   https: boolean;
 }
 
+import type { BusinessLayer } from './business';
+
 export interface AuditResult {
   id: string;
   url: string;
@@ -76,6 +78,8 @@ export interface AuditResult {
   checks: CheckResult[];
   artefacts: Artefact[];
   facts: SiteFacts;
+  /** What the site says about its own business, with the evidence for each line. */
+  business: BusinessLayer;
 }
 
 export const PILLAR_LABEL: Record<Pillar, string> = {

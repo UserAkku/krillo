@@ -55,6 +55,7 @@ export function toReportSnapshot(result: AuditResult, id = 'sample'): EvidenceRe
   return {
     kind: 'evidence',
     facts: result.facts,
+    business: result.business,
     audit: { id, host: result.host, url: result.finalUrl, createdAt: result.createdAt, isPublic: true, userId: null },
     engineVersion: result.engineVersion,
     headline: result.headline,
