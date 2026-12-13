@@ -735,6 +735,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 .comparison p{max-width:68ch;font-size:18px}
 .comparison details,.changes{width:100%;border-top:1px solid var(--line);padding-block:16px}
 .comparison summary{cursor:pointer;font-weight:600;margin-bottom:12px}
-.changes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.changes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .changes dd{font:600 32px var(--display)}
 @media(max-width:850px){.offers{grid-template-columns:1fr}.changes{grid-template-columns:1fr 1fr}}

@@ -19,7 +19,7 @@ test("comparison counts use check IDs and include changes in evidence", () => {
     checkResults("fail", "warn", "pass", "error", "not_measured", "pass"),
     checkResults("pass", "fail", "warn", "not_measured", "fail", "error").reverse(),
   );
-  assert.deepEqual(diff.counts, { Fixed: 1, "Still failing": 1, New: 2, "Still not measured": 2 });
+  assert.deepEqual(diff.counts, { Fixed: 1, "Still passing": 0, "Did not apply": 0, "Still failing": 1, New: 2, "Still not measured": 2 });
   assert.deepEqual(diff.flips.map((f) => f.checkId).sort(), ["check0", "check2", "check4", "check5"]);
 });
 
@@ -65,6 +65,9 @@ test("the owner can compare earlier and later scans, shared visitors only get th
     assert.doesNotMatch(html, /scan0|scan2/);
   }
   const html = await render("owner");
+  for (const label of ["Fixed", "Still passing", "Still failing", "New", "Still not measured", "Did not apply"]) {
+    assert.ok(html.includes(`<dt>${label}</dt>`));
+  }
   assert.match(html, /scan0/);
   assert.match(html, /scan2/);
   assert.match(html, /fail → pass/);

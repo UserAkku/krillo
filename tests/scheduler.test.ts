@@ -18,7 +18,7 @@ test("monitor compares by ID, including both directions of a flip", () => {
     checks("pass", "fail", "fail", "not_measured"),
     checks("fail", "pass", "fail", "error").reverse(),
   );
-  assert.deepEqual(counts, { Fixed: 1, New: 1, "Still failing": 1, "Still not measured": 1 });
+  assert.deepEqual(counts, { Fixed: 1, "Still passing": 0, "Did not apply": 0, New: 1, "Still failing": 1, "Still not measured": 1 });
   assert.deepEqual(flips.map((f) => f.checkId).sort(), ["rule0", "rule1"]);
 });
 
@@ -69,11 +69,24 @@ test("cron fails closed and accepts no query string secret", async () => {
   }
 });
 
+test("two clean scans show 52 still passing, zero fixed and no email", async () => {
+  const clean = checks(...Array(52).fill("pass"));
+  const { counts, flips } = compareChecks(clean, clean);
+  assert.equal(counts.Fixed, 0);
+  assert.equal(counts["Still passing"], 52);
+  assert.deepEqual(flips, []);
+  assert.equal(await notifyChanges(target, "current", clean, clean, async () => assert.fail("unexpected email")), false);
+});
+
 test("every ID counts once, including unchanged passes and checks in only one scan", () => {
   const before = checks("pass", "error", "warn", "fail", "pass");
-  const after = [...checks("pass", "pass", "fail", "error"), { checkId: "added", status: "warn" }];
+  const after = [
+    ...checks("pass", "pass", "fail", "error"),
+    { checkId: "added", status: "warn" },
+    { checkId: "irrelevant", status: "not_applicable" },
+  ];
   const { counts, flips } = compareChecks(before, after);
-  assert.deepEqual(counts, { Fixed: 2, New: 1, "Still failing": 1, "Still not measured": 2 });
+  assert.deepEqual(counts, { Fixed: 1, "Still passing": 1, "Did not apply": 1, New: 1, "Still failing": 1, "Still not measured": 2 });
   assert.equal(Object.values(counts).reduce((a, b) => a + b), new Set([...before, ...after].map(c => c.checkId)).size);
   assert.deepEqual(flips.map(f => f.checkId), ["rule1", "rule3", "rule4", "added"]);
 });

@@ -59,7 +59,7 @@ export async function notifyChanges(
   if (!result.success) throw new Error("Monitoring email failed");
   return true;
 }
-async function scan(target: Target, signal: AbortSignal) {
+async function scan(target: Target, signal: AbortSignal, onScanned: () => void) {
   const before = target.previousId
     ? await prisma.checkResult.findMany({
         where: { auditId: target.previousId },
@@ -73,6 +73,7 @@ async function scan(target: Target, signal: AbortSignal) {
   if (outcome.result.host.toLowerCase().replace(/^www[.]/, "") !== target.hostname) {
     throw new Error("Unexpected scan host: " + outcome.result.host);
   }
+  onScanned();
   return notifyChanges(target, outcome.stored.auditId, before, outcome.result.checks);
 }
 export async function monitor() {
@@ -82,15 +83,20 @@ export async function monitor() {
   });
   const targets = await Promise.race([dueHosts(), deadline]);
   const batch = targets.slice(0, 2);
+  let scanned = 0;
+  const recordScan = () => { scanned++; };
   const results = await Promise.allSettled(
-    batch.map((target) => Promise.race([scan(target, signal), deadline])),
+    batch.map((target) => Promise.race([scan(target, signal, recordScan), deadline])),
   );
   results.forEach((result, i) => {
     if (result.status === "rejected") console.error("Monitoring dropped", batch[i].hostname, result.reason);
   });
+  const deferred = targets.slice(batch.length);
+  const capacity = { due: targets.length, scanned, deferred: deferred.length };
+  console.log("Monitoring capacity", { ...capacity, deferredHosts: deferred.map((t) => t.hostname) });
   return {
+    ...capacity,
     attempted: results.length,
-    deferred: targets.length - results.length,
     failed: results.filter((r) => r.status === "rejected").length,
     emailed: results.filter((r) => r.status === "fulfilled" && r.value).length,
   };

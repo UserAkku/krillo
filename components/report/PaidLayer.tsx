@@ -15,7 +15,7 @@ function Changes({ before, after }: { before: Scan; after: Scan }) {
       <dl className="changes">
         {Object.entries(counts).map(([title, n]) => (
           <div key={title}>
-            <dt>{title === "Fixed" ? "Fixed or still passing" : title}</dt>
+            <dt>{title}</dt>
             <dd>{n}</dd>
           </div>
         ))}
