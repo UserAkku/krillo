@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/mail";
+import { presentReport } from "@/lib/report/measurement";
 import { loadEvidenceReport } from "@/lib/report/load";
 
 export async function POST(
@@ -30,7 +31,8 @@ export async function POST(
     // No score: the email says what the report says, counted check by check from
     // the stored results, and links to the report where every count opens up.
     const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-    const report = await loadEvidenceReport(audit.id);
+    const stored = await loadEvidenceReport(audit.id);
+    const report = stored && presentReport(stored, false);
     const rows = report
       ? report.pillars
           .map((p) => `<li><strong>${esc(p.label)}:</strong> ${p.state === "measured" ? `${p.passed} of ${p.measured} measured checks passed` : "not measured on this scan"}</li>`)

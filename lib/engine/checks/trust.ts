@@ -158,14 +158,21 @@ export async function trustChecks(ctx: Ctx, r: Recorder): Promise<void> {
     const setCookie = h['set-cookie'] || '';
     if (!setCookie) return notApplicable('The homepage response set no cookies.');
     const evidence = ev.header(home, 'set-cookie');
-    if (/;\s*secure/i.test(setCookie)) return pass({ secure: true }, evidence);
+    const flags = ['Secure', 'HttpOnly', 'SameSite'];
+    const missing = setCookie.split('\n').flatMap(cookie => {
+      const [pair, ...attributes] = cookie.split(';');
+      const names = attributes.map(a => a.split('=')[0].trim().toLowerCase());
+      const absent = flags.filter(flag => !names.includes(flag.toLowerCase()));
+      return absent.length ? [{ name: pair.split('=')[0].trim(), flags: absent }] : [];
+    });
+    if (!missing.length) return pass({ missing }, evidence);
     return failed(
-      { secure: false },
+      { missing },
       {
         severity: 'medium',
-        title: 'A cookie is set without the Secure flag',
-        evidence: `Set-Cookie received: ${setCookie.slice(0, 90)}${setCookie.length > 90 ? '...' : ''}`,
-        why: 'Without Secure, the cookie can be sent over plain http; without HttpOnly, any injected script can read it.',
+        title: 'Homepage cookies are missing security flags',
+        evidence: missing.map(c => `${c.name} is missing ${c.flags.join(', ')}.`).join(' '),
+        why: 'Secure restricts transmission to HTTPS, HttpOnly blocks script access and SameSite controls cross-site requests.',
         fix: ['Set Secure, HttpOnly and SameSite=Lax on session cookies.'],
         code: { lang: 'txt', body: 'Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax; Path=/' },
         effortMinutes: 15,

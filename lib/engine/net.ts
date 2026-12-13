@@ -76,6 +76,9 @@ export function describeFetchError(err: unknown, timeoutMs?: number): string {
 function headersToObject(h: Headers): Record<string, string> {
   const out: Record<string, string> = {};
   h.forEach((v, k) => { out[k.toLowerCase()] = v; });
+  // Preserve header boundaries even when Expires contains a comma.
+  const cookies = h.getSetCookie?.();
+  if (cookies?.length) out['set-cookie'] = cookies.join('\n');
   return out;
 }
 

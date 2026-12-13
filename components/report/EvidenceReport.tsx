@@ -1,8 +1,8 @@
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { EmailReportButton } from "@/components/audit/EmailReportButton";
-import { presentCheck } from "@/lib/report/measurement";
-import { summarisePillars, MIN_MEASURED, pillarLine, type PillarSummary } from "@/lib/engine/pillar";
+import { presentCheck, presentReport } from "@/lib/report/measurement";
+import { MIN_MEASURED, pillarLine, type PillarSummary } from "@/lib/engine/pillar";
 import { reportDate, type EvidenceReport as Report, type ReportEvidence, type ReportFinding } from "@/lib/report/load";
 import { ArtefactViewer } from "./ArtefactViewer";
 import { CopyButton } from "./CopyButton";
@@ -218,14 +218,7 @@ function FindingCard({ f, n, auditId }: { f: ReportFinding; n: number; auditId: 
 export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Report; viewerId: string | null; mode?: "live" | "sample" }) {
   const sample = mode === "sample";
   const { audit } = report;
-  const checks = report.checks.map(c => presentCheck(c, sample));
-  const pillars = summarisePillars(checks);
-  const byId = new Map(checks.map(c => [c.id, c]));
-  const findings = report.findings.flatMap(f => {
-    const check = byId.get(f.check.id);
-    return check && check.checkId === f.checkId && ["fail", "warn"].includes(check.status)
-      ? [{ ...f, check }] : [];
-  });
+  const { checks, pillars, findings, headline } = presentReport(report, sample);
   const measured = pillars.reduce((s, p) => s + p.measured, 0);
   const allPassed = measured > 0 && pillars.every(p => p.passed === p.measured);
   const total = pillars.reduce((s, p) => s + p.total, 0);
@@ -248,7 +241,7 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
             {report.durationMs != null && <span>in {(report.durationMs / 1000).toFixed(1)}s</span>}
             <span>engine {report.engineVersion}</span>
           </p>
-          {findings.length === report.findings.length && report.headline && <p className="r-headline">{report.headline}</p>}
+          {headline && <p className="r-headline">{headline}</p>}
           <p className="r-summary">
             {measured === 0
               ? `None of the ${total} checks could run. ${homeReason ?? ""} Nothing here counts for or against the site.`
