@@ -1,3 +1,4 @@
+import { reserve } from './guest';
 import { prisma } from '@/lib/prisma';
 import { normalizeInput } from '@/lib/engine/net';
 import { runAudit } from '@/lib/engine/run';
@@ -24,28 +25,45 @@ export async function dailyLimitReached(userId: string): Promise<boolean> {
   return (user?.plan ?? 'free') === 'free' && count >= FREE_DAILY_LIMIT;
 }
 
-export async function runAndStoreScan(input: string, userId: string): Promise<ScanOutcome> {
+export async function runAndStoreScan(input: string, actor: string | { ipHash: string }): Promise<ScanOutcome> {
   let target: string;
   try {
     target = normalizeInput(input);
   } catch {
     return { ok: false, status: 400, error: 'That does not look like a domain' };
   }
-  if (await dailyLimitReached(userId)) {
+  const userId = typeof actor === "string" ? actor : null;
+  if (userId && await dailyLimitReached(userId)) {
     return { ok: false, status: 429, error: `Daily audit limit reached (${FREE_DAILY_LIMIT} a day on the free plan). Try again tomorrow.` };
+  }
+
+  const slot = typeof actor === 'string' ? null : await reserve(actor.ipHash);
+  if (slot?.error) return { ok: false, status: 429, error: slot.error };
+  async function failed() {
+    if (slot?.ipHash) {
+      await prisma.anonymousLimit.updateMany({
+        where: { ipHash: slot.ipHash, startedAt: slot.startedAt }, data: { failed: true },
+      });
+    }
   }
 
   let result: AuditResult;
   try {
     result = await runAudit(target, { psiKey: process.env.PAGESPEED_API_KEY });
   } catch (err) {
+    await failed();
     return { ok: false, status: 502, error: err instanceof Error ? err.message : 'The audit did not run' };
   }
 
   let stored: PersistedScan;
   try {
-    stored = await persistScan(prisma, result, { userId });
+    stored = await persistScan(prisma, result, { userId, isGuest: !userId });
+    if (!userId) {
+      await prisma.audit.update({ where: { id: stored.auditId }, data: { isPublic: true } });
+      return { ok: true, result, stored };
+    }
   } catch (err) {
+    await failed();
     // Never show a report we could not store whole: the database refuses a result
     // without evidence, and a half-saved report would be exactly that.
     console.error('[krillo-scan] could not store the scan', err);

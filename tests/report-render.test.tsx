@@ -132,3 +132,13 @@ test('only owners can open report actions, and the confirmation identifies the s
     assert.doesNotMatch(page, /Report actions|Delete report/);
   }
 });
+
+test('anonymous report offers the existing public link without owner controls', () => {
+  const report = structuredClone(snaps['shop.test']);
+  report.audit.userId = null;
+  report.audit.isPublic = true;
+  const page = renderToStaticMarkup(<EvidenceReport report={report} viewerId={null} />);
+  assert.match(page, /Copy the report link/);
+  assert.match(page, /anyone with the link can open this report/i);
+  assert.doesNotMatch(page, /Make it private|Delete report/);
+});

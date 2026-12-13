@@ -1,4 +1,6 @@
 
+import { cookies } from "next/headers";
+import { claimOnSignIn } from "./scan/guest";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -79,6 +81,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
     })
   ],
+  events: {
+    async signIn({ user }) {
+      if (user.id) await claimOnSignIn(user.id, cookies().getAll());
+    }
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {

@@ -32,7 +32,7 @@ const rows = [
 
 const icons = [UserRound, FileSearch, ListChecks, CircleHelp, Bot, RefreshCw];
 export const questions = [
-  ["Do website audits need an account?", "Yes. Sign in to save your report."],
+  ["Do website audits need an account?", "No. Run one free audit per IP address each day. Sign in on the same browser within seven days to save it to My audits."],
   ["Can I preview the audit report?", "Open the saved nodejs.org report above."],
   ["What makes a check pass?", "The evidence meets the check’s rule."],
   ["Why is a pillar marked “not measured”?", "Fewer than three checks returned measurements."],

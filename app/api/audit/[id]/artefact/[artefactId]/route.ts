@@ -11,7 +11,7 @@ const MAX_BODY = 64_000;
 export async function GET(_req: Request, { params }: { params: { id: string; artefactId: string } }) {
   const session = await auth();
   const audit = await prisma.audit.findUnique({ where: { id: params.id }, select: { userId: true, isPublic: true } });
-  if (!audit || (!audit.isPublic && audit.userId && audit.userId !== session?.user?.id)) {
+  if (!audit || (!audit.isPublic && (!audit.userId || audit.userId !== session?.user?.id))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   const a = await prisma.artefact.findFirst({ where: { id: params.artefactId, auditId: params.id } });
