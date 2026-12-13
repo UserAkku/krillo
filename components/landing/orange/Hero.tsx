@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { PillarSummary } from "@/lib/engine/pillar";
 
 export interface HeroSample {
@@ -71,60 +70,44 @@ export function Hero({ sample, checkCount }: { sample: HeroSample; checkCount: n
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const router = useRouter();
-  const resumed = useRef(false);
+  const [limited, setLimited] = useState(false);
 
-  const run = useCallback(
-    async (target: string) => {
-      if (!target.trim()) {
-        setError("Type the address first.");
-        return;
-      }
-      setError("");
-      setBusy(true);
-      try {
-        const res = await fetch("/api/scan", {
-          method: "POST",
-          signal: AbortSignal.timeout(90000),
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: target }),
-        });
-        const data = await res.json();
-        if (res.status === 401) {
-          router.push(`/login?next=${encodeURIComponent(`/?u=${encodeURIComponent(target)}`)}`);
-          return;
-        }
-        if (!res.ok) throw new Error(data?.error ?? "The audit did not run");
-        // The scan is done and saved; the report is the product, so open it.
-        // Hard navigation on purpose: a client-side route change into
-        // /audit/[id] throws in the browser, while a fresh load renders.
-        if (!data?.auditId) throw new Error("The audit ran but no report came back. Run it again.");
-        window.location.assign(`/audit/${data.auditId}`);
-        return;
-      } catch (err) {
-        setError(
-          err instanceof Error && err.name === "TimeoutError"
-            ? "The audit timed out. Check My audits before trying again."
-            : err instanceof Error
-              ? err.message
-              : "The audit did not run",
-        );
-      } finally {
-        setBusy(false);
-      }
-    },
-    [router],
-  );
-
-  useEffect(() => {
-    if (resumed.current) return;
-    const param = new URLSearchParams(window.location.search).get("u");
-    if (!param) return;
-    resumed.current = true;
-    setUrl(param);
-    window.history.replaceState(null, "", window.location.pathname + "#audit");
-    void run(param);
-  }, [run]);
+  async function run(target: string) {
+    if (!target.trim()) {
+      setError("Type the address first.");
+      return;
+    }
+    setError("");
+    setLimited(false);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/scan", {
+        method: "POST",
+        signal: AbortSignal.timeout(90000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: target }),
+      });
+      const data = await res.json();
+      setLimited(res.status === 429 && data.anonymous);
+      if (!res.ok) throw new Error(data?.error ?? "The audit did not run");
+      // The scan is done and saved; the report is the product, so open it.
+      // Hard navigation on purpose: a client-side route change into
+      // /audit/[id] throws in the browser, while a fresh load renders.
+      if (!data?.auditId) throw new Error("The audit ran but no report came back. Run it again.");
+      window.location.assign(`/audit/${data.auditId}`);
+      return;
+    } catch (err) {
+      setError(
+        err instanceof Error && err.name === "TimeoutError"
+          ? "The audit timed out. We could not confirm whether a report was saved."
+          : err instanceof Error
+            ? err.message
+            : "The audit did not run",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -158,7 +141,7 @@ export function Hero({ sample, checkCount }: { sample: HeroSample; checkCount: n
             </h1>
             <p>
               {checkCount} checks cover search, AI visibility, speed and trust. See what failed and how to
-              verify each fix.
+              verify each fix. Your first audit is free without an account. Anyone with an anonymous report link can open it.
             </p>
             <form onSubmit={submit}>
               <label htmlFor="audit-url">Website address</label>
@@ -182,7 +165,7 @@ export function Hero({ sample, checkCount }: { sample: HeroSample; checkCount: n
               <button type="submit" disabled={busy}>
                 {busy ? "Running audit…" : "Run the audit"}
               </button>
-              <div role="status">{error}</div>
+              <div role="status">{error}{limited && <> <a href="/login">Sign in</a></>}</div>
             </form>
           </div>
           <Panel sample={sample} />

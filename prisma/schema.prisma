@@ -295,3 +295,10 @@ model ScanJob {
   // is created in the migration; Prisma cannot express a partial index.
   @@map("scan_jobs")
 }
+
+// Kept separate from reports so neither sharing nor claiming reveals an address.
+model AnonymousLimit {
+  ipHash    String   @id
+  startedAt DateTime @db.Timestamptz(3)
+  failed    Boolean  @default(false)
+}

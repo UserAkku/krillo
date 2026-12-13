@@ -4,29 +4,10 @@ import { prisma } from "@/lib/prisma";
 export async function getAuditForViewer(auditId: string, userId?: string | null) {
   const audit = await prisma.audit.findUnique({
     where: { id: auditId },
-    include: {
-      issues: true,
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true
-        }
-      }
-    }
+    include: { issues: true }
   });
 
-  if (!audit) {
-    return null;
-  }
-
-  if (!audit.isPublic && audit.userId && audit.userId !== userId) {
-    return null;
-  }
-
-  if (!audit.isPublic && audit.isGuest && !userId) {
-    return audit;
-  }
+  if (!audit || (!audit.isPublic && (!userId || audit.userId !== userId))) return null;
 
   return audit;
 }
@@ -45,6 +26,8 @@ export function getQuickWins(issues: Issue[]) {
 export function serializeAudit(audit: Audit & { issues: Issue[] }) {
   return {
     ...audit,
+    userId: undefined,
+    isGuest: undefined,
     createdAt: audit.createdAt.toISOString(),
     updatedAt: audit.updatedAt.toISOString()
   };
