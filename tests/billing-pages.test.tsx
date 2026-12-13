@@ -103,7 +103,7 @@ test("only the monitoring product lifts the ten-scan cap, up to 100", async () =
 test("missing configuration and an unresolved product explain the same closed pricing state", async (t) => {
   const { pricingStatus, resolvePrices } = await import("../lib/billing/prices");
   const warn = t.mock.method(console, "warn", () => {});
-  const error = t.mock.method(console, "error", () => {});
+  const error = t.mock.method(console, "error", (..._args: unknown[]) => {});
   delete process.env.DODO_PAYMENTS_API_KEY;
   const missing = await pricingStatus();
   assert.match(missing.reason!, /DODO_PAYMENTS_API_KEY/);
