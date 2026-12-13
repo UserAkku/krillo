@@ -704,3 +704,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .delete-dialog p{margin:16px 0 22px}
 .delete-dialog [role=alert]{color:var(--orange-on-ink)}
 @media print{.report-menu,.dash-delete{display:none}}
+
+/* Checklist and pillar cards carry prose, not just a definition list. */
+.r-cat-item>p{margin-top:8px}
+.r-cat-item a{text-decoration:underline;text-underline-offset:3px;font-weight:600}

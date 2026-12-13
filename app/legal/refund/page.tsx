@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Refund policy",
+  description: "Krillo is free to use: no paid plan, no subscription and no checkout, so there is nothing to cancel.",
+  alternates: { canonical: "/legal/refund" },
+};
+
 export default function RefundPolicy() {
   return (
     <section className="band legal">
       <div className="wrap legal-wrap">
       <h1 className="legal-title">Refund Policy</h1>
       <div className="legal-body">
-        <p className="legal-updated">Last updated: {new Date().toLocaleDateString()}</p>
+        <p className="legal-updated">Last updated: 13 December 2026</p>
 
         <h2 className="legal-h">1. There is nothing to pay for</h2>
         <p>Krillo is free to use. There is no paid plan, no subscription and no checkout, so there is nothing to cancel and nothing to refund.</p>

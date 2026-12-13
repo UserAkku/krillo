@@ -1,0 +1,19 @@
+# Krillo
+
+> Krillo audits a website and shows, for every finding, the stored HTTP response it came from, the fix, and a re-check that proves the fix held.
+
+Krillo runs 52 checks across AI visibility, search, speed and trust. Each check reads something specific, stores what it read, and marks itself "not measured" with a reason when it cannot. There is no 0-100 score.
+
+## Pages
+
+- [Home](https://www.krillo.tech/): run an audit on any URL
+- [Every check Krillo runs](https://www.krillo.tech/checks): all 52 checks, what each reads and what it does not prove
+- [Website audit checklist](https://www.krillo.tech/website-audit-checklist): the same 52 checks with the fix for each
+- [AI visibility](https://www.krillo.tech/ai-visibility): what an AI visibility audit can and cannot prove
+- [Sample report](https://www.krillo.tech/sample): a real, unedited audit of nodejs.org
+- [Support](https://www.krillo.tech/support): how to reach the person who runs it
+
+## Notes
+
+- Audits need an account; reports are private to the account that ran them unless shared.
+- Pricing: free, with a daily audit limit. There is no paid plan.

@@ -12,7 +12,7 @@ function OrangeNav({ session }: { session: Session | null }) {
           <span className="mark">k</span>krillo
         </Link>
         <nav className="nav-links" aria-label="Main">
-          <a href="/#checks">What we check</a>
+          <Link href="/checks">What we check</Link>
           <a href="/sample">Sample report</a>
           <a href="/#monitoring">Monitoring</a>
           <a href="/#faq">FAQ</a>
@@ -57,14 +57,16 @@ function OrangeFooter({ session }: { session: Session | null }) {
           <h4>Product</h4>
           <a href="/#audit">Run an audit</a>
           <a href="/sample">Sample report</a>
+          <a href="/website-audit-checklist">Audit checklist</a>
           <a href="/#monitoring">Monitoring</a>
         </div>
         <div>
           <h4>Checks</h4>
-          <a href="/#checks">AI visibility</a>
-          <a href="/#checks">Search</a>
-          <a href="/#checks">Speed</a>
-          <a href="/#checks">Trust</a>
+          <a href="/ai-visibility">AI visibility</a>
+          <a href="/checks#search">Search</a>
+          <a href="/checks#speed">Speed</a>
+          <a href="/checks#trust">Trust</a>
+          <a href="/checks">All 52 checks</a>
         </div>
         <div>
           <h4>Company</h4>

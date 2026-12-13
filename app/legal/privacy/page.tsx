@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description: "What Krillo collects when you run an audit, how it is used, and which third parties process it.",
+  alternates: { canonical: "/legal/privacy" },
+};
+
 export default function PrivacyPolicy() {
   return (
     <section className="band legal">
       <div className="wrap legal-wrap">
       <h1 className="legal-title">Privacy Policy</h1>
       <div className="legal-body">
-        <p className="legal-updated">Last updated: {new Date().toLocaleDateString()}</p>
+        <p className="legal-updated">Last updated: 13 December 2026</p>
         
         <h2 className="legal-h">1. Information We Collect</h2>
         <p>We collect information you provide directly to us, such as when you create or modify your account, request on-demand services, contact customer support, or otherwise communicate with us. This information may include: name, email, password, postal address, profile picture, and other information you choose to provide.</p>

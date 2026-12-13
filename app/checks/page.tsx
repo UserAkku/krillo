@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CATALOG, ENGINE_VERSION } from "@/lib/engine/catalog";
 import { MIN_MEASURED, PILLARS, PILLAR_NAME } from "@/lib/engine/pillar";
+import { openGraphFor } from "@/lib/site";
 
-export const metadata = {
-  title: "Every check Krillo runs | Krillo",
+export const metadata: Metadata = {
+  title: "Every check Krillo runs",
   description: `All ${CATALOG.length} checks in a Krillo audit: what each one reads, what a result proves, and what it does not prove.`,
+  alternates: { canonical: "/checks" },
+  openGraph: openGraphFor(
+    "Every check Krillo runs",
+    `All ${CATALOG.length} checks in a Krillo audit: what each one reads, what a result proves, and what it does not prove.`,
+    "/checks",
+  ),
 };
 
 /**
@@ -61,6 +69,10 @@ export default function ChecksPage() {
       <section className="r-band end">
         <div className="wrap r-end">
           <p>See it on a real site before you run your own.</p>
+          <p>
+            Want the same list as a working checklist, with the fix written next to each check?{" "}
+            <Link href="/website-audit-checklist">Open the {CATALOG.length}-point checklist</Link>.
+          </p>
           <div className="r-end-actions">
             <Link className="btn" href="/#audit">Run an audit</Link>
             <Link className="btn ghost" href="/sample">Read the sample report</Link>
