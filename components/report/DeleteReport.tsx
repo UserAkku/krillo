@@ -66,15 +66,18 @@ export function DeleteReport({ id, host, scanned, row }: Props) {
       >
         <button ref={trigger} type="button" className="delete-trigger"
           aria-label={row ? `Delete report for ${host}, scanned ${scanned}` : "Report actions"}
+          aria-haspopup={row ? undefined : "menu"}
           aria-expanded={row ? undefined : open}
           onClick={row ? confirmDelete : () => setOpen(!open)}
         >
           {row ? <Trash2 size={18} aria-hidden /> : <EllipsisVertical aria-hidden />}
         </button>
         {open && (
-          <button type="button" className="btn on-ink delete-option" onClick={confirmDelete}>
-            <Trash2 size={16} aria-hidden /> Delete
-          </button>
+          <div className="menu-panel" role="menu" aria-label="Report actions">
+            <button type="button" role="menuitem" className="menu-item menu-item-danger" onClick={confirmDelete}>
+              <Trash2 size={16} aria-hidden /> Delete report
+            </button>
+          </div>
         )}
       </div>
       <dialog ref={dialog} className="delete-dialog" aria-labelledby={label} aria-describedby={label + "-warning"}
