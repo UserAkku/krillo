@@ -28,19 +28,83 @@
   "sitemapFound": true,
   "https": true
  },
+ "business": {
+  "products": [],
+  "productCount": 0,
+  "prices": {
+   "lines": [],
+   "min": null,
+   "max": null,
+   "currencies": [],
+   "total": 0
+  },
+  "model": null,
+  "policies": [
+   {
+    "key": "privacy",
+    "label": "Privacy policy",
+    "found": true,
+    "url": "https://privacy-policy.openjsf.org/",
+    "evidence": {
+     "artefact": "a1",
+     "url": "https://nodejs.org/",
+     "excerpt": "<a href=\"https://privacy-policy.openjsf.org/\"></a>"
+    }
+   },
+   {
+    "key": "terms",
+    "label": "Terms",
+    "found": true,
+    "url": "https://terms-of-use.openjsf.org/",
+    "evidence": {
+     "artefact": "a1",
+     "url": "https://nodejs.org/",
+     "excerpt": "<a href=\"https://terms-of-use.openjsf.org/\"></a>"
+    }
+   },
+   {
+    "key": "refund",
+    "label": "Refund or returns policy",
+    "found": false,
+    "url": null,
+    "evidence": null
+   },
+   {
+    "key": "contact",
+    "label": "Contact page",
+    "found": false,
+    "url": null,
+    "evidence": null
+   }
+  ],
+  "contact": {
+   "routes": [],
+   "evidence": null
+  },
+  "unknowns": [
+   "What you sell: no product feed was published and no Product structured data was found on the pages we read.",
+   "What you charge: no published price was found on the pages we read. Prices shown only inside images or behind a login cannot be read.",
+   "What kind of business this is: the pages we read did not carry enough signals to say.",
+   "Refund or returns policy: no link to it was found on the pages we read.",
+   "Contact page: no link to it was found on the pages we read.",
+   "How to reach you: no email address, phone number or contact route was found in the page text."
+  ],
+  "productSource": null,
+  "feedUrl": null
+ },
  "audit": {
   "id": "sample",
   "host": "nodejs.org",
   "url": "https://nodejs.org/en",
-  "createdAt": "2026-12-13T17:17:21.349Z",
+  "createdAt": "2026-12-13T18:39:38.245Z",
   "isPublic": true,
   "userId": null
  },
  "engineVersion": "2026.12.1",
  "headline": "10 problems found, none critical.",
- "verdict": "40 of 53 checks could be measured on this scan. The first thing to fix is 1 title is shared by several pages.",
+ "verdict": "41 of 53 checks could be measured on this scan. The first thing to fix is 1 title is shared by several pages.",
  "fetchRegion": "local",
- "durationMs": 5266,
+ "durationMs": 1721,
  "pillars": [
   {
    "pillar": "ai",
@@ -140,8 +204,8 @@
    "label": "Trust",
    "state": "measured",
    "total": 11,
-   "measured": 9,
-   "passed": 5,
+   "measured": 10,
+   "passed": 6,
    "warned": 4,
    "failed": 0,
    "notApplicable": 1,
@@ -150,11 +214,6 @@
      "checkId": "trust.cookie-flags",
      "status": "not_applicable",
      "reason": "The homepage response set no cookies."
-    },
-    {
-     "checkId": "trust.email-auth",
-     "status": "not_measured",
-     "reason": "The DNS TXT lookups for nodejs.org did not return a usable answer (fetch failed), so email authentication could not be read. Nothing here is a finding about your domain."
     }
    ]
   }
@@ -170,7 +229,7 @@
     "robotsFound": true,
     "blocksAll": false
    },
-   "measuredAt": "2026-12-13T17:17:26.453Z",
+   "measuredAt": "2026-12-13T18:39:39.936Z",
    "catalog": {
     "id": "ai.robots-blocks-all",
     "version": 1,
@@ -192,7 +251,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     },
     {
      "id": "sample-c0-e1",
@@ -204,7 +263,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     }
    ]
   },
@@ -218,7 +277,7 @@
     "robotsFound": true,
     "blocked": []
    },
-   "measuredAt": "2026-12-13T17:17:26.454Z",
+   "measuredAt": "2026-12-13T18:39:39.938Z",
    "catalog": {
     "id": "ai.robots-blocks-ai-bots",
     "version": 1,
@@ -240,7 +299,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     },
     {
      "id": "sample-c1-e1",
@@ -252,7 +311,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     },
     {
      "id": "sample-c1-e2",
@@ -264,7 +323,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     }
    ]
   },
@@ -289,7 +348,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-13T17:17:26.454Z",
+   "measuredAt": "2026-12-13T18:39:39.938Z",
    "catalog": {
     "id": "ai.firewall-blocks-ai",
     "version": 1,
@@ -311,7 +370,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c2-e1",
@@ -323,7 +382,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:22.487Z"
+     "capturedAt": "2026-12-13T18:39:38.771Z"
     },
     {
      "id": "sample-c2-e2",
@@ -335,7 +394,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:22.489Z"
+     "capturedAt": "2026-12-13T18:39:38.772Z"
     }
    ]
   },
@@ -349,7 +408,7 @@
     "words": 425,
     "scripts": 31
    },
-   "measuredAt": "2026-12-13T17:17:26.462Z",
+   "measuredAt": "2026-12-13T18:39:39.938Z",
    "catalog": {
     "id": "ai.content-not-in-html",
     "version": 1,
@@ -371,7 +430,7 @@
      "locator": {
       "derived": "visible words in the served HTML, scripts and styles removed"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c3-e1",
@@ -383,7 +442,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -396,7 +455,7 @@
    "value": {
     "types": []
    },
-   "measuredAt": "2026-12-13T17:17:26.463Z",
+   "measuredAt": "2026-12-13T18:39:39.939Z",
    "catalog": {
     "id": "ai.no-organization-schema",
     "version": 1,
@@ -418,7 +477,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c4-e1",
@@ -430,7 +489,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/download/alpha"
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c4-e2",
@@ -442,7 +501,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/npm"
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c4-e3",
@@ -454,7 +513,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c4-e4",
@@ -466,7 +525,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -477,7 +536,7 @@
    "status": "not_applicable",
    "reason": "No Organization structured data was found, so there is no sameAs property to check.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.463Z",
+   "measuredAt": "2026-12-13T18:39:39.939Z",
    "catalog": {
     "id": "ai.schema-no-sameas",
     "version": 1,
@@ -499,7 +558,7 @@
    "value": {
     "types": []
    },
-   "measuredAt": "2026-12-13T17:17:26.464Z",
+   "measuredAt": "2026-12-13T18:39:39.939Z",
    "catalog": {
     "id": "ai.no-content-schema",
     "version": 1,
@@ -521,7 +580,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c6-e1",
@@ -533,7 +592,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/download/alpha"
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c6-e2",
@@ -545,7 +604,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/npm"
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c6-e3",
@@ -557,7 +616,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c6-e4",
@@ -569,7 +628,7 @@
      "locator": {
       "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -583,7 +642,7 @@
     "averageWords": 278,
     "pages": 5
    },
-   "measuredAt": "2026-12-13T17:17:26.468Z",
+   "measuredAt": "2026-12-13T18:39:39.939Z",
    "catalog": {
     "id": "ai.thin-content",
     "version": 1,
@@ -605,7 +664,7 @@
      "locator": {
       "derived": "visible words in /en"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c7-e1",
@@ -617,7 +676,7 @@
      "locator": {
       "derived": "visible words in /en/download/alpha"
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c7-e2",
@@ -629,7 +688,7 @@
      "locator": {
       "derived": "visible words in /en/blog/npm"
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c7-e3",
@@ -641,7 +700,7 @@
      "locator": {
       "derived": "visible words in /en/blog/all/page/181"
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c7-e4",
@@ -653,7 +712,7 @@
      "locator": {
       "derived": "visible words in /en/blog/year-2022/page/9"
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -667,7 +726,7 @@
     "found": true,
     "bytes": 15010
    },
-   "measuredAt": "2026-12-13T17:17:26.469Z",
+   "measuredAt": "2026-12-13T18:39:39.939Z",
    "catalog": {
     "id": "ai.no-llms-txt",
     "version": 1,
@@ -689,7 +748,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.906Z"
+     "capturedAt": "2026-12-13T18:39:38.487Z"
     },
     {
      "id": "sample-c8-e1",
@@ -701,7 +760,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.906Z"
+     "capturedAt": "2026-12-13T18:39:38.487Z"
     }
    ]
   },
@@ -715,7 +774,7 @@
     "noindex": [],
     "pages": 5
    },
-   "measuredAt": "2026-12-13T17:17:26.470Z",
+   "measuredAt": "2026-12-13T18:39:39.939Z",
    "catalog": {
     "id": "ai.noindex-pages",
     "version": 1,
@@ -737,7 +796,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c9-e1",
@@ -749,7 +808,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c9-e2",
@@ -761,7 +820,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c9-e3",
@@ -773,7 +832,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c9-e4",
@@ -785,7 +844,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -799,7 +858,7 @@
     "pages": 5,
     "missing": []
    },
-   "measuredAt": "2026-12-13T17:17:26.493Z",
+   "measuredAt": "2026-12-13T18:39:39.943Z",
    "catalog": {
     "id": "search.missing-title",
     "version": 1,
@@ -821,7 +880,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c10-e1",
@@ -833,7 +892,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c10-e2",
@@ -845,7 +904,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c10-e3",
@@ -857,7 +916,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c10-e4",
@@ -869,7 +928,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -903,7 +962,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-13T17:17:26.535Z",
+   "measuredAt": "2026-12-13T18:39:39.947Z",
    "catalog": {
     "id": "search.title-too-long",
     "version": 1,
@@ -925,7 +984,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c11-e1",
@@ -937,7 +996,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c11-e2",
@@ -949,7 +1008,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c11-e3",
@@ -961,7 +1020,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c11-e4",
@@ -973,7 +1032,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -996,7 +1055,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-13T17:17:26.549Z",
+   "measuredAt": "2026-12-13T18:39:39.948Z",
    "catalog": {
     "id": "search.duplicate-titles",
     "version": 1,
@@ -1018,7 +1077,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c12-e1",
@@ -1030,7 +1089,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c12-e2",
@@ -1042,7 +1101,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -1056,7 +1115,7 @@
     "pages": 5,
     "missing": []
    },
-   "measuredAt": "2026-12-13T17:17:26.550Z",
+   "measuredAt": "2026-12-13T18:39:39.949Z",
    "catalog": {
     "id": "search.missing-description",
     "version": 1,
@@ -1078,7 +1137,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c13-e1",
@@ -1090,7 +1149,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c13-e2",
@@ -1102,7 +1161,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c13-e3",
@@ -1114,7 +1173,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c13-e4",
@@ -1126,7 +1185,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -1140,7 +1199,7 @@
     "pages": 5,
     "missing": []
    },
-   "measuredAt": "2026-12-13T17:17:26.550Z",
+   "measuredAt": "2026-12-13T18:39:39.949Z",
    "catalog": {
     "id": "search.missing-canonical",
     "version": 1,
@@ -1162,7 +1221,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c14-e1",
@@ -1174,7 +1233,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c14-e2",
@@ -1186,7 +1245,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c14-e3",
@@ -1198,7 +1257,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c14-e4",
@@ -1210,7 +1269,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -1244,7 +1303,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-13T17:17:26.568Z",
+   "measuredAt": "2026-12-13T18:39:39.954Z",
    "catalog": {
     "id": "search.h1-problem",
     "version": 1,
@@ -1266,7 +1325,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c15-e1",
@@ -1278,7 +1337,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c15-e2",
@@ -1290,7 +1349,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c15-e3",
@@ -1302,7 +1361,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c15-e4",
@@ -1314,7 +1373,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -1327,7 +1386,7 @@
    "value": {
     "found": true
    },
-   "measuredAt": "2026-12-13T17:17:26.569Z",
+   "measuredAt": "2026-12-13T18:39:39.954Z",
    "catalog": {
     "id": "search.no-robots",
     "version": 1,
@@ -1349,7 +1408,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     },
     {
      "id": "sample-c16-e1",
@@ -1361,7 +1420,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.903Z"
+     "capturedAt": "2026-12-13T18:39:38.486Z"
     }
    ]
   },
@@ -1376,7 +1435,7 @@
     "url": "https://nodejs.org/sitemap.xml",
     "urls": 1690
    },
-   "measuredAt": "2026-12-13T17:17:26.569Z",
+   "measuredAt": "2026-12-13T18:39:39.954Z",
    "catalog": {
     "id": "search.no-sitemap",
     "version": 1,
@@ -1398,7 +1457,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:22.963Z"
+     "capturedAt": "2026-12-13T18:39:38.908Z"
     },
     {
      "id": "sample-c17-e1",
@@ -1410,7 +1469,7 @@
      "locator": {
       "line": 4
      },
-     "capturedAt": "2026-12-13T17:17:22.963Z"
+     "capturedAt": "2026-12-13T18:39:38.908Z"
     }
    ]
   },
@@ -1423,7 +1482,7 @@
    "value": {
     "urls": 1690
    },
-   "measuredAt": "2026-12-13T17:17:26.569Z",
+   "measuredAt": "2026-12-13T18:39:39.954Z",
    "catalog": {
     "id": "search.empty-sitemap",
     "version": 1,
@@ -1445,7 +1504,7 @@
      "locator": {
       "derived": "loc entries in the sitemap"
      },
-     "capturedAt": "2026-12-13T17:17:22.963Z"
+     "capturedAt": "2026-12-13T18:39:38.908Z"
     },
     {
      "id": "sample-c18-e1",
@@ -1457,7 +1516,7 @@
      "locator": {
       "line": 4
      },
-     "capturedAt": "2026-12-13T17:17:22.963Z"
+     "capturedAt": "2026-12-13T18:39:38.908Z"
     }
    ]
   },
@@ -1470,7 +1529,7 @@
    "value": {
     "internalLinks": 11
    },
-   "measuredAt": "2026-12-13T17:17:26.578Z",
+   "measuredAt": "2026-12-13T18:39:39.957Z",
    "catalog": {
     "id": "search.few-internal-links",
     "version": 1,
@@ -1492,7 +1551,7 @@
      "locator": {
       "derived": "distinct same-host anchor hrefs in the homepage HTML"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c19-e1",
@@ -1504,7 +1563,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c19-e2",
@@ -1516,7 +1575,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c19-e3",
@@ -1528,7 +1587,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -1543,7 +1602,7 @@
     "noResponse": 0,
     "broken": []
    },
-   "measuredAt": "2026-12-13T17:17:26.578Z",
+   "measuredAt": "2026-12-13T18:39:39.957Z",
    "catalog": {
     "id": "search.broken-links",
     "version": 1,
@@ -1565,19 +1624,19 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.782Z"
+     "capturedAt": "2026-12-13T18:39:39.728Z"
     },
     {
      "id": "sample-c20-e1",
      "artefactId": null,
      "kind": "http_response",
      "source": "https://nodejs.org/learn",
-     "status": 200,
-     "excerpt": "GET https://nodejs.org/learn -> HTTP 200, 0 bytes",
+     "status": 206,
+     "excerpt": "GET https://nodejs.org/learn -> HTTP 206, 64967 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.784Z"
+     "capturedAt": "2026-12-13T18:39:39.729Z"
     },
     {
      "id": "sample-c20-e2",
@@ -1589,7 +1648,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.785Z"
+     "capturedAt": "2026-12-13T18:39:39.729Z"
     },
     {
      "id": "sample-c20-e3",
@@ -1597,11 +1656,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/en/download",
      "status": 206,
-     "excerpt": "GET https://nodejs.org/en/download -> HTTP 206, 302163 bytes",
+     "excerpt": "GET https://nodejs.org/en/download -> HTTP 206, 304458 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.785Z"
+     "capturedAt": "2026-12-13T18:39:39.729Z"
     }
    ]
   },
@@ -1615,7 +1674,7 @@
     "ogTitle": true,
     "ogImage": true
    },
-   "measuredAt": "2026-12-13T17:17:26.578Z",
+   "measuredAt": "2026-12-13T18:39:39.957Z",
    "catalog": {
     "id": "search.weak-open-graph",
     "version": 1,
@@ -1637,7 +1696,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c21-e1",
@@ -1649,7 +1708,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -1666,7 +1725,7 @@
      "https://nodejs.org/en"
     ]
    },
-   "measuredAt": "2026-12-13T17:17:26.579Z",
+   "measuredAt": "2026-12-13T18:39:39.957Z",
    "catalog": {
     "id": "search.redirect-chain",
     "version": 1,
@@ -1688,7 +1747,7 @@
      "locator": {
       "derived": "redirect hops followed for the homepage"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c22-e1",
@@ -1700,7 +1759,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -1713,7 +1772,7 @@
    "value": {
     "status": 308
    },
-   "measuredAt": "2026-12-13T17:17:26.579Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "search.http-served",
     "version": 1,
@@ -1735,7 +1794,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.908Z"
+     "capturedAt": "2026-12-13T18:39:38.488Z"
     },
     {
      "id": "sample-c23-e1",
@@ -1747,7 +1806,7 @@
      "locator": {
       "header": "location"
      },
-     "capturedAt": "2026-12-13T17:17:21.908Z"
+     "capturedAt": "2026-12-13T18:39:38.488Z"
     }
    ]
   },
@@ -1760,7 +1819,7 @@
    "value": {
     "lang": "en-GB"
    },
-   "measuredAt": "2026-12-13T17:17:26.579Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "search.no-lang",
     "version": 1,
@@ -1782,7 +1841,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -1795,7 +1854,7 @@
    "value": {
     "viewport": "width=device-width, initial-scale=1.0"
    },
-   "measuredAt": "2026-12-13T17:17:26.579Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "search.no-viewport",
     "version": 1,
@@ -1817,7 +1876,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -1828,7 +1887,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.582Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.lcp-poor",
     "version": 1,
@@ -1850,7 +1909,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.354Z"
+     "capturedAt": "2026-12-13T18:39:38.248Z"
     }
    ]
   },
@@ -1861,7 +1920,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.582Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.lcp-slow",
     "version": 1,
@@ -1883,7 +1942,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.354Z"
+     "capturedAt": "2026-12-13T18:39:38.248Z"
     }
    ]
   },
@@ -1894,7 +1953,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.583Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.inp-slow",
     "version": 1,
@@ -1916,7 +1975,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.354Z"
+     "capturedAt": "2026-12-13T18:39:38.248Z"
     }
    ]
   },
@@ -1927,7 +1986,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.583Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.cls-shift",
     "version": 1,
@@ -1949,7 +2008,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.354Z"
+     "capturedAt": "2026-12-13T18:39:38.248Z"
     }
    ]
   },
@@ -1960,10 +2019,10 @@
    "status": "pass",
    "reason": null,
    "value": {
-    "medianMs": 419,
+    "medianMs": 194,
     "pages": 5
    },
-   "measuredAt": "2026-12-13T17:17:26.583Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.slow-server",
     "version": 1,
@@ -1981,59 +2040,59 @@
      "kind": "http_response",
      "source": "https://nodejs.org/en/blog/all/page/181",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/blog/all/page/181 took 314ms",
+     "excerpt": "GET https://nodejs.org/en/blog/all/page/181 took 156ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-13T17:17:23.648Z"
+     "capturedAt": "2026-12-13T18:39:39.171Z"
     },
     {
      "id": "sample-c30-e1",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/blog/npm",
+     "source": "https://nodejs.org/en/download/alpha",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/blog/npm took 398ms",
+     "excerpt": "GET https://nodejs.org/en/download/alpha took 188ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-13T17:17:23.616Z"
+     "capturedAt": "2026-12-13T18:39:38.980Z"
     },
     {
      "id": "sample-c30-e2",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/blog/year-2022/page/9",
+     "source": "https://nodejs.org/en/blog/npm",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/blog/year-2022/page/9 took 419ms",
+     "excerpt": "GET https://nodejs.org/en/blog/npm took 194ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-13T17:17:23.671Z"
+     "capturedAt": "2026-12-13T18:39:39.124Z"
     },
     {
      "id": "sample-c30-e3",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/en/download/alpha",
+     "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/en/download/alpha took 471ms",
+     "excerpt": "GET https://nodejs.org/ took 222ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-13T17:17:23.168Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c30-e4",
      "artefactId": null,
      "kind": "http_response",
-     "source": "https://nodejs.org/",
+     "source": "https://nodejs.org/en/blog/year-2022/page/9",
      "status": 200,
-     "excerpt": "GET https://nodejs.org/ took 521ms",
+     "excerpt": "GET https://nodejs.org/en/blog/year-2022/page/9 took 238ms",
      "locator": {
       "derived": "request start to last byte, from our server"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:39.193Z"
     }
    ]
   },
@@ -2049,7 +2108,7 @@
     "assetsSized": 2,
     "assetsRequested": 24
    },
-   "measuredAt": "2026-12-13T17:17:26.583Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.page-weight",
     "version": 1,
@@ -2071,7 +2130,7 @@
      "locator": {
       "derived": "bytes of the homepage HTML as received"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c31-e1",
@@ -2083,7 +2142,7 @@
      "locator": {
       "header": "content-range"
      },
-     "capturedAt": "2026-12-13T17:17:24.108Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     },
     {
      "id": "sample-c31-e2",
@@ -2095,7 +2154,7 @@
      "locator": {
       "header": "content-range"
      },
-     "capturedAt": "2026-12-13T17:17:24.108Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     }
    ]
   },
@@ -2106,7 +2165,7 @@
    "status": "not_applicable",
    "reason": "The homepage HTML references no images.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.584Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.heavy-images",
     "version": 1,
@@ -2126,7 +2185,7 @@
    "status": "not_applicable",
    "reason": "The homepage HTML references no images.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.587Z",
+   "measuredAt": "2026-12-13T18:39:39.958Z",
    "catalog": {
     "id": "speed.legacy-image-format",
     "version": 1,
@@ -2146,7 +2205,7 @@
    "status": "not_measured",
    "reason": "No fetched script or stylesheet exceeded the 2 KB threshold for checking compression.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.587Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.no-compression",
     "version": 1,
@@ -2168,7 +2227,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:24.109Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     },
     {
      "id": "sample-c34-e1",
@@ -2180,7 +2239,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:24.109Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     },
     {
      "id": "sample-c34-e2",
@@ -2192,7 +2251,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:24.109Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     }
    ]
   },
@@ -2206,7 +2265,7 @@
     "checked": 2,
     "weak": []
    },
-   "measuredAt": "2026-12-13T17:17:26.588Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.weak-cache",
     "version": 1,
@@ -2228,7 +2287,7 @@
      "locator": {
       "header": "cache-control"
      },
-     "capturedAt": "2026-12-13T17:17:24.108Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     },
     {
      "id": "sample-c35-e1",
@@ -2240,7 +2299,7 @@
      "locator": {
       "header": "cache-control"
      },
-     "capturedAt": "2026-12-13T17:17:24.108Z"
+     "capturedAt": "2026-12-13T18:39:39.444Z"
     }
    ]
   },
@@ -2254,7 +2313,7 @@
     "blockingScripts": 1,
     "stylesheets": 4
    },
-   "measuredAt": "2026-12-13T17:17:26.589Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.render-blocking",
     "version": 1,
@@ -2276,7 +2335,7 @@
      "locator": {
       "derived": "script tags without async/defer/module plus stylesheet links"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c36-e1",
@@ -2288,7 +2347,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c36-e2",
@@ -2300,7 +2359,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c36-e3",
@@ -2312,7 +2371,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c36-e4",
@@ -2324,7 +2383,7 @@
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2337,7 +2396,7 @@
    "value": {
     "thirdPartyHosts": []
    },
-   "measuredAt": "2026-12-13T17:17:26.589Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.third-party",
     "version": 1,
@@ -2359,7 +2418,7 @@
      "locator": {
       "derived": "distinct hosts of assets referenced by the homepage HTML, other than the site itself"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2370,7 +2429,7 @@
    "status": "not_applicable",
    "reason": "The homepage HTML has no img tags.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.589Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.images-no-dimensions",
     "version": 1,
@@ -2390,7 +2449,7 @@
    "status": "not_applicable",
    "reason": "The homepage has 0 img tags; lazy loading matters from about six.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.590Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.no-lazy-loading",
     "version": 1,
@@ -2412,7 +2471,7 @@
    "value": {
     "htmlBytes": 512513
    },
-   "measuredAt": "2026-12-13T17:17:26.590Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.large-html",
     "version": 1,
@@ -2434,7 +2493,7 @@
      "locator": {
       "derived": "bytes of the homepage HTML as received"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     },
     {
      "id": "sample-c40-e1",
@@ -2446,7 +2505,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2457,7 +2516,7 @@
    "status": "not_measured",
    "reason": "Google PageSpeed Insights was not called: this server has no PageSpeed API key configured. This says nothing about the site.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.590Z",
+   "measuredAt": "2026-12-13T18:39:39.959Z",
    "catalog": {
     "id": "speed.no-field-data",
     "version": 1,
@@ -2479,7 +2538,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:21.354Z"
+     "capturedAt": "2026-12-13T18:39:38.248Z"
     }
    ]
   },
@@ -2492,7 +2551,7 @@
    "value": {
     "hsts": "max-age=31536000; includeSubDomains; preload"
    },
-   "measuredAt": "2026-12-13T17:17:26.592Z",
+   "measuredAt": "2026-12-13T18:39:39.960Z",
    "catalog": {
     "id": "trust.no-hsts",
     "version": 1,
@@ -2514,7 +2573,7 @@
      "locator": {
       "header": "strict-transport-security"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2528,7 +2587,7 @@
     "csp": false,
     "reportOnly": false
    },
-   "measuredAt": "2026-12-13T17:17:26.592Z",
+   "measuredAt": "2026-12-13T18:39:39.960Z",
    "catalog": {
     "id": "trust.no-csp",
     "version": 1,
@@ -2546,11 +2605,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "No content-security-policy header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+     "excerpt": "No content-security-policy header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, connection, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
      "locator": {
       "headers": "all"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2563,7 +2622,7 @@
    "value": {
     "nosniff": "nosniff"
    },
-   "measuredAt": "2026-12-13T17:17:26.592Z",
+   "measuredAt": "2026-12-13T18:39:39.960Z",
    "catalog": {
     "id": "trust.no-nosniff",
     "version": 1,
@@ -2585,7 +2644,7 @@
      "locator": {
       "header": "x-content-type-options"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2599,7 +2658,7 @@
     "xFrameOptions": null,
     "frameAncestors": false
    },
-   "measuredAt": "2026-12-13T17:17:26.592Z",
+   "measuredAt": "2026-12-13T18:39:39.960Z",
    "catalog": {
     "id": "trust.no-frame-protection",
     "version": 1,
@@ -2617,11 +2676,11 @@
      "kind": "http_response",
      "source": "https://nodejs.org/",
      "status": 200,
-     "excerpt": "No x-frame-options header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+     "excerpt": "No x-frame-options header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, connection, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
      "locator": {
       "headers": "all"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2634,7 +2693,7 @@
    "value": {
     "insecure": []
    },
-   "measuredAt": "2026-12-13T17:17:26.594Z",
+   "measuredAt": "2026-12-13T18:39:39.960Z",
    "catalog": {
     "id": "trust.mixed-content",
     "version": 1,
@@ -2656,7 +2715,7 @@
      "locator": {
       "derived": "src and href attributes of loaded resources in the homepage HTML"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2690,7 +2749,7 @@
      }
     ]
    },
-   "measuredAt": "2026-12-13T17:17:26.602Z",
+   "measuredAt": "2026-12-13T18:39:39.960Z",
    "catalog": {
     "id": "trust.exposed-files",
     "version": 1,
@@ -2712,7 +2771,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.442Z"
+     "capturedAt": "2026-12-13T18:39:39.590Z"
     },
     {
      "id": "sample-c47-e1",
@@ -2724,7 +2783,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.442Z"
+     "capturedAt": "2026-12-13T18:39:39.591Z"
     },
     {
      "id": "sample-c47-e2",
@@ -2736,7 +2795,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.445Z"
+     "capturedAt": "2026-12-13T18:39:39.591Z"
     },
     {
      "id": "sample-c47-e3",
@@ -2748,7 +2807,7 @@
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:17:25.445Z"
+     "capturedAt": "2026-12-13T18:39:39.591Z"
     }
    ]
   },
@@ -2759,7 +2818,7 @@
    "status": "not_applicable",
    "reason": "The homepage response set no cookies.",
    "value": null,
-   "measuredAt": "2026-12-13T17:17:26.602Z",
+   "measuredAt": "2026-12-13T18:39:39.961Z",
    "catalog": {
     "id": "trust.cookie-flags",
     "version": 1,
@@ -2782,7 +2841,7 @@
     "contactLink": null,
     "mentionsContact": false
    },
-   "measuredAt": "2026-12-13T17:17:26.603Z",
+   "measuredAt": "2026-12-13T18:39:39.961Z",
    "catalog": {
     "id": "trust.no-contact",
     "version": 1,
@@ -2804,7 +2863,7 @@
      "locator": {
       "derived": "anchor hrefs and visible text of the homepage"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2817,7 +2876,7 @@
    "value": {
     "privacyLink": "https://privacy-policy.openjsf.org/"
    },
-   "measuredAt": "2026-12-13T17:17:26.609Z",
+   "measuredAt": "2026-12-13T18:39:39.962Z",
    "catalog": {
     "id": "trust.no-privacy",
     "version": 1,
@@ -2839,7 +2898,7 @@
      "locator": {
       "line": 68
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2852,7 +2911,7 @@
    "value": {
     "action": false
    },
-   "measuredAt": "2026-12-13T17:17:26.612Z",
+   "measuredAt": "2026-12-13T18:39:39.962Z",
    "catalog": {
     "id": "trust.no-cta",
     "version": 1,
@@ -2874,7 +2933,7 @@
      "locator": {
       "derived": "labels of links and buttons, and the visible text, of the homepage"
      },
-     "capturedAt": "2026-12-13T17:17:21.355Z"
+     "capturedAt": "2026-12-13T18:39:38.250Z"
     }
    ]
   },
@@ -2892,7 +2951,7 @@
     "dmarcPolicy": "reject",
     "dmarcPct": null
    },
-   "measuredAt": "2026-12-13T17:17:26.612Z",
+   "measuredAt": "2026-12-13T18:39:39.963Z",
    "catalog": {
     "id": "trust.email-auth",
     "version": 1,
@@ -2910,11 +2969,11 @@
      "kind": "dns_json",
      "source": "https://dns.google/resolve?name=nodejs.org&type=TXT",
      "status": 200,
-     "excerpt": "GET https://dns.google/resolve?name=nodejs.org&type=TXT -> HTTP 200, 377 bytes",
+     "excerpt": "GET https://dns.google/resolve?name=nodejs.org&type=TXT -> HTTP 200, 378 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:03:04.835Z"
+     "capturedAt": "2026-12-13T18:39:38.580Z"
     },
     {
      "id": "sample-c52-e1",
@@ -2922,11 +2981,11 @@
      "kind": "dns_json",
      "source": "https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT",
      "status": 200,
-     "excerpt": "GET https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT -> HTTP 200, 394 bytes",
+     "excerpt": "GET https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT -> HTTP 200, 392 bytes",
      "locator": {
       "status": true
      },
-     "capturedAt": "2026-12-13T17:03:04.926Z"
+     "capturedAt": "2026-12-13T18:39:38.583Z"
     },
     {
      "id": "sample-c52-e2",
@@ -2934,11 +2993,11 @@
      "kind": "dns_json",
      "source": "https://dns.google/resolve?name=nodejs.org&type=TXT",
      "status": 200,
-     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"google-site-verification=v0MKccGKHVIlJbu0s9K45qnPGB7EBWnKzjpsd010r4E\"},{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=spf1 include:aspmx.googlemail.com -all\"}],\"Comment\":\"Response from 172.64.32.195.\"}",
+     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"google-site-verification=v0MKccGKHVIlJbu0s9K45qnPGB7EBWnKzjpsd010r4E\"},{\"name\":\"nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=spf1 include:aspmx.googlemail.com -all\"}],\"Comment\":\"Response from 173.245.58.195.\"}",
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:03:04.835Z"
+     "capturedAt": "2026-12-13T18:39:38.580Z"
     },
     {
      "id": "sample-c52-e3",
@@ -2946,11 +3005,11 @@
      "kind": "dns_json",
      "source": "https://dns.google/resolve?name=_dmarc.nodejs.org&type=TXT",
      "status": 200,
-     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=DMARC1; p=reject; rua=mailto:8034befc5d5d4365b2c2b7788459754b@dmarc-reports.cloudflare.net,mailto:build@iojs.org; ruf=mailto:build@iojs.org; sp=reject; ri=86400\"}],\"Comment\":\"Response from 108.162.192.195.\"}",
+     "excerpt": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":false,\"CD\":false,\"Question\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16}],\"Answer\":[{\"name\":\"_dmarc.nodejs.org.\",\"type\":16,\"TTL\":300,\"data\":\"v=DMARC1; p=reject; rua=mailto:8034befc5d5d4365b2c2b7788459754b@dmarc-reports.cloudflare.net,mailto:build@iojs.org; ruf=mailto:build@iojs.org; sp=reject; ri=86400\"}],\"Comment\":\"Response from 172.64.32.195.\"}",
      "locator": {
       "line": 1
      },
-     "capturedAt": "2026-12-13T17:03:04.926Z"
+     "capturedAt": "2026-12-13T18:39:38.583Z"
     }
    ]
   }
@@ -2985,7 +3044,7 @@
     "value": {
      "types": []
     },
-    "measuredAt": "2026-12-13T17:17:26.463Z",
+    "measuredAt": "2026-12-13T18:39:39.939Z",
     "catalog": {
      "id": "ai.no-organization-schema",
      "version": 1,
@@ -3007,7 +3066,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c4-e1",
@@ -3019,7 +3078,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/download/alpha"
       },
-      "capturedAt": "2026-12-13T17:17:23.168Z"
+      "capturedAt": "2026-12-13T18:39:38.980Z"
      },
      {
       "id": "sample-c4-e2",
@@ -3031,7 +3090,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/npm"
       },
-      "capturedAt": "2026-12-13T17:17:23.616Z"
+      "capturedAt": "2026-12-13T18:39:39.124Z"
      },
      {
       "id": "sample-c4-e3",
@@ -3043,7 +3102,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
       },
-      "capturedAt": "2026-12-13T17:17:23.648Z"
+      "capturedAt": "2026-12-13T18:39:39.171Z"
      },
      {
       "id": "sample-c4-e4",
@@ -3055,7 +3114,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
       },
-      "capturedAt": "2026-12-13T17:17:23.671Z"
+      "capturedAt": "2026-12-13T18:39:39.193Z"
      }
     ]
    }
@@ -3097,7 +3156,7 @@
       }
      ]
     },
-    "measuredAt": "2026-12-13T17:17:26.549Z",
+    "measuredAt": "2026-12-13T18:39:39.948Z",
     "catalog": {
      "id": "search.duplicate-titles",
      "version": 1,
@@ -3119,7 +3178,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:23.616Z"
+      "capturedAt": "2026-12-13T18:39:39.124Z"
      },
      {
       "id": "sample-c12-e1",
@@ -3131,7 +3190,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:23.648Z"
+      "capturedAt": "2026-12-13T18:39:39.171Z"
      },
      {
       "id": "sample-c12-e2",
@@ -3143,7 +3202,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:23.671Z"
+      "capturedAt": "2026-12-13T18:39:39.193Z"
      }
     ]
    }
@@ -3175,7 +3234,7 @@
     "value": {
      "types": []
     },
-    "measuredAt": "2026-12-13T17:17:26.464Z",
+    "measuredAt": "2026-12-13T18:39:39.939Z",
     "catalog": {
      "id": "ai.no-content-schema",
      "version": 1,
@@ -3197,7 +3256,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c6-e1",
@@ -3209,7 +3268,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/download/alpha"
       },
-      "capturedAt": "2026-12-13T17:17:23.168Z"
+      "capturedAt": "2026-12-13T18:39:38.980Z"
      },
      {
       "id": "sample-c6-e2",
@@ -3221,7 +3280,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/npm"
       },
-      "capturedAt": "2026-12-13T17:17:23.616Z"
+      "capturedAt": "2026-12-13T18:39:39.124Z"
      },
      {
       "id": "sample-c6-e3",
@@ -3233,7 +3292,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/all/page/181"
       },
-      "capturedAt": "2026-12-13T17:17:23.648Z"
+      "capturedAt": "2026-12-13T18:39:39.171Z"
      },
      {
       "id": "sample-c6-e4",
@@ -3245,7 +3304,7 @@
       "locator": {
        "derived": "JSON-LD blocks parsed from /en/blog/year-2022/page/9"
       },
-      "capturedAt": "2026-12-13T17:17:23.671Z"
+      "capturedAt": "2026-12-13T18:39:39.193Z"
      }
     ]
    }
@@ -3275,7 +3334,7 @@
      "averageWords": 278,
      "pages": 5
     },
-    "measuredAt": "2026-12-13T17:17:26.468Z",
+    "measuredAt": "2026-12-13T18:39:39.939Z",
     "catalog": {
      "id": "ai.thin-content",
      "version": 1,
@@ -3297,7 +3356,7 @@
       "locator": {
        "derived": "visible words in /en"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c7-e1",
@@ -3309,7 +3368,7 @@
       "locator": {
        "derived": "visible words in /en/download/alpha"
       },
-      "capturedAt": "2026-12-13T17:17:23.168Z"
+      "capturedAt": "2026-12-13T18:39:38.980Z"
      },
      {
       "id": "sample-c7-e2",
@@ -3321,7 +3380,7 @@
       "locator": {
        "derived": "visible words in /en/blog/npm"
       },
-      "capturedAt": "2026-12-13T17:17:23.616Z"
+      "capturedAt": "2026-12-13T18:39:39.124Z"
      },
      {
       "id": "sample-c7-e3",
@@ -3333,7 +3392,7 @@
       "locator": {
        "derived": "visible words in /en/blog/all/page/181"
       },
-      "capturedAt": "2026-12-13T17:17:23.648Z"
+      "capturedAt": "2026-12-13T18:39:39.171Z"
      },
      {
       "id": "sample-c7-e4",
@@ -3345,7 +3404,7 @@
       "locator": {
        "derived": "visible words in /en/blog/year-2022/page/9"
       },
-      "capturedAt": "2026-12-13T17:17:23.671Z"
+      "capturedAt": "2026-12-13T18:39:39.193Z"
      }
     ]
    }
@@ -3374,7 +3433,7 @@
     "value": {
      "htmlBytes": 512513
     },
-    "measuredAt": "2026-12-13T17:17:26.590Z",
+    "measuredAt": "2026-12-13T18:39:39.959Z",
     "catalog": {
      "id": "speed.large-html",
      "version": 1,
@@ -3396,7 +3455,7 @@
       "locator": {
        "derived": "bytes of the homepage HTML as received"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c40-e1",
@@ -3408,7 +3467,7 @@
       "locator": {
        "status": true
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      }
     ]
    }
@@ -3441,7 +3500,7 @@
      "blockingScripts": 1,
      "stylesheets": 4
     },
-    "measuredAt": "2026-12-13T17:17:26.589Z",
+    "measuredAt": "2026-12-13T18:39:39.959Z",
     "catalog": {
      "id": "speed.render-blocking",
      "version": 1,
@@ -3463,7 +3522,7 @@
       "locator": {
        "derived": "script tags without async/defer/module plus stylesheet links"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c36-e1",
@@ -3475,7 +3534,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c36-e2",
@@ -3487,7 +3546,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c36-e3",
@@ -3499,7 +3558,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      },
      {
       "id": "sample-c36-e4",
@@ -3511,7 +3570,7 @@
       "locator": {
        "line": 1
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      }
     ]
    }
@@ -3540,7 +3599,7 @@
      "contactLink": null,
      "mentionsContact": false
     },
-    "measuredAt": "2026-12-13T17:17:26.603Z",
+    "measuredAt": "2026-12-13T18:39:39.961Z",
     "catalog": {
      "id": "trust.no-contact",
      "version": 1,
@@ -3562,7 +3621,7 @@
       "locator": {
        "derived": "anchor hrefs and visible text of the homepage"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      }
     ]
    }
@@ -3594,7 +3653,7 @@
      "csp": false,
      "reportOnly": false
     },
-    "measuredAt": "2026-12-13T17:17:26.592Z",
+    "measuredAt": "2026-12-13T18:39:39.960Z",
     "catalog": {
      "id": "trust.no-csp",
      "version": 1,
@@ -3612,11 +3671,11 @@
       "kind": "http_response",
       "source": "https://nodejs.org/",
       "status": 200,
-      "excerpt": "No content-security-policy header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+      "excerpt": "No content-security-policy header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, connection, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
       "locator": {
        "headers": "all"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      }
     ]
    }
@@ -3644,7 +3703,7 @@
     "value": {
      "action": false
     },
-    "measuredAt": "2026-12-13T17:17:26.612Z",
+    "measuredAt": "2026-12-13T18:39:39.962Z",
     "catalog": {
      "id": "trust.no-cta",
      "version": 1,
@@ -3666,7 +3725,7 @@
       "locator": {
        "derived": "labels of links and buttons, and the visible text, of the homepage"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      }
     ]
    }
@@ -3698,7 +3757,7 @@
      "xFrameOptions": null,
      "frameAncestors": false
     },
-    "measuredAt": "2026-12-13T17:17:26.592Z",
+    "measuredAt": "2026-12-13T18:39:39.960Z",
     "catalog": {
      "id": "trust.no-frame-protection",
      "version": 1,
@@ -3716,11 +3775,11 @@
       "kind": "http_response",
       "source": "https://nodejs.org/",
       "status": 200,
-      "excerpt": "No x-frame-options header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-envoy-upstream-service-time, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
+      "excerpt": "No x-frame-options header. HTTP 200 sent 19 headers: age, cache-control, cf-cache-status, cf-ray, connection, content-encoding, content-type, date, server, strict-transport-security, transfer-encoding, vary, x-content-type-options, x-matched-path, x-nextjs-prerender, x-nextjs-stale-time, x-powered-by, x-vercel-cache, x-vercel-id",
       "locator": {
        "headers": "all"
       },
-      "capturedAt": "2026-12-13T17:17:21.355Z"
+      "capturedAt": "2026-12-13T18:39:38.250Z"
      }
     ]
    }
