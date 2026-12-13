@@ -1,6 +1,14 @@
+// RUN_MIGRATIONS=true always runs, false always skips, and unset runs only in Vercel production.
 import { execFileSync } from "node:child_process";
 
-if (process.env.VERCEL_ENV !== "production") {
+const { RUN_MIGRATIONS, VERCEL_ENV } = process.env;
+
+if (RUN_MIGRATIONS === "false") {
+  console.log("Skipping database migrations (RUN_MIGRATIONS=false)");
+  process.exit(0);
+}
+
+if (RUN_MIGRATIONS !== "true" && VERCEL_ENV !== "production") {
   console.log("Skipping database migrations outside production");
   process.exit(0);
 }
