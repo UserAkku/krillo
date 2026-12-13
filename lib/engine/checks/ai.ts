@@ -1,6 +1,6 @@
 import type { Ctx } from '../context';
 import { AI_AGENTS, isAllowed } from '../files';
-import { jsonLdNodes, jsonLdTypes } from '../html';
+import { jsonLdNodes, jsonLdTypes, parseJsonLd } from '../html';
 import { failed, notApplicable, notMeasured, pass, type EvidenceRef, type Recorder } from '../record';
 import { fileUnreadable, homeUnreadable, readablePages } from './gates';
 
@@ -102,24 +102,40 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
     if (homeGap) return notMeasured(homeGap, ev.status(ctx.home.artefact));
     const probeEvidence = [ev.status(ctx.home.artefact), ...ctx.aiProbes.map((p) => ev.status(p.artefact))];
     const unanswered = ctx.aiProbes.filter((p) => p.status === 0);
-    if (unanswered.length === ctx.aiProbes.length) {
-      return notMeasured('Neither crawler request got any response from the site, so we cannot tell a block from a network failure.', ...probeEvidence);
-    }
-    const challenged = ctx.aiProbes.filter((p) => p.status !== 0 && !p.ok);
+    const gap = unanswered.length ? `No response for ${unanswered.map(p => p.agent).join(', ')}.` : '';
+    const refused = ctx.aiProbes.filter(p => p.status !== 0 && p.status !== 200);
+    const thin = ctx.aiProbes.filter(p => p.status === 200 && p.bytes <= ctx.home.htmlBytes * 0.25);
     const value = { browserBytes: ctx.home.htmlBytes, probes: ctx.aiProbes.map((p) => ({ agent: p.agent, status: p.status, bytes: p.bytes })) };
-    if (!challenged.length) return pass(value, ...probeEvidence);
-    const detail = challenged.map((p) => `${p.agent}: HTTP ${p.status}, ${p.bytes} bytes vs ${ctx.home.htmlBytes} for a browser`).join('; ');
+    if (!refused.length && !thin.length) {
+      return gap ? notMeasured(gap, ...probeEvidence) : pass(value, ...probeEvidence);
+    }
+    const evidence = [
+      ...refused.map(p => `${p.agent} received HTTP ${p.status}.`),
+      ...thin.map(p => `${p.agent} received HTTP 200 with ${p.bytes} bytes. A browser received ${ctx.home.htmlBytes} bytes.`),
+      gap,
+    ].join(' ').trim();
+    if (!refused.length) {
+      return failed(value, {
+        severity: 'medium',
+        title: 'AI crawlers are served a much smaller page than a browser',
+        evidence,
+        why: 'The smaller response may omit content that a browser receives. Size alone cannot tell us what is missing.',
+        fix: ['Compare the HTML returned for each user agent and check that the main content is present.'],
+        effortMinutes: 15,
+        impact: 3,
+        confidence: 0.95,
+      }, ...probeEvidence);
+    }
     return failed(
       value,
       {
         severity: 'critical',
-        title: 'Your firewall answers AI crawlers with an error or a challenge',
-        evidence: `Requesting your homepage as those bots returns ${detail}.${allBlocked ? '' : ' robots.txt allows them, so the block is happening in the CDN or bot protection layer, not in robots.txt.'}`,
-        why: 'A WAF rule or bot-fight setting can quietly cancel every AI citation you would otherwise get, and nothing in your analytics will show it as an error.',
+        title: 'AI crawler requests may be refused or challenged',
+        evidence,
+        why: 'The crawler did not receive HTTP 200. The status alone cannot identify the cause.',
         fix: [
-          'Open the bot protection settings of your CDN or host (Cloudflare: Security > Bots, or a WAF rule matching user agent).',
-          'Allow verified AI crawlers by user agent: GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot.',
-          'If you use a managed bot challenge, add those user agents to the skip list.',
+          'Check the response and server logs for each affected user agent.',
+          'Review redirects and bot protection settings before changing access rules.',
           'Re-run the audit to confirm each bot now gets a 200 with the full page.',
         ],
         effortMinutes: 15,
@@ -165,11 +181,21 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
   const allTypes = new Set<string>();
   const nodes: any[] = [];
   const typesByPage = pages.map((p) => {
-    const types = jsonLdTypes(p.parsed.jsonld);
+    const parsed = parseJsonLd(p.parsed.jsonld);
+    const types = jsonLdTypes(parsed);
     types.forEach((t) => allTypes.add(t));
-    nodes.push(...jsonLdNodes(p.parsed.jsonld));
-    return { page: p, types };
+    nodes.push(...jsonLdNodes(parsed));
+    return { page: p, types, total: parsed.total, failed: parsed.failed };
   });
+  const invalid = typesByPage.filter(p => p.failed);
+  const schemaGap = (what: string) => {
+    const count = invalid.reduce((sum, p) => sum + p.failed, 0);
+    const paths = invalid.map(p => p.page.path).join(', ');
+    return notMeasured(
+      `${count} JSON-LD ${count === 1 ? 'block' : 'blocks'} on ${invalid.length} ${invalid.length === 1 ? 'page' : 'pages'} ${count === 1 ? 'is' : 'are'} not valid JSON, so we cannot tell whether ${what} is present. Pages: ${paths}.`,
+      ...invalid.map(({ page, total, failed }) => ev.derived(page.artefact, 'JSON-LD parsing', `${page.path}: ${failed} of ${total} failed to parse`)),
+    );
+  };
   const typeLine = (types: string[]) => {
     const re = new RegExp(`"@type"\\s*:\\s*(\\[[^\\]]*)?"(${types.map(escapeRe).join('|')})"`);
     for (const { page, types: found } of typesByPage) {
@@ -189,6 +215,7 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
   await r.check('ai.no-organization-schema', () => {
     if (!pages.length) return notMeasured(homeGap ?? 'No page could be read.', ev.status(ctx.home.artefact));
     if (hasOrg) return pass({ types: [...allTypes] }, typeLine(ORG_TYPES));
+    if (invalid.length) return schemaGap('Organization or LocalBusiness markup');
     return failed(
       { types: [...allTypes] },
       {
@@ -230,6 +257,7 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
 
   await r.check('ai.schema-no-sameas', () => {
     if (!pages.length) return notMeasured(homeGap ?? 'No page could be read.', ev.status(ctx.home.artefact));
+    if (!hasOrg && invalid.length) return schemaGap('Organization or LocalBusiness markup');
     if (!hasOrg) return notApplicable('No Organization structured data was found, so there is no sameAs property to check.');
     const org = nodes.find((n) => {
       const t = n?.['@type'];
@@ -261,6 +289,7 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
     if (!pages.length) return notMeasured(homeGap ?? 'No page could be read.', ev.status(ctx.home.artefact));
     const found = CONTENT_TYPES.filter((t) => allTypes.has(t));
     if (found.length) return pass({ types: found }, typeLine(CONTENT_TYPES));
+    if (invalid.length) return schemaGap('page-level content markup');
     return failed(
       { types: [] },
       {

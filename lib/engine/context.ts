@@ -39,7 +39,6 @@ export interface UaProbe {
   agent: string;
   status: number;
   bytes: number;
-  ok: boolean;
   artefact: string;
 }
 
@@ -262,10 +261,9 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     fetchDoc(finalOrigin + '/', { ua: GPTBOT_UA, timeoutMs: 15000, maxBytes: 400000 }),
     fetchDoc(finalOrigin + '/', { ua: CLAUDE_UA, timeoutMs: 15000, maxBytes: 400000 }),
   ]);
-  const baseline = Math.max(homeRes.bytes, 1);
   const aiProbes: UaProbe[] = [
-    { agent: 'GPTBot', status: gptProbe.status, bytes: gptProbe.bytes, ok: gptProbe.ok && gptProbe.bytes > baseline * 0.25, artefact: recordFetch(store, 'probe', gptProbe) },
-    { agent: 'ClaudeBot', status: claudeProbe.status, bytes: claudeProbe.bytes, ok: claudeProbe.ok && claudeProbe.bytes > baseline * 0.25, artefact: recordFetch(store, 'probe', claudeProbe) },
+    { agent: 'GPTBot', status: gptProbe.status, bytes: gptProbe.bytes, artefact: recordFetch(store, 'probe', gptProbe) },
+    { agent: 'ClaudeBot', status: claudeProbe.status, bytes: claudeProbe.bytes, artefact: recordFetch(store, 'probe', claudeProbe) },
   ];
 
   onProgress('Finding every page you publish', 34);
