@@ -158,17 +158,18 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
   await r.check('speed.slow-server', () => {
     const pages = readablePages(ctx);
     if (!pages.length) return notMeasured(homeGap ?? 'No page could be read, so there is no response time to report.', ev.status(ctx.home.artefact));
-    const sorted = [...pages].sort((a, b) => a.ms - b.ms);
+    const sorted = pages.filter(p => Number.isFinite(p.ms)).sort((a, b) => a.ms - b.ms);
+    if (!sorted.length) return notMeasured('Response times were not recorded.', ev.status(ctx.home.artefact));
     const medianMs = sorted[Math.floor(sorted.length / 2)].ms;
     const evidence = sorted.slice(0, 5).map((p) => ev.derived(p.artefact, 'request start to last byte, from our server', `GET ${p.url} took ${p.ms}ms`));
-    const value = { medianMs, pages: pages.length };
+    const value = { medianMs, pages: sorted.length };
     if (medianMs <= 1200) return pass(value, ...evidence);
     return failed(
       value,
       {
         severity: medianMs > 3000 ? 'high' : 'medium',
         title: `Pages take ${(medianMs / 1000).toFixed(1)}s to start arriving`,
-        evidence: `Across ${pages.length} pages the median response was ${medianMs}ms, measured from our server to yours, before a single image or script.`,
+        evidence: `Across ${sorted.length} pages the median response was ${medianMs}ms, measured from our server to yours, before a single image or script.`,
         why: 'Everything else waits behind this. Server time is the part of performance you control, though some of this number is the distance between our server and yours.',
         fix: ['Cache the HTML at the edge, and check for slow database queries or upstream calls on the homepage.'],
         effortMinutes: 60,
@@ -448,7 +449,7 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
   await r.check('speed.no-field-data', () => {
     if (gap) return notMeasured(gap, ev.status(ctx.psiArtefact));
     if (psi.source === 'field') {
-      return pass({ source: 'field', sampleSize: psi.sampleSize ?? null }, lcpAt ? psiEv(lcpAt) : ev.status(ctx.psiArtefact));
+      return pass({ source: 'field' }, lcpAt ? psiEv(lcpAt) : ev.status(ctx.psiArtefact));
     }
     return info({ source: 'lab' }, ev.json(ctx.psiArtefact, '/loadingExperience', null), ev.status(ctx.psiArtefact));
   });

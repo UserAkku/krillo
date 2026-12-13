@@ -96,7 +96,6 @@ export async function runPsi(url: string, opts: PsiOptions = {}): Promise<PsiRun
       out.inp = fieldMetric('INTERACTION_TO_NEXT_PAINT_MS');
       out.cls = typeof fieldMetric('CUMULATIVE_LAYOUT_SHIFT_SCORE') === 'number' ? fieldMetric('CUMULATIVE_LAYOUT_SHIFT_SCORE') / 100 : undefined;
       out.fcp = fieldMetric('FIRST_CONTENTFUL_PAINT_MS');
-      out.sampleSize = field?.metrics?.LARGEST_CONTENTFUL_PAINT_MS?.distributions?.[0]?.max;
     }
     if (out.lcp === undefined) out.lcp = num('largest-contentful-paint');
     if (out.fcp === undefined) out.fcp = num('first-contentful-paint');

@@ -31,6 +31,12 @@ export function readablePages(ctx: Ctx): Page[] {
   return ctx.pages.filter((p) => p.ok && p.htmlBytes > 0);
 }
 
+export function robotsUnreadable(ctx: Ctx): string | null {
+  const { status, found, artefact } = ctx.robots;
+  if (status === 200 && !found) return 'The HTTP 200 response was not a robots.txt file. It contained no user-agent or sitemap directives.';
+  return fileUnreadable(`${ctx.origin}/robots.txt`, status, ctx.store.get(artefact)?.error);
+}
+
 export function fileUnreadable(what: string, status: number, error?: string): string | null {
   if (status === 0 || status >= 500) {
     return `Our request for ${what} got ${got(status, error)}, so we cannot say whether it exists. This check could not run.`;

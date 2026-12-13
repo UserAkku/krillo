@@ -42,7 +42,9 @@ export async function runAudit(input: string, opts: RunOptions = {}): Promise<Au
 
   const facts = {
     pagesFound: Math.max(ctx.sitemap.urls.length, ctx.pages.length),
-    pagesCrawled: ctx.pages.filter((p) => p.ok).length,
+    pagesCrawled: ctx.pages.filter((p) => p.ok && p.htmlBytes > 0).length,
+    pagesUnread: ctx.unreadPaths.length,
+    unreadPaths: ctx.unreadPaths,
     assetsScanned: ctx.assets.length,
     totalWeight: ctx.assets.reduce((s, a) => s + (a.bytes || 0), 0) + ctx.home.htmlBytes,
     title: ctx.home.parsed.title,

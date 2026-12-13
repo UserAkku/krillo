@@ -2,7 +2,7 @@ import type { Ctx, Page } from '../context';
 import { parseSitemapXml } from '../files';
 import { resolveUrl, sameHost } from '../html';
 import { failed, notApplicable, notMeasured, pass, type EvidenceRef, type Recorder } from '../record';
-import { fileUnreadable, homeChallenged, homeUnreadable, listPaths, readablePages } from './gates';
+import { robotsUnreadable, homeChallenged, homeUnreadable, listPaths, readablePages } from './gates';
 
 export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
   const { ev } = r;
@@ -176,7 +176,7 @@ export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
   });
 
   await r.check('search.no-robots', () => {
-    const gap = fileUnreadable(`${ctx.origin}/robots.txt`, ctx.robots.status, r.store.get(ctx.robots.artefact)?.error);
+    const gap = robotsUnreadable(ctx);
     if (gap) return notMeasured(gap, ev.status(ctx.robots.artefact));
     if (ctx.robots.found) return pass({ found: true }, ev.status(ctx.robots.artefact), ev.line(ctx.robots.artefact, /\S/));
     return failed(

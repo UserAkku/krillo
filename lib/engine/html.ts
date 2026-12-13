@@ -79,7 +79,10 @@ export function parseHtml(html: string): ParsedHtml {
   for (const t of tags) {
     if (t.name !== 'meta') continue;
     const key = (t.attrs.name || t.attrs.property || t.attrs.itemprop || '').toLowerCase();
-    if (key && t.attrs.content !== undefined && !(key in meta)) meta[key] = decodeEntities(t.attrs.content).trim();
+    if (!key || t.attrs.content === undefined) continue;
+    const value = decodeEntities(t.attrs.content).trim();
+    if (!(key in meta)) meta[key] = value;
+    else if (key === 'robots') meta[key] += ', ' + value;
   }
   const jsonld: string[] = [];
   const ldRe = /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;

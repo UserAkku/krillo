@@ -1,8 +1,8 @@
 import type { Ctx } from '../context';
 import { AI_AGENTS, isAllowed } from '../files';
-import { jsonLdNodes, jsonLdTypes, parseJsonLd } from '../html';
+import { decodeEntities, jsonLdNodes, jsonLdTypes, parseJsonLd } from '../html';
 import { failed, notApplicable, notMeasured, pass, type EvidenceRef, type Recorder } from '../record';
-import { fileUnreadable, homeUnreadable, readablePages } from './gates';
+import { robotsUnreadable, fileUnreadable, homeUnreadable, readablePages } from './gates';
 
 const AI_BOT_WHY: Record<string, string> = {
   GPTBot: 'ChatGPT uses GPTBot to read the web. If it cannot read your pages, your business cannot be quoted when someone asks ChatGPT about what you sell.',
@@ -33,7 +33,7 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
   const homePath = '/';
   const homeGap = homeUnreadable(ctx);
   const pages = readablePages(ctx);
-  const robotsGap = fileUnreadable(`${ctx.origin}/robots.txt`, robots.status, r.store.get(robots.artefact)?.error);
+  const robotsGap = robotsUnreadable(ctx);
 
   const allBlocked = robots.found && !isAllowed(groups, '*', homePath) && !isAllowed(groups, 'Googlebot', homePath);
 
@@ -377,10 +377,11 @@ export async function aiChecks(ctx: Ctx, r: Recorder): Promise<void> {
 
   await r.check('ai.noindex-pages', () => {
     if (!pages.length) return notMeasured(homeGap ?? 'No page could be read.', ev.status(ctx.home.artefact));
-    const robotsMeta = (p: (typeof pages)[number]) => p.parsed.tags.find((t) => t.name === 'meta' && (t.attrs.name || '').toLowerCase() === 'robots');
     const noindex = pages.filter((p) => /noindex/i.test(p.parsed.meta['robots'] || ''));
     const cite = (p: (typeof pages)[number]) => {
-      const tag = robotsMeta(p);
+      const tag = p.parsed.tags.find((t) =>
+        t.name === 'meta' && (t.attrs.name || t.attrs.property || t.attrs.itemprop || '').toLowerCase() === 'robots' &&
+        (!noindex.length || /noindex/i.test(decodeEntities(t.attrs.content || ''))));
       return tag ? ev.offset(p.artefact, tag.index) : ev.derived(p.artefact, `robots meta tag in ${p.path}`, `${p.path}: no robots meta tag`);
     };
     if (!noindex.length) return pass({ noindex: [] , pages: pages.length }, ...pages.slice(0, 5).map(cite));

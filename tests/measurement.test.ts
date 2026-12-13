@@ -86,7 +86,7 @@ const cases: Record<string, [unknown, string]> = {
   'speed.images-no-dimensions': [{ withoutDimensions: 2, images: 3 }, '2 of 3 without dimensions'],
   'speed.no-lazy-loading': [{ withoutStrategy: 1, images: 4 }, '1 of 4 without a loading hint'],
   'speed.large-html': [{ htmlBytes: 512483 }, '512.483 KB of HTML'],
-  'speed.no-field-data': [{ source: 'lab' }, 'Lab test'],
+  'speed.no-field-data': [{ source: 'lab' }, 'Lab test · single run'],
   'trust.no-hsts': [{ hsts: 'max-age=31536000' }, 'max-age=31536000'],
   'trust.no-csp': [{ csp: false, reportOnly: true }, 'Report only'],
   'trust.no-nosniff': [{ nosniff: 'nosniff' }, 'nosniff'],

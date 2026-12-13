@@ -81,7 +81,7 @@ export const formats: Record<string, (value: unknown) => string | null> = {
   'speed.images-no-dimensions': format({ withoutDimensions: count, images: count }, v => `${v.withoutDimensions} of ${v.images} without dimensions`),
   'speed.no-lazy-loading': format({ withoutStrategy: count, images: count }, v => `${v.withoutStrategy} of ${v.images} without a loading hint`),
   'speed.large-html': format({ htmlBytes: count }, v => `${v.htmlBytes / 1000} KB of HTML`),
-  'speed.no-field-data': format({ source }, v => origin(v.source)),
+  'speed.no-field-data': format({ source }, v => v.source === 'field' ? 'Real users · last 28 days' : 'Lab test · single run'),
   'trust.no-hsts': format({ hsts: optionalText }, v => v.hsts || 'Header missing'),
   'trust.no-csp': format({ csp: flag, reportOnly: flag.optional() }, v => v.csp ? 'Policy sent' : v.reportOnly ? 'Report only' : 'No policy sent'),
   'trust.no-nosniff': format({ nosniff: optionalText }, v => v.nosniff || 'Header missing'),
