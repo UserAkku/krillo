@@ -2882,9 +2882,16 @@
    "id": "sample-c52",
    "checkId": "trust.email-auth",
    "pillar": "trust",
-   "status": "not_measured",
-   "reason": "The DNS TXT lookups for nodejs.org did not return a usable answer (fetch failed), so email authentication could not be read. Nothing here is a finding about your domain.",
-   "value": null,
+   "status": "pass",
+   "reason": null,
+   "value": {
+    "spf": "v=spf1 include:aspmx.googlemail.com -all",
+    "spfQualifier": "-all",
+    "spfLookups": 1,
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:8034befc5d5d4365b2c2b7788459754b@dmarc-reports.cloudflare.net,mailto:build@iojs.org; ruf=mailto:build@iojs.org; sp=reject; ri=86400",
+    "dmarcPolicy": "reject",
+    "dmarcPct": null
+   },
    "measuredAt": "2026-12-13T17:17:26.612Z",
    "catalog": {
     "id": "trust.email-auth",
