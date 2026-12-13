@@ -283,16 +283,20 @@ export async function searchChecks(ctx: Ctx, r: Recorder): Promise<void> {
     if (homeGap) return notMeasured(homeGap, ev.status(ctx.home.artefact));
     if (!ctx.links.length) return notApplicable('The homepage has no internal links to follow.');
     const answered = ctx.links.filter((l) => l.status !== 0);
-    if (!answered.length) return notMeasured('None of the links we followed answered at all, so we cannot tell a broken link from a network failure on our side.', ...ctx.links.slice(0, 3).map((l) => ev.status(l.artefact)));
+    const unanswered = ctx.links.filter(l => l.status === 0);
+    const gap = unanswered.length
+      ? `${unanswered.length} internal link${unanswered.length === 1 ? '' : 's'} did not answer: ${unanswered.map(l => l.url).join(', ')}.`
+      : '';
     const broken = answered.filter((l) => l.status >= 400);
     const value = { followed: ctx.links.length, noResponse: ctx.links.length - answered.length, broken: broken.map((b) => ({ url: b.url, status: b.status })) };
+    if (!broken.length && gap) return notMeasured(gap, ...unanswered.slice(0, 3).map(l => ev.status(l.artefact)));
     if (!broken.length) return pass(value, ...answered.slice(0, 4).map((l) => ev.status(l.artefact)));
     return failed(
       value,
       {
         severity: 'high',
         title: `${broken.length} internal link${broken.length > 1 ? 's are' : ' is'} broken`,
-        evidence: broken.slice(0, 4).map((b) => `${new URL(b.url).pathname} returns ${b.status}`).join('; ') + '.',
+        evidence: broken.slice(0, 4).map((b) => `${new URL(b.url).pathname} returns ${b.status}`).join('; ') + '.' + (gap ? ' ' + gap : ''),
         why: 'A dead internal link wastes the crawler budget and drops a visitor on an error page. It is the cheapest fix on this list.',
         fix: ['Point each broken link at the live URL, or remove it.', 'Re-run the audit to confirm every link answers 200.'],
         effortMinutes: 20,

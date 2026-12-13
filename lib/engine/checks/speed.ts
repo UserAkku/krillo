@@ -264,10 +264,15 @@ export async function speedChecks(ctx: Ctx, r: Recorder): Promise<void> {
 
   await r.check('speed.no-compression', () => {
     if (homeGap) return notMeasured(homeGap, ev.status(ctx.home.artefact));
-    const text = ctx.assets.filter((a) => (a.kind === 'script' || a.kind === 'style') && a.status > 0 && a.status < 400);
-    if (!text.length) return notApplicable('The homepage loads no external scripts or stylesheets we could fetch.');
+    const assets = ctx.assets.filter(a => a.kind === 'script' || a.kind === 'style');
+    if (!ctx.hasScriptOrStyle) return notApplicable('The homepage loads no external scripts or stylesheets.');
+    if (!assets.length) return notMeasured('No scripts or stylesheets were within the asset request limit.');
+    const text = assets.filter(a => a.status > 0 && a.status < 400);
+    if (!text.length) return notMeasured('All script and stylesheet requests failed. Compression could not be checked.',
+      ...assets.slice(0, 3).map(a => ev.status(a.artefact)));
     const big = text.filter((a) => a.bytes > 2048);
-    if (!big.length) return notApplicable('Every external script and stylesheet is under 2 KB, so compression barely matters.');
+    if (!big.length) return notMeasured('No fetched script or stylesheet exceeded the 2 KB threshold for checking compression.',
+      ...text.slice(0, 3).map(a => ev.status(a.artefact)));
     const plain = big.filter((a) => !a.encoding);
     const value = { checked: big.length, uncompressed: plain.map((a) => ({ url: a.url, bytes: a.bytes })) };
     if (!plain.length) return pass(value, ...big.slice(0, 4).map((a) => ev.header(a.artefact, 'content-encoding')));

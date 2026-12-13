@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { ReportCheck } from './load';
+import { summarisePillars } from '../engine/pillar';
+import type { EvidenceReport, ReportCheck } from './load';
 
 // Presentation only. The recorded verdict always comes from the engine.
 function format<S extends z.ZodRawShape>(shape: S, describe: (v: z.infer<z.ZodObject<S>>) => string) {
@@ -21,6 +22,13 @@ const missing = format({ missing: list, pages: count }, v => `Missing on ${v.mis
 const types = format({ types: z.array(z.string()) }, v => v.types.join(', ') || 'No matching types found');
 const lcp = format({ source, lcpMs: count }, v => `${origin(v.source)} · ${v.lcpMs} ms`);
 const found = format({ found: flag }, v => v.found ? 'File found' : 'File missing');
+
+const cookieFlags = format({
+  missing: z.array(z.object({ name: z.string(), flags: z.array(z.enum(['Secure', 'HttpOnly', 'SameSite'])).nonempty() })),
+}, v => v.missing.length
+  ? v.missing.map(c => `${c.name} missing ${c.flags.join(', ')}`).join(' · ')
+  : 'Secure, HttpOnly and SameSite present');
+const legacyCookie = format({ secure: flag }, v => v.secure ? 'Secure flag present' : 'Secure flag missing');
 
 export const formats: Record<string, (value: unknown) => string | null> = {
   'ai.robots-blocks-all': format({ robotsFound: flag, blocksAll: flag.optional() }, v =>
@@ -81,7 +89,7 @@ export const formats: Record<string, (value: unknown) => string | null> = {
     v.xFrameOptions || (v.frameAncestors ? 'frame-ancestors set' : 'Neither header rule found')),
   'trust.mixed-content': format({ insecure: list }, v => quantity(v.insecure.length, 'HTTP resource')),
   'trust.exposed-files': format({ probed: list }, v => quantity(v.probed.length, 'path') + ' checked'),
-  'trust.cookie-flags': format({ secure: flag }, v => v.secure ? 'Secure flag present' : 'Secure flag missing'),
+  'trust.cookie-flags': value => cookieFlags(value) ?? legacyCookie(value),
   'trust.no-contact': format({ contactLink: optionalText, mentionsContact: flag.optional() }, v =>
     v.contactLink ? 'Contact link found' : v.mentionsContact ? 'Contact mentioned in text' : 'No contact details found'),
   'trust.no-privacy': format({ privacyLink: optionalText, mentionsPolicy: flag.optional() }, v =>
@@ -98,4 +106,20 @@ export function presentCheck(c: ReportCheck, sample: boolean) {
   if (measurement) return { ...c, measurement };
   const reason = backed ? 'The saved measurement could not be read.' : 'No stored evidence for this check.';
   return { ...c, status: 'not_measured', reason, measurement: reason };
+}
+
+export function presentReport(report: EvidenceReport, sample: boolean) {
+  const checks = report.checks.map(c => presentCheck(c, sample));
+  const pillars = summarisePillars(checks);
+  const byId = new Map(checks.map(c => [c.id, c]));
+  const findings = report.findings.flatMap(f => {
+    const check = byId.get(f.check.id);
+    return check && check.checkId === f.checkId && ["fail", "warn"].includes(check.status)
+      ? [{ ...f, check }] : [];
+  });
+  const unreadable = checks.some((c, i) => c.status !== report.checks[i].status);
+  const headline = unreadable
+    ? 'A stored measurement could not be re-read.'
+    : findings.length === report.findings.length ? report.headline : '';
+  return { checks, pillars, findings, headline };
 }

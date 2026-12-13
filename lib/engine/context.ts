@@ -59,6 +59,7 @@ export interface Ctx {
   robots: RobotsInfo;
   sitemap: SitemapInfo;
   assets: Asset[];
+  hasScriptOrStyle: boolean;
   llms: { found: boolean; bytes: number; status: number; artefact: string };
   aiProbes: UaProbe[];
   probes: Record<string, { status: number; contentType: string; artefact: string }>;
@@ -417,6 +418,7 @@ export async function buildContext(input: string, opts: CrawlOptions = {}): Prom
     robots,
     sitemap,
     assets: assetHeads,
+    hasScriptOrStyle: assetRefs.some(a => a.kind === 'script' || a.kind === 'style'),
     llms,
     aiProbes,
     probes,

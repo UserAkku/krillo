@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { formats } from '../lib/report/measurement';
 import { runAudit } from '../lib/engine/run';
 import { parseJsonLd } from '../lib/engine/html';
 import { installFixtureFetch } from './fixtures/sites';
 
-type Options = { http?: number; GPTBot?: number; ClaudeBot?: number; schema?: Record<string, string[]> };
+type Options = {
+  offline?: string[];
+  cookies?: string[];
+  http?: number;
+  GPTBot?: number;
+  ClaudeBot?: number;
+  schema?: Record<string, string[]>;
+};
 
 async function audit(options: Options) {
   const restore = installFixtureFetch();
@@ -16,7 +24,12 @@ async function audit(options: Options) {
       agent === 'GPTBot' || agent === 'ClaudeBot' ? options[agent] : undefined;
     if (status === 0) throw new TypeError('No response');
     if (status !== undefined) return new Response('tiny', { status });
+    if (options.offline?.includes(url.pathname)) throw new TypeError('No response');
     const response = await fixture(input, init);
+    if (options.cookies && url.href === 'https://shop.test/') {
+      response.headers.delete('set-cookie');
+      for (const cookie of options.cookies) response.headers.append('set-cookie', cookie);
+    }
     const blocks = options.schema?.[url.pathname];
     if (!blocks) return response;
     const html = (await response.text()).replace(/<script type="application\/ld\+json">.*?<\/script>/g, '');
@@ -26,6 +39,7 @@ async function audit(options: Options) {
   try {
     const result = await runAudit('shop.test', { psiKey: 'test-key' });
     return {
+      findings: result.findings,
       check: (id: string) => result.checks.find(c => c.checkId === id)!,
       finding: (id: string) => result.findings.find(f => f.id === id),
     };
@@ -102,4 +116,35 @@ test('plain HTTP silence, redirects and 200 keep their verdicts', async () => {
     const { check } = await audit({ http });
     assert.equal(check('search.http-served').status, expected);
   }
+});
+
+test('unanswered links prevent a pass and are named alongside confirmed breaks', async () => {
+  const id = 'search.broken-links';
+  const partial = await audit({ offline: ['/gone', '/faq'] });
+  assert.equal(partial.check(id).status, 'not_measured');
+  assert.match(partial.check(id).reason!, /2 .*\/gone.*\/faq/);
+  const broken = await audit({ offline: ['/faq'] });
+  assert.equal(broken.check(id).status, 'fail');
+  assert.match(broken.finding(id)!.evidence, /\/gone returns 404.*1 .*\/faq/);
+});
+
+test('failed stylesheet requests leave compression unmeasured', async () => {
+  const { check } = await audit({ offline: ['/app.css'] });
+  const row = check('speed.no-compression');
+  assert.equal(row.status, 'not_measured');
+  assert.match(row.reason!, /requests failed/i);
+});
+
+test('one medium finding names missing flags across all Set-Cookie headers', async () => {
+  const id = 'trust.cookie-flags';
+  const complete = 'ok=1; Secure; HttpOnly; SameSite=Lax';
+  const { finding, findings, check } = await audit({ cookies: [
+    'session=1; Secure; SameSite=Lax', 'prefs=2; HttpOnly', complete,
+  ] });
+  assert.equal(check(id).status, 'warn');
+  assert.equal(findings.filter(f => f.id === id).length, 1);
+  assert.equal(formats[id](check(id).value), 'session missing HttpOnly · prefs missing Secure, SameSite');
+  assert.equal(finding(id)!.severity, 'medium');
+  assert.match(finding(id)!.evidence, /session.*HttpOnly.*prefs.*Secure.*SameSite/);
+  assert.equal((await audit({ cookies: [complete] })).check(id).status, 'pass');
 });

@@ -142,3 +142,17 @@ test('anonymous report offers the existing public link without owner controls', 
   assert.match(page, /anyone with the link can open this report/i);
   assert.doesNotMatch(page, /Make it private|Delete report/);
 });
+
+test('an unreadable pass reduces the pillar and header counts and replaces the stored headline', () => {
+  const report = structuredClone(snaps['shop.test']);
+  report.checks = report.checks.filter(c => c.pillar === 'search' && c.status === 'pass').slice(0, 4);
+  assert.equal(report.checks.length, 4);
+  report.findings = [];
+  report.headline = 'Every one of the 4 checks we could measure passed.';
+  report.checks[0].value = {};
+  const page = renderToStaticMarkup(<EvidenceReport report={report} viewerId={null} mode="sample" />);
+  assert.match(page, /<b>3<\/b> of 3 measured checks passed/);
+  assert.match(page, /3 of 4 checks could be measured, and every one passed/);
+  assert.ok(!page.includes(report.headline));
+  assert.match(page, /A stored measurement could not be re-read\./);
+});
