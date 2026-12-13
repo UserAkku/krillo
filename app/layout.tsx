@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Anton, Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import "./orange.css";
-import { CATALOG } from "@/lib/engine/catalog";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { SiteJsonLd } from "@/components/seo/SiteJsonLd";
 
 const anton = Anton({
   weight: "400",
@@ -20,14 +21,27 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const TITLE = "Krillo | Website audit with the evidence and the fix";
-const DESCRIPTION =
-  `Krillo audits a site for AI visibility, search, speed and trust, and shows the evidence and the fix for every finding. ${CATALOG.length} checks, under a minute.`;
+const TITLE = `${SITE_TITLE} | ${SITE_NAME}`;
+const DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL ?? "http://localhost:3000"),
-  title: TITLE,
+  metadataBase: new URL(SITE_URL),
+  // Pages give their own subject; the brand is appended once, here.
+  title: { default: TITLE, template: `%s | ${SITE_NAME}` },
   description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  category: "technology",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -62,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${anton.variable} ${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        <SiteJsonLd />
         <NextTopLoader color="#1C1919" height={4} showSpinner={false} shadow="none" zIndex={1600} />
         <Providers>
           <div className="krillo-orange app-shell">

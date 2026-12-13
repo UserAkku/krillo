@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +8,15 @@ import { loadEvidenceReport } from "@/lib/report/load";
 import { EvidenceReport } from "@/components/report/EvidenceReport";
 import { LegacyReport } from "@/components/report/LegacyReport";
 import { reportDate } from "@/lib/report/load";
+
+/**
+ * A report is one site's data, not a page for a search result. It stays
+ * crawlable so this noindex is actually read, and it is never indexed.
+ */
+export const metadata: Metadata = {
+  title: "Audit report",
+  robots: { index: false, follow: false },
+};
 
 export default async function AuditPage({ params }: { params: { id: string } }) {
   const session = await auth();

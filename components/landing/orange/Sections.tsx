@@ -31,7 +31,7 @@ const rows = [
 ] as const;
 
 const icons = [UserRound, FileSearch, ListChecks, CircleHelp, Bot, RefreshCw];
-const questions = [
+export const questions = [
   ["Do website audits need an account?", "Yes. Sign in to save your report."],
   ["Can I preview the audit report?", "Open the saved nodejs.org report above."],
   ["What makes a check pass?", "The evidence meets the check’s rule."],
@@ -177,13 +177,20 @@ export function Sections({ finding }: { finding: ReportFinding }) {
             <Command />
           </div>
           <footer className="kl-links">
-            {["sample", "checks", "dashboard", "legal/privacy", "legal/terms", "legal/refund"].map(
-              (path, i) => (
-                <a key={path} href={"/" + path}>
-                  {["Node.js report", "Checks", "My audits", "Privacy", "Terms", "Refunds"][i]}
-                </a>
-              ),
-            )}
+            {[
+              "sample",
+              "checks",
+              "website-audit-checklist",
+              "ai-visibility",
+              "dashboard",
+              "legal/privacy",
+              "legal/terms",
+              "legal/refund",
+            ].map((path, i) => (
+              <a key={path} href={"/" + path}>
+                {["Node.js report", "Checks", "Audit checklist", "AI visibility", "My audits", "Privacy", "Terms", "Refunds"][i]}
+              </a>
+            ))}
           </footer>
         </div>
       </section>

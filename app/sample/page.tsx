@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
+import { openGraphFor } from "@/lib/site";
 import sampleJson from "@/lib/engine/sample.json";
 import { EvidenceReport } from "@/components/report/EvidenceReport";
 import type { EvidenceReport as Report } from "@/lib/report/load";
 
-export const metadata = {
-  title: "Sample report | Krillo",
+export const metadata: Metadata = {
+  title: "Sample report",
+  alternates: { canonical: "/sample" },
+  openGraph: openGraphFor(
+    "Sample report",
+    "A real Krillo audit, unedited: every pillar counted check by check, every finding with the response it came from.",
+    "/sample",
+  ),
   description: "A real Krillo audit, unedited: every pillar counted check by check, every finding with the response it came from.",
 };
 
