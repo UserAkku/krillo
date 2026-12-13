@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 
 type AuditRow = {
+  scanned: string;
   id: string;
   url: string;
   hostname: string;
@@ -34,10 +36,10 @@ function AuditCard({ audit, index }: { audit: AuditRow & { revision?: number }; 
   const status = audit.displayStatus;
 
   return (
-    <Link href={`/audit/${audit.id}`} className="dash-card">
+    <div className="dash-card">
       <div className="dash-card-main">
         <div className="dash-card-top">
-          <h3 className="dash-host">{audit.hostname}</h3>
+          <h3 className="dash-host"><Link href={`/audit/${audit.id}`}>{audit.hostname}</Link></h3>
           {status === "complete" ? (
             <span className="dash-status done">Done</span>
           ) : status === "error" || status === "stalled" ? (
@@ -69,7 +71,8 @@ function AuditCard({ audit, index }: { audit: AuditRow & { revision?: number }; 
           )}
         </div>
       )}
-    </Link>
+      <DeleteReport row id={audit.id} host={audit.hostname} scanned={audit.scanned} />
+    </div>
   );
 }
 

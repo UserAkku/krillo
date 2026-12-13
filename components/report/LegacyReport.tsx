@@ -1,3 +1,4 @@
+import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { reportDate } from "@/lib/report/load";
 import { RerunButton } from "./RerunButton";
@@ -22,6 +23,7 @@ export function LegacyReport({
     <div className="report r2">
       <section className="report-head">
         <div className="wrap">
+          {isOwner && <DeleteReport id={audit.id} host={audit.hostname} scanned={reportDate(audit.createdAt)} />}
           <p className="lbl">Audit report, earlier engine</p>
           <h1 className="r-host">{audit.hostname}</h1>
           <p className="r-meta">

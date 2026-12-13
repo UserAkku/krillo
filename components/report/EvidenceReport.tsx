@@ -1,3 +1,4 @@
+import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { EmailReportButton } from "@/components/audit/EmailReportButton";
 import { presentCheck } from "@/lib/report/measurement";
@@ -238,6 +239,7 @@ export function EvidenceReport({ report, viewerId, mode = "live" }: { report: Re
     <div className="report r2">
       <section className="report-head">
         <div className="wrap">
+          {!sample && isOwner && <DeleteReport id={audit.id} host={audit.host} scanned={reportDate(audit.createdAt)} />}
           <p className="lbl">{sample ? "Sample report: a real scan, unedited" : "Audit report"}</p>
           <h1 className="r-host">{audit.host}</h1>
           <p className="r-meta">
