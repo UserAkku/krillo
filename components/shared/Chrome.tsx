@@ -23,8 +23,10 @@ export function ChromeFooter() {
       <div className="wrap">
         <Link href="/">Product</Link>
         <Link href="/pricing">Pricing</Link>
+        <Link href="/checks">Checks</Link>
         <Link href="/sample">Sample report</Link>
         <Link href="/docs">Docs</Link>
+        <Link href="/how-to-audit-a-website">How to audit</Link>
         <Link href="/contact">Contact</Link>
         <Link href="/legal/privacy">Privacy</Link>
         <Link href="/legal/terms">Terms</Link>

@@ -267,6 +267,7 @@ export function EvidenceReport({ layer, report, viewerId, mode = "live" }: { lay
           {sample ? (
             <div className="r-head-actions">
               <Link className="btn on-ink" href="/#audit">Run this on your site</Link>
+              <Link className="btn ghost" href="/website-audit-report-example">See this report explained line by line</Link>
             </div>
           ) : (
             <div className="r-head-actions">
