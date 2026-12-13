@@ -21,11 +21,10 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
   return (
     <section className="commerce">
       <div className="wrap">
-        <p className="lbl">Krillo / Pricing</p>
-        <h1>Pricing</h1>
         <p className="commerce-intro">
-          One scan, no history. Paid plans let you compare scans over time.
+          An assistant can tell you what a good page should look like. It cannot tell you what your server returned to GPTBot at 14:02 today, which header was missing on that response, or whether the fix you shipped on Monday is still holding on Tuesday. Krillo fetches your pages the way a crawler does, keeps the exact response it read, and runs the same checks again later so the change is visible. You are paying for measurement and for the record of it, not for advice.
         </p>
+        <h1>Choose a plan to see what changed on your site.</h1>
         <div className="offers">
           <article>
             <h2>Free</h2>
