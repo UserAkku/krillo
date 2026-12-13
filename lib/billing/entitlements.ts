@@ -1,3 +1,4 @@
+import { checkPurchase } from "./purchase-check";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PLANS, type Plan } from "./plans";
@@ -6,32 +7,37 @@ export function activeFor(userId: string) {
   return { userId, status: "active", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] };
 }
 
-export async function hasActiveMonitoring(userId: string, hostname?: string) {
-  return Boolean(
-    await prisma.entitlement.findFirst({
+export async function hasActiveMonitoring(userId: string, hostname?: string, auditId: string | null = null) {
+  return checkPurchase(userId, auditId, async () => {
+    const grant = await prisma.entitlement.findFirst({
       where: { ...activeFor(userId), kind: "monitoring", hostname: hostname ?? { not: null } },
       select: { id: true },
-    }),
-  );
+    });
+    return Boolean(grant);
+  });
 }
 
 export async function hasReportAccess(userId: string, auditId: string) {
-  const report = await prisma.entitlement.findFirst({
-    where: { ...activeFor(userId), kind: "report", auditId },
-    select: { id: true },
+  return checkPurchase(userId, auditId, async () => {
+    const report = await prisma.entitlement.findFirst({
+      where: { ...activeFor(userId), kind: "report", auditId },
+      select: { id: true },
+    });
+    if (report) return true;
+    const audit = await prisma.audit.findUnique({ where: { id: auditId }, select: { hostname: true } });
+    return audit ? hasActiveMonitoring(userId, audit.hostname, auditId) : false;
   });
-  if (report) return true;
-  const audit = await prisma.audit.findUnique({ where: { id: auditId }, select: { hostname: true } });
-  return audit ? hasActiveMonitoring(userId, audit.hostname) : false;
 }
 
 export async function paidReportHosts(userId: string) {
-  const hosts = await prisma.entitlement.findMany({
-    where: { ...activeFor(userId), kind: { in: ["report", "monitoring"] }, hostname: { not: null } },
-    select: { hostname: true },
-    distinct: ["hostname"],
+  return checkPurchase(userId, null, async () => {
+    const hosts = await prisma.entitlement.findMany({
+      where: { ...activeFor(userId), kind: { in: ["report", "monitoring"] }, hostname: { not: null } },
+      select: { hostname: true },
+      distinct: ["hostname"],
+    });
+    return hosts.flatMap(({ hostname }) => (hostname ? [hostname] : []));
   });
-  return hosts.flatMap(({ hostname }) => (hostname ? [hostname] : []));
 }
 
 type Tx = Prisma.TransactionClient;

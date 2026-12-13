@@ -1,3 +1,4 @@
+import { checkPurchase, purchaseCheckNotice } from "@/lib/billing/purchase-check";
 import { confirmation } from "@/lib/billing/confirmation";
 import { auth } from "@/lib/auth";
 import { activeFor } from "@/lib/billing/entitlements";
@@ -13,19 +14,30 @@ export async function GET(request: Request) {
   const { prices, reason } = await pricingStatus();
   const configured = !!prices;
   const query = new URL(request.url).searchParams;
-  if (query.has("since"))
-    return Response.json({ ...(await confirmation(userId, query)), configured, reason }, { headers });
-  const [user, subscriptions, grants] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { plan: true } }),
-    prisma.dodoSubscription.findMany({
-      where: { userId },
-      select: { dodoSubscriptionId: true, hostname: true, status: true, currentPeriodEnd: true },
-    }),
-    prisma.entitlement.findMany({
-      where: activeFor(userId),
-      select: { kind: true, auditId: true, hostname: true, source: true, expiresAt: true },
-    }),
-  ]);
+  const unavailable = () => Response.json(
+    { status: "unknown", message: purchaseCheckNotice },
+    { status: 503, headers },
+  );
+  if (query.has("since")) {
+    const result = await checkPurchase(userId, query.get("auditId"), () => confirmation(userId, query));
+    if (result === "unknown") return unavailable();
+    return Response.json({ ...result, configured, reason }, { headers });
+  }
+  const account = await checkPurchase(userId, null, () =>
+    Promise.all([
+      prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { plan: true } }),
+      prisma.dodoSubscription.findMany({
+        where: { userId },
+        select: { dodoSubscriptionId: true, hostname: true, status: true, currentPeriodEnd: true },
+      }),
+      prisma.entitlement.findMany({
+        where: activeFor(userId),
+        select: { kind: true, auditId: true, hostname: true, source: true, expiresAt: true },
+      }),
+    ]),
+  );
+  if (account === "unknown") return unavailable();
+  const [user, subscriptions, grants] = account;
   const sources = new Set(subscriptions.map((s) => "subscription:" + s.dodoSubscriptionId));
   const monitoring = subscriptions.map(({ hostname, status, currentPeriodEnd }) => ({
     hostname,

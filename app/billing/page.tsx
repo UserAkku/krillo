@@ -1,3 +1,4 @@
+import { checkPurchase, purchaseCheckNotice } from "@/lib/billing/purchase-check";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -9,10 +10,14 @@ export const metadata = { title: "Billing", robots: { index: false } };
 export default async function Billing({ searchParams }: { searchParams: { portal?: string } }) {
   const userId = (await auth())?.user?.id;
   if (!userId) redirect("/login?next=/billing");
-  const [orders, subscriptions] = await Promise.all([
-    prisma.purchase.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }),
-    prisma.dodoSubscription.findMany({ where: { userId }, orderBy: { updatedAt: "desc" } }),
-  ]);
+  const purchases = await checkPurchase(userId, null, () =>
+    Promise.all([
+      prisma.purchase.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }),
+      prisma.dodoSubscription.findMany({ where: { userId }, orderBy: { updatedAt: "desc" } }),
+    ]),
+  );
+  const verified = purchases !== "unknown";
+  const [orders, subscriptions] = verified ? purchases : [[], []];
   const portals = new Map<string, string>();
   if (isBillingConfigured())
     for (const order of orders) if (order.dodoCustomerId) portals.set(order.dodoCustomerId, order.id);
@@ -24,8 +29,8 @@ export default async function Billing({ searchParams }: { searchParams: { portal
         {searchParams.portal && (
           <p role="alert">The customer portal is unavailable. Please email support.</p>
         )}
-        <h2>Subscriptions</h2>
-        {!subscriptions.length && <p>No subscriptions yet.</p>}
+        {verified ? <h2>Subscriptions</h2> : <p role="status">{purchaseCheckNotice}</p>}
+        {verified && !subscriptions.length && <p>No subscriptions yet.</p>}
         {subscriptions.map((s) => (
           <p className="bill-row" key={s.id}>
             <strong>{s.hostname}</strong>
@@ -50,8 +55,8 @@ export default async function Billing({ searchParams }: { searchParams: { portal
           <a href="mailto:akhileshkumaroffical@gmail.com">Email support</a> for help with cancellations
           or refunds.
         </p>
-        <h2>Purchases</h2>
-        {!orders.length && (
+        {verified && <h2>Purchases</h2>}
+        {verified && !orders.length && (
           <p>
             No purchases yet. <Link href="/pricing">See pricing</Link>
           </p>
