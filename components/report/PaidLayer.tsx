@@ -1,3 +1,4 @@
+import { checkPurchase, purchaseCheckNotice } from "@/lib/billing/purchase-check";
 import { verdictChanges, type VerdictCheck } from "@/lib/report/verdicts";
 import { readableMeasurement } from "@/lib/report/measurement";
 import type { Audit } from "@prisma/client";
@@ -54,7 +55,19 @@ function date(scan: Scan) {
 }
 
 export async function PaidLayer({ audit, viewerId }: { audit: Audit; viewerId: string | null }) {
-  if (!viewerId || viewerId !== audit.userId || !(await hasReportAccess(viewerId, audit.id))) {
+  const access = viewerId && viewerId === audit.userId
+    ? await checkPurchase(viewerId, audit.id, () => hasReportAccess(viewerId, audit.id))
+    : false;
+  if (access === null) {
+    return (
+      <section className="comparison">
+        <div className="wrap">
+          <p role="status">{purchaseCheckNotice}</p>
+        </div>
+      </section>
+    );
+  }
+  if (!access || !viewerId) {
     const price = await prices();
     return (
       <section className="comparison">
