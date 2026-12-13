@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 
 type AuditRow = {
   scanned: string;
@@ -137,6 +138,7 @@ export function DashboardClient({ user, audits, stats }: Props) {
           {user.renewal && <span>Next renewal {user.renewal}</span>}
           <Link href="/billing">Manage billing</Link>
           <Link href="/pricing">Pricing</Link>
+          <button className="btn sm ghost" onClick={() => signOut({ callbackUrl: "/" })}>Sign out</button>
         </div>
         <div className="grid3 dash-stats">
           {[

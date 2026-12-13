@@ -82,7 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="krillo-orange app-shell">
           <ChromeNav session={session} />
           <main className="flex-1">{children}</main>
-          <ChromeFooter session={session} />
+          <ChromeFooter />
           </div>
         </Providers>
       </body>

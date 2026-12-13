@@ -1,72 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PillarSummary } from "@/lib/engine/pillar";
-
-export interface HeroSample {
-  host: string;
-  createdAtLabel: string;
-  pillars: PillarSummary[];
-  measured: string;
-  sources: string[];
-}
-
-function Panel({ sample }: { sample: HeroSample }) {
-  const [detail, show] = useState(false);
-  return (
-    <article data-ui="report" className="kl-report">
-      <header>
-        <div>
-          <small>Sample report</small>
-          <strong className="kl-host">{sample.host}</strong>
-        </div>
-        <time>{sample.createdAtLabel}</time>
-      </header>
-      <div className="kl-tabs">
-        <button aria-pressed={!detail} onClick={() => show(false)}>
-          Overview
-        </button>
-        <button aria-pressed={detail} onClick={() => show(true)}>
-          Title evidence
-        </button>
-      </div>
-      <div className="kl-stack">
-        <div aria-hidden={detail}>
-          {sample.pillars.map((p) => {
-            const measured = p.measured >= 3 && p.state === "measured";
-            return (
-              <div className="kl-row" key={p.pillar}>
-                <strong>{p.label}</strong>
-                <span>
-                  {measured ? `${p.passed} of ${p.measured} measured checks passed` : "not measured"}
-                </span>
-                {measured && (
-                  <div aria-hidden="true">
-                    {Array.from({ length: p.measured }, (_, i) => (
-                      <i key={i} data-pass={i < p.passed} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div aria-hidden={!detail}>
-          <h3>Duplicate page titles</h3>
-          <p>{sample.measured}</p>
-          {sample.sources.map((source) => (
-            <div className="kl-source" key={source}>
-              {source}
-            </div>
-          ))}
-        </div>
-      </div>
-      <a href="/sample">Open the full report ↗</a>
-    </article>
-  );
-}
-
-export function Hero({ sample, checkCount }: { sample: HeroSample; checkCount: number }) {
+export function Hero() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -116,67 +51,51 @@ export function Hero({ sample, checkCount }: { sample: HeroSample; checkCount: n
   }
 
   return (
-    <section className="kl" id="audit">
+    <section className="audit-intro" id="audit">
       <div className="wrap">
-        <nav aria-label="Main">
-          <a className="kl-skip" href="#audit-url">
-            Skip to audit
-          </a>
-          <a className="kl-brand" href="/">krillo</a>
-          <a href="/checks">{checkCount} checks</a>
-          <a className="kl-wide" href="/sample">
-            View report
-          </a>
-          <a className="kl-wide" href="#faq">
-            FAQ
-          </a>
-          <a href="/dashboard">My audits ↗</a>
-        </nav>
-        <div className="hero-text kl-intro">
-          <div>
-            <h1>
-              Website audit.
-              <br />
-              Find the gaps.
-            </h1>
-            <p>
-              {checkCount} checks cover search, AI visibility, speed and trust. See what failed and how to
-              verify each fix. Your first audit is free without an account. Anyone with an anonymous report link can open it.
-            </p>
-            <form onSubmit={submit}>
-              <label htmlFor="audit-url">Website address</label>
-              <div className="kl-field">
-                <input
-                  id="audit-url"
-                  name="url"
-                  type="text"
-                  required
-                  maxLength={2048}
-                  inputMode="url"
-                  autoComplete="url"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="yourdomain.com"
-
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
-                />
-              </div>
-              <button type="submit" disabled={busy}>
-                {busy ? "Running audit…" : "Run the audit"}
-              </button>
-              <div role="status">{error}{limited && <> <a href="/login">Sign in</a></>}</div>
-            </form>
+        <h1>Find what’s broken on your website and what to fix first.</h1>
+        <p>
+          Krillo runs 52 checks for site owners and developers, then shows what went wrong, the evidence and how to fix it.
+        </p>
+        <form onSubmit={submit}>
+          <label htmlFor="audit-url">Website address</label>
+          <div className="url-field">
+            <input
+              id="audit-url"
+              name="url"
+              type="text"
+              required
+              maxLength={2048}
+              inputMode="url"
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="yourdomain.com"
+              value={url}
+              onChange={(e) => setUrl(e.target.value.replace(/^\s*https?:\/\//i, ""))}
+            />
           </div>
-          <Panel sample={sample} />
-        </div>
+          <button type="submit" disabled={busy}>
+            {busy ? "Running audit…" : "Run the audit"}
+          </button>
+          <div role="status">
+            {error}
+            {limited && (
+              <>
+                {" "}
+                <a href="/login">Sign in</a>
+              </>
+            )}
+          </div>
+        </form>
+        <p className="permission">You may only scan a site you own or are authorised to test.</p>
       </div>
     </section>
   );
 }
 
 export function Command() {
-  const command = "npm ci && npx tsx scripts/scan.ts nodejs.org";
+  const command = "npm ci && npx tsx scripts/scan.ts yourdomain.com";
   const [message, setMessage] = useState("");
   async function copy() {
     try {

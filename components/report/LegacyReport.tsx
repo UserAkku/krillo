@@ -1,3 +1,4 @@
+import { StartHere } from "./StartHere";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { reportDate } from "@/lib/report/load";
@@ -41,6 +42,9 @@ export function LegacyReport({
           )}
         </div>
       </section>
+      <StartHere items={issues.slice(0, 3).map(issue => ({
+        anchor: `issue-${issue.id}`, title: issue.title, fix: issue.fixSuggestion,
+      }))} />
       <section className="r-band alt">
         <div className="wrap">
           <div className="r-section-head">
@@ -48,7 +52,7 @@ export function LegacyReport({
             <p>Without stored evidence these cannot be re-checked. Treat them as leads, not facts.</p>
           </div>
           {issues.map((issue) => (
-            <article className="r-finding legacy" key={issue.id}>
+            <article id={`issue-${issue.id}`} className="r-finding legacy" key={issue.id}>
               <header className="r-f-head">
                 <h3 className="r-f-title">{issue.title}</h3>
                 <span className={`sev ${issue.severity}`}>{issue.severity}</span>

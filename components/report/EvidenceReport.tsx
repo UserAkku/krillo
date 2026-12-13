@@ -1,3 +1,4 @@
+import { StartHere } from "./StartHere";
 import { DeleteReport } from "@/components/report/DeleteReport";
 import Link from "next/link";
 import { EmailReportButton } from "@/components/audit/EmailReportButton";
@@ -293,6 +294,9 @@ export function EvidenceReport({ layer, report, viewerId, mode = "live" }: { lay
       </section>
 
       {layer}
+      <StartHere items={findings.slice(0, 3).map(f => ({
+        anchor: `f-${f.checkId}`, title: f.title, fix: f.fix[0],
+      }))} />
       <section className="r-band alt" id="findings">
         <div className="wrap">
           <div className="r-section-head">
