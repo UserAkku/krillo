@@ -2897,7 +2897,7 @@
     "id": "trust.email-auth",
     "version": 1,
     "pillar": "trust",
-    "title": "Nobody can send email as your domain",
+    "title": "Email authentication for your domain",
     "reads": "The DNS TXT record for your domain and for _dmarc.your domain, over DNS over HTTPS",
     "proves": "Whether the domain publishes SPF and DMARC, what the SPF record ends in, and which DMARC policy a receiver is told to apply. The record text is shown verbatim.",
     "doesNotProve": "Whether your mail actually passes those checks, or whether DKIM is set up on the service that sends it.",
