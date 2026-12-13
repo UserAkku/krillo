@@ -26,7 +26,13 @@ function table(key: string) {
     rows,
     create({ data }: Write) {
       if (rows.has(data[key])) throw Object.assign(new Error("duplicate"), { code: "P2002" });
-      rows.set(data[key], data);
+      rows.set(data[key], { processedAt: null, ...data });
+    },
+    async findUnique({ where }: Write) {
+      return rows.get(where[key]);
+    },
+    findMany({ where }: Write) {
+      return [...rows.values()].filter((row) => Object.entries(where).every(([k, v]) => row[k] === v));
     },
     upsert({ create, update }: Write) {
       const old = rows.get(create[key]);
@@ -41,7 +47,11 @@ function table(key: string) {
       for (const row of rows.values()) {
         if (
           Object.entries(where).every(([k, v]) =>
-            typeof v === "object" && v !== null ? row[k] !== (v as Row).not : row[k] === v,
+            typeof v === "object" && v !== null
+              ? "in" in v
+                ? (v.in as unknown[]).includes(row[k])
+                : row[k] !== (v as Row).not
+              : row[k] === v,
           )
         )
           Object.assign(row, data);
@@ -133,7 +143,7 @@ test("unknown events, failed payments and invalid payloads do not grant", async 
   assert.ok(webhookEvent.rows.get("a")?.processedAt);
   await send("b", "payment.failed", payment);
   assert.equal(purchase.rows.get("pay")?.status, "failed");
-  assert.equal((await send("c", "payment.succeeded", {})).status, 200);
+  assert.equal((await send("c", "payment.succeeded", {})).status, 500);
   assert.ok(webhookEvent.rows.get("c")?.error);
   assert.equal(entitlement.rows.size, 0);
 });
@@ -144,5 +154,53 @@ test("holds keep access and expiry ends it", async () => {
     await send(status, "subscription." + status, subscription);
     assert.equal(dodoSubscription.rows.get("sub")?.status, status);
     assert.equal([...entitlement.rows.values()][0].status, status === "expired" ? "revoked" : "active");
+  }
+});
+
+test("failed handler returns 500 and the same delivery retries once before acknowledgement", async (t) => {
+  const upsert = t.mock.method(purchase, "upsert");
+  upsert.mock.mockImplementationOnce(() => {
+    throw new Error("temporary failure");
+  });
+  const deliver = () => send("retry", "payment.succeeded", payment);
+  assert.equal((await deliver()).status, 500);
+  const event = webhookEvent.rows.get("retry")!;
+  assert.equal(event.processedAt, null);
+  assert.equal(event.error, "temporary failure");
+  assert.equal(entitlement.rows.size, 0);
+  assert.equal((await deliver()).status, 200);
+  assert.ok(event.processedAt);
+  assert.equal(event.error, null);
+  assert.equal((await deliver()).status, 200);
+  assert.equal(upsert.mock.callCount(), 2);
+  assert.equal(purchase.rows.size, 1);
+  assert.equal(entitlement.rows.size, 1);
+});
+
+test("standalone monitoring expires 40 days after purchase without extending on replay", async () => {
+  await send("first", "payment.succeeded", payment);
+  await send("second", "payment.succeeded", payment);
+  const [grant] = entitlement.rows.values();
+  assert.equal(grant.source, "purchase:pay");
+  assert.equal(Number(grant.expiresAt) - Number(purchase.rows.get("pay")!.createdAt), 40 * 86400000);
+});
+
+test("cancellation revokes fallback monitoring only for the same user and host", async () => {
+  for (const [payment_id, fields] of Object.entries({
+    match: {},
+    otherHost: { hostname: "other.test" },
+    otherUser: { userId: "other" },
+    report: { plan: "report", auditId: "audit" },
+  })) {
+    await send(payment_id, "payment.succeeded", {
+      ...payment,
+      payment_id,
+      metadata: { ...metadata, ...fields },
+    });
+  }
+  assert.equal((await send("cancel", "subscription.cancelled", subscription)).status, 200);
+  assert.equal(entitlement.rows.size, 5);
+  for (const grant of entitlement.rows.values()) {
+    assert.equal(grant.status, grant.source === "purchase:match" ? "revoked" : "active");
   }
 });

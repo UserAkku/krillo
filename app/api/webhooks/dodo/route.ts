@@ -85,6 +85,8 @@ async function handle({ type, data }: z.infer<typeof envelope>) {
     case "subscription.renewed":
     case "subscription.cancelled":
     case "subscription.expired":
+    // Policy: subscription access continues through on_hold and past_due.
+    // Only cancellation or expiry ends it.
     case "subscription.on_hold":
     case "subscription.past_due": {
       const s = subscription.parse(data);
@@ -131,13 +133,23 @@ export async function POST(request: Request) {
   try {
     await prisma.webhookEvent.create({ data: { ...where, type: event.type } });
   } catch (error) {
-    if ((error as { code?: string })?.code === "P2002") return ok();
-    console.error("Dodo webhook could not be recorded");
-    return unavailable();
+    if ((error as { code?: string })?.code !== "P2002") {
+      console.error("Dodo webhook could not be recorded");
+      return unavailable();
+    }
+    // A delivery is complete only after its handler succeeds.
+    const stored = await prisma.webhookEvent
+      .findUnique({
+        where,
+        select: { processedAt: true },
+      })
+      .catch(() => null);
+    if (!stored) return unavailable();
+    if (stored.processedAt) return ok();
   }
   try {
     await handle(event);
-    await prisma.webhookEvent.update({ where, data: { processedAt: new Date() } });
+    await prisma.webhookEvent.update({ where, data: { processedAt: new Date(), error: null } });
   } catch (error) {
     const reason =
       error instanceof z.ZodError
@@ -146,10 +158,14 @@ export async function POST(request: Request) {
           ? error.message.slice(0, 500)
           : "Unknown handler error";
     try {
-      await prisma.webhookEvent.update({ where, data: { error: reason } });
+      await prisma.webhookEvent.updateMany({
+        where: { ...where, processedAt: null },
+        data: { error: reason },
+      });
     } catch {
       console.error("Could not record Dodo handler failure", deliveryId);
     }
+    return unavailable();
   }
   return ok();
 }

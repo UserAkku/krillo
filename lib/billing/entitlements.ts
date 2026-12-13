@@ -63,15 +63,14 @@ export async function grantFromPayment(tx: Tx, payment: Payment, subscriptionId?
   const source = "purchase:" + dodoPaymentId;
   const report = productKey === "report";
   if (report && !auditId) throw new Error("Missing audit ID");
+  const days = report ? PLANS.report.monitoringDays : subscriptionId ? null : 40;
   const monitoring = {
     userId,
     hostname,
     kind: "monitoring",
     auditId: null,
     source: !report && subscriptionId ? "subscription:" + subscriptionId : source,
-    expiresAt: report
-      ? new Date(purchase.createdAt.getTime() + PLANS.report.monitoringDays * 86400000)
-      : null,
+    expiresAt: days ? new Date(purchase.createdAt.getTime() + days * 86400000) : null,
   };
   await tx.entitlement.createMany({
     data: report ? [{ userId, hostname, kind: "report", auditId, source }, monitoring] : [monitoring],
@@ -112,7 +111,28 @@ export async function applySubscriptionState(
     update: { status, currentPeriodEnd },
   });
   const source = "subscription:" + dodoSubscriptionId;
-  if (status === "cancelled" || status === "expired") return revoke(tx, source);
+  if (status === "cancelled" || status === "expired") {
+    await revoke(tx, source);
+    if (!hostname) return;
+    // Only standalone monitoring purchases qualify. Preserve the 30 days bundled with reports.
+    const purchases = await tx.purchase.findMany({
+      where: { userId, hostname, productKey: "monitoring" },
+      select: { dodoPaymentId: true },
+    });
+    if (purchases.length) {
+      await tx.entitlement.updateMany({
+        where: {
+          userId,
+          hostname,
+          kind: "monitoring",
+          status: "active",
+          source: { in: purchases.map((p) => "purchase:" + p.dodoPaymentId) },
+        },
+        data: { status: "revoked", revokedAt: new Date() },
+      });
+    }
+    return;
+  }
   if (status !== "active") return;
   const key = { source, kind: "monitoring", auditId: null };
   await tx.entitlement.createMany({ data: [{ ...key, userId, hostname }], skipDuplicates: true });
