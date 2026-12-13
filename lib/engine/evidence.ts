@@ -105,6 +105,7 @@ export async function persistScan(
             durationMs: result.durationMs,
             timing: result.timing ?? null,
             facts: result.facts,
+            business: result.business,
           }),
           // No 0-100 score is stored for an evidence-engine scan: every score column stays null.
         },
