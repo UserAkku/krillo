@@ -55,14 +55,6 @@ export function truncate(text: string, length: number) {
   return `${text.slice(0, length - 1)}…`;
 }
 
-export function getGrade(score: number): "A" | "B" | "C" | "D" | "F" {
-  if (score >= 90) return "A";
-  if (score >= 75) return "B";
-  if (score >= 60) return "C";
-  if (score >= 40) return "D";
-  return "F";
-}
-
 export function getScoreTone(score: number) {
   if (score >= 90) return "text-success";
   if (score >= 75) return "text-lime-500";

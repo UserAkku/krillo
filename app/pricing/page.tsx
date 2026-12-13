@@ -63,8 +63,8 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
                     <li>Keep this report permanently</li>
                     <li>Compare it with every later scan of this host</li>
                     <li>
-                      See fixed, still failing, new and still not measured checks, plus every check that
-                      flipped
+                      See what was fixed, what’s still passing or still failing, and which issues are new.
+                      See which checks are still not measured, which did not apply and which flipped.
                     </li>
                   </ul>
                 ) : (
