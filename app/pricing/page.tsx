@@ -24,8 +24,7 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
         <p className="lbl">Krillo / Pricing</p>
         <h1>Pricing</h1>
         <p className="commerce-intro">
-          The free report is one scan, kept nowhere; paid keeps it, compares it with later scans and
-          re-checks it for you.
+          One scan, no history. Paid plans let you compare scans over time.
         </p>
         <div className="offers">
           <article>
@@ -67,13 +66,10 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
                       See fixed, still failing, new and still not measured checks, plus every check that
                       flipped
                     </li>
-                    <li>30 days of monitoring included</li>
                   </ul>
                 ) : (
                   <ul>
-                    <li>Weekly automatic re-scan</li>
-                    <li>An email when any check flips</li>
-                    <li>Unlimited comparison history</li>
+                    <li>Unlimited comparison history for one site</li>
                     <li>100 scans a day</li>
                   </ul>
                 )}
@@ -100,6 +96,7 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
             );
           })}
         </div>
+        <p className="mt-6">Prices are in US dollars. Any local currency or local pricing is shown at checkout.</p>
       </div>
     </section>
   );

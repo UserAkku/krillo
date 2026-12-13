@@ -86,3 +86,19 @@ test("only the monitoring product lifts the ten-scan cap, up to 100", async () =
   count = 100;
   assert.equal(await dailyLimitReached("owner"), true);
 });
+
+test("missing configuration and an unresolved product explain the same closed pricing state", async (t) => {
+  const { pricingStatus, resolvePrices } = await import("../lib/billing/prices");
+  const warn = t.mock.method(console, "warn", () => {});
+  const error = t.mock.method(console, "error", () => {});
+  delete process.env.DODO_PAYMENTS_API_KEY;
+  const missing = await pricingStatus();
+  assert.match(missing.reason!, /DODO_PAYMENTS_API_KEY/);
+  assert.equal(missing.prices, null);
+  assert.ok(warn.mock.callCount());
+  const invalid = await resolvePrices("invalid-id", "monthly", async () => {
+    throw new Error("private provider detail");
+  });
+  assert.deepEqual(invalid, { prices: null, reason: "report_product_unresolved" });
+  assert.ok(error.mock.calls[0].arguments.includes("invalid-id"));
+});

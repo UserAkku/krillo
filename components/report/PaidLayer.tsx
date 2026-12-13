@@ -45,8 +45,7 @@ export async function PaidLayer({ audit, viewerId }: { audit: Audit; viewerId: s
       <section className="comparison">
         <div className="wrap">
           <p>
-            The free report is one scan, kept nowhere; paid keeps it, compares it with later scans and
-            re-checks it for you.
+            One scan, no history. Paid plans let you compare scans over time.
           </p>
           <Link className="btn" href={{ pathname: "/pricing", query: { auditId: audit.id } }}>
             See pricing{price ? " · Report " + price.report + " once" : ""}
