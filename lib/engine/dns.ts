@@ -10,7 +10,12 @@ import { ArtefactStore } from './record';
  * of native dependencies.
  */
 
-const DOH = 'https://dns.google/resolve';
+/**
+ * Two public resolvers, tried in order. Google's JSON API first, Cloudflare's
+ * second, because a network that blocks one of them should not turn a published
+ * record into "we could not tell".
+ */
+const DOH_ENDPOINTS = ['https://dns.google/resolve', 'https://cloudflare-dns.com/dns-query'];
 
 export interface DnsAnswer {
   name: string;
@@ -27,54 +32,73 @@ function unquote(s: string): string {
 }
 
 export async function lookupTxt(name: string, store: ArtefactStore, timeoutMs = 8000): Promise<DnsAnswer> {
-  const url = `${DOH}?name=${encodeURIComponent(name)}&type=TXT`;
-  const started = Date.now();
-  let status = 0;
-  let body = '';
-  let error: string | undefined;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/dns-json' } });
-    clearTimeout(timer);
-    status = res.status;
-    body = await res.text();
-  } catch (err) {
-    error = err instanceof Error ? err.message : String(err);
-  }
-
-  const artefact = store.add({
-    kind: 'dns_json',
-    url,
-    finalUrl: url,
-    request: { method: 'GET', userAgent: 'krillo-dns' },
-    statusCode: status,
-    responseHeaders: { 'content-type': 'application/dns-json' },
-    body,
-    byteSize: body.length,
-    fetchedAt: new Date().toISOString(),
-    timing: { totalMs: Date.now() - started },
-    redirects: [],
-    error,
-    note: `DNS TXT lookup for ${name}`,
-  });
-
-  let records: string[] = [];
-  if (body) {
+  const attempts: Array<{ url: string; status: number; body: string; error?: string }> = [];
+  for (const endpoint of DOH_ENDPOINTS) {
+    const url = `${endpoint}?name=${encodeURIComponent(name)}&type=TXT`;
+    const started = Date.now();
+    let status = 0;
+    let body = '';
+    let error: string | undefined;
     try {
-      const parsed = JSON.parse(body) as { Status?: number; Answer?: Array<{ name: string; type: number; data: string }> };
-      records = (parsed.Answer ?? [])
-        .filter((a) => a.type === 16)
-        .map((a) => unquote(a.data));
-      if (!records.length && parsed.Status && parsed.Status !== 0) {
-        error = `DNS status ${parsed.Status}`;
-      }
-    } catch {
-      error = 'The DNS answer could not be parsed';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/dns-json' } });
+      clearTimeout(timer);
+      status = res.status;
+      body = await res.text();
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+    attempts.push({ url, status, body, error });
+    let records = parseRecords(body);
+    if (records.length || (status === 200 && body)) {
+      const artefact = store.add({
+        kind: 'dns_json',
+        url,
+        finalUrl: url,
+        request: { method: 'GET', userAgent: 'krillo-dns' },
+        statusCode: status,
+        responseHeaders: { 'content-type': 'application/dns-json' },
+        body,
+        byteSize: body.length,
+        fetchedAt: new Date().toISOString(),
+        timing: { totalMs: Date.now() - started },
+        redirects: [],
+        error,
+        note: `DNS TXT lookup for ${name}`,
+      });
+      return { name, type: 'TXT', status, records, artefact, error: error ?? undefined };
     }
   }
+  // Nothing usable from either resolver: store the last attempt so the check can cite it.
+  const last = attempts[attempts.length - 1];
+  const artefact = store.add({
+    kind: 'dns_json',
+    url: last.url,
+    finalUrl: last.url,
+    request: { method: 'GET', userAgent: 'krillo-dns' },
+    statusCode: last.status,
+    responseHeaders: { 'content-type': 'application/dns-json' },
+    body: last.body,
+    byteSize: last.body.length,
+    fetchedAt: new Date().toISOString(),
+    timing: { totalMs: 0 },
+    redirects: [],
+    error: last.error,
+    note: `DNS TXT lookup for ${name}; both resolvers failed`,
+  });
+  const error = last.error ?? (last.status ? `DNS status ${last.status}` : 'No DNS answer');
+  return { name, type: 'TXT', status: last.status, records: [], artefact, error };
+}
 
-  return { name, type: 'TXT', status, records, artefact, error };
+function parseRecords(body: string): string[] {
+  if (!body) return [];
+  try {
+    const parsed = JSON.parse(body) as { Status?: number; Answer?: Array<{ name: string; type: number; data: string }> };
+    return (parsed.Answer ?? []).filter((a) => a.type === 16).map((a) => unquote(a.data));
+  } catch {
+    return [];
+  }
 }
 
 export interface SpfSummary {

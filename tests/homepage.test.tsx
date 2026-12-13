@@ -11,7 +11,7 @@ const report = sample as unknown as Report;
 test("homepage uses two saved findings, five questions and a permission notice", () => {
   const html = renderToStaticMarkup(
     <>
-      <Hero>
+      <Hero checkCount={52}>
         <ExampleReport />
       </Hero>
       <Sections findings={report.findings} />
