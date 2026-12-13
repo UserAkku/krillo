@@ -68,6 +68,9 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
                   </ul>
                 ) : (
                   <ul>
+                    {/* These promises were removed until the monitoring scheduler shipped. */}
+                    <li>A scan at least every seven days, automatically</li>
+                    <li>An email when a verdict changes</li>
                     <li>Unlimited comparison history for one site</li>
                     <li>100 scans a day</li>
                   </ul>
@@ -95,6 +98,7 @@ export default async function Pricing({ searchParams }: { searchParams: { auditI
             );
           })}
         </div>
+        <p className="mt-6">What we do not sell: seats, white-label PDFs, bulk projects, keyword or prompt tracking.</p>
         <p className="mt-6">Prices are in US dollars. Any local currency or local pricing is shown at checkout.</p>
       </div>
     </section>

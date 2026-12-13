@@ -28,6 +28,17 @@ for (const key of Object.keys(groups) as (keyof typeof groups)[]) {
   const [blocker, other] = cases[key];
   const result = (rows: VerdictCheck[]) => verdicts(rows).find((v) => v.group === key)!;
   const all = groups[key].map(pass);
+  test(key + " explains each partial failure with a complete statement", () => {
+    let tested = 0;
+    for (const checkId of groups[key]) {
+      const answer = result([...all, { checkId, status: "fail" }]);
+      if (answer.state !== "partly") continue;
+      tested++;
+      assert.match(answer.sentence, /^Partly - .+\b(is|are|has|have|can|could|does|do|lack|lacks|lists|links|takes|shifts|exceed|use|delay|loads|load|sends|tell)\b.+\.$/, checkId);
+      assert.doesNotMatch(answer.sentence, /needs attention|one of the checks/i);
+    }
+    assert.ok(tested > 0);
+  });
   test(key + " requires the measured minimum even for a blocker", () => {
     const boundary = all.slice(0, MIN_MEASURED);
     assert.equal(result(boundary).state, "yes");
