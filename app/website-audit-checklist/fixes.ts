@@ -113,4 +113,6 @@ export const FIXES: Record<string, string> = {
     "Link a privacy policy from the footer, and say what you collect and why.",
   "trust.no-cta":
     "Give the homepage one obvious next step: start the audit, book a call, see the price.",
+  "trust.email-auth":
+    "Publish an SPF record listing the servers that send your mail, then a DMARC record: start at p=none to collect reports, and move to p=quarantine once the reports look clean.",
 };
