@@ -41,7 +41,7 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: "duplicate-page-titles",
     kicker: "Check: titles are unique",
     h1: "Duplicate page titles",
-    title: "Duplicate page titles: what they cost and how to fix them",
+    title: "Duplicate page titles: what they cost and the fix",
     description:
       "Two pages with one title compete for a single click. What Krillo reads, what a pass proves, the template fix for a CMS and a static site, and how to verify it.",
     summary:
@@ -158,7 +158,7 @@ export const CHECK_PAGES: CheckPage[] = [
     slug: "missing-meta-description",
     kicker: "Check: every page has a meta description",
     h1: "Missing meta descriptions",
-    title: "Missing meta descriptions: when it matters, what to write",
+    title: "Missing meta descriptions: when they matter",
     description:
       "Google writes its own snippet when a page has none. What the check reads, what it does not prove, and how to write a description that earns the click when Google does use it.",
     summary:
