@@ -80,6 +80,11 @@ export default function ChecksPage() {
             Want the same list as a working checklist, with the fix written next to each check?{" "}
             <Link href="/website-audit-checklist">Open the {CATALOG.length}-point checklist</Link>.
           </p>
+          <p>
+            Wondering how this compares to a desktop crawler?{" "}
+            <Link href="/krillo-vs-screaming-frog">Krillo against Screaming Frog</Link>, including what Krillo does
+            not do.
+          </p>
           <div className="r-end-actions">
             <Link className="btn" href="/#audit">Run an audit</Link>
             <Link className="btn ghost" href="/sample">Read the sample report</Link>
