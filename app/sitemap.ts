@@ -22,6 +22,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: "daily" | "week
   { path: "/check/missing-meta-description", priority: 0.7, changeFrequency: "monthly" },
   { path: "/check/llms-txt", priority: 0.7, changeFrequency: "monthly" },
   { path: "/check/slow-lcp", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/krillo-vs-screaming-frog", priority: 0.7, changeFrequency: "monthly" },
   { path: "/sample", priority: 0.7, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.7, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.5, changeFrequency: "monthly" },
