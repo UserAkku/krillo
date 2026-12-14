@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CATALOG, ENGINE_VERSION } from "@/lib/engine/catalog";
 import { MIN_MEASURED, PILLARS, PILLAR_NAME } from "@/lib/engine/pillar";
 import { openGraphFor } from "@/lib/site";
+import { CHECK_PAGE_BY_CHECK_ID } from "@/lib/content/check-pages";
 
 export const metadata: Metadata = {
   title: "Every check Krillo runs",
@@ -59,6 +60,11 @@ export default function ChecksPage() {
                       <div><dt>Proves</dt><dd>{c.proves}</dd></div>
                       <div><dt>Does not prove</dt><dd>{c.doesNotProve}</dd></div>
                     </dl>
+                    {CHECK_PAGE_BY_CHECK_ID[c.id] ? (
+                      <p className="r-cat-id">
+                        <a href={`/check/${CHECK_PAGE_BY_CHECK_ID[c.id]}`}>The full page on this check</a>
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ol>
