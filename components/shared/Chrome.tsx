@@ -27,6 +27,7 @@ export function ChromeFooter() {
         <Link href="/sample">Sample report</Link>
         <Link href="/docs">Docs</Link>
         <Link href="/how-to-audit-a-website">How to audit</Link>
+        <Link href="/krillo-vs-screaming-frog">Compare</Link>
         <Link href="/website-audit-for-small-business">Small business</Link>
         <Link href="/website-audit-for-freelancers-and-agencies">Freelancers</Link>
         <Link href="/contact">Contact</Link>
