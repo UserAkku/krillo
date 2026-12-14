@@ -135,7 +135,11 @@ export default function ChecklistPage() {
           <p>
             New to this? <Link href="/how-to-audit-a-website">How to audit a website</Link> walks the same
             ground in five passes. The same list without the fixes is on{" "}
-            <Link href="/checks">the catalogue page</Link>. Or run it on a site and read the evidence yourself.
+            <Link href="/checks">the catalogue page</Link>. If you are auditing on behalf of a client,{" "}
+            <Link href="/website-audit-for-freelancers-and-agencies">the freelancer page</Link> is about the
+            handover; if it is your own site,{" "}
+            <Link href="/website-audit-for-small-business">the small business page</Link> is the short version.
+            Or run it on a site and read the evidence yourself.
           </p>
           <div className="r-end-actions">
             <Link className="btn" href="/#audit">Run an audit</Link>
