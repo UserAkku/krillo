@@ -15,6 +15,8 @@ const ROUTES: { path: string; priority: number; changeFrequency: "daily" | "week
   { path: "/ai-visibility", priority: 0.8, changeFrequency: "monthly" },
   { path: "/how-to-audit-a-website", priority: 0.9, changeFrequency: "monthly" },
   { path: "/website-audit-report-example", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/website-audit-for-small-business", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/website-audit-for-freelancers-and-agencies", priority: 0.8, changeFrequency: "monthly" },
   { path: "/sample", priority: 0.7, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.7, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.5, changeFrequency: "monthly" },
