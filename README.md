@@ -1,108 +1,93 @@
-# Krillo 🔍
+# Krillo
 
-Krillo is a web application designed to perform comprehensive Website SEO and Auditing, generating detailed insights using the Google Generative AI (Gemini). It features user authentication, a dashboard to manage audits, real-time website scraping using Puppeteer, and PDF report generation.
+Krillo audits a website for AI visibility, search, speed and trust, and shows the response behind every finding. 53 checks, one scan in under a minute, and a re-check on the same URL so a fix can be proven rather than assumed.
 
-## 🌟 Key Features
+Live: **https://www.krillo.tech**
 
-- **Website Auditing**: Perform in-depth SEO, accessibility, and performance audits.
-- **AI-Powered Insights**: Integrates `@google/generative-ai` to generate actionable recommendations based on website audits.
-- **Web Scraping**: Built-in website fetching and parsing utilizing `puppeteer` and `node-html-parser`.
-- **User Authentication**: Secure signup and login workflows utilizing NextAuth v5 (Beta) and `bcryptjs` with Prisma Adapaters.
-- **PDF Generation**: Export robust audit reports to PDF using `@react-pdf/renderer`.
-- **Modern Dashboard**: Manage previous website audits comfortably in an authenticated dashboard area.
-- **Form Management & Validation**: Type-safe forms built with `react-hook-form` and `zod`.
-- **Dark Mode Support**: Themed with `next-themes` and styled beautifully using Tailwind CSS and Radix UI primitives.
+- [Every check it runs](https://www.krillo.tech/checks): what each check reads, what a pass proves, and what it does not prove.
+- [A real report](https://www.krillo.tech/sample): an unedited audit of nodejs.org.
+- [The checklist](https://www.krillo.tech/website-audit-checklist): the same 53 checks with the fix written next to each one.
+- [How to audit a website](https://www.krillo.tech/how-to-audit-a-website): the five-pass version, for doing it by hand.
 
-## 🛠️ Technology Stack
+## Why the evidence is the product
 
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
-- **UI Library**: [React 18](https://react.dev/)
-- **Styling**: Tailwind CSS, class-variance-authority, clsx, tailwind-merge
-- **Components**: [Radix UI](https://www.radix-ui.com/) (Accordion, Progress, Slot, Switch) + Lucide Icons
-- **Database & ORM**: [Prisma](https://www.prisma.io/)
-- **Authentication**: [NextAuth.js v5 Beta](https://authjs.dev/)
-- **AI Engine**: Google Gemini API (`@google/generative-ai`)
-- **Web Parsing/Scraping**: Puppeteer, node-html-parser
-- **PDF Generation**: @react-pdf/renderer
+Most audit tools hand you a score and a list. A score hides which check failed and how it was measured, and a list without the response behind it is an argument you cannot win with a developer.
 
-## 📁 Project Structure
+Krillo stores the response each finding came from: the status code, the headers, the byte count, the time it was read and the region that fetched it. Anyone holding the report can request the same URL and check the same thing. The same checks run again later, so "we fixed it" becomes something you can look at.
 
-```bash
-krillo/
-├── app/                  # Next.js App Router Next.js pages
-│   ├── (auth)/           # Authentication routes (login, register)
-│   ├── (dashboard)/      # Dashboard & history
-│   ├── api/              # API endpoints (Gemini, fetching, etc)
-│   ├── audit/            # Core auditing logic and UI
-│   ├── reset-password/   # Password reset flow
-│   └── ...
-├── components/           # Reusable UI React components
-├── lib/                  # Utility functions
-├── prisma/               # Prisma ORM schema and migrations
-├── public/               # Static assets
-└── types/                # TypeScript definitions
-```
+Two rules follow from that and are enforced in code:
 
-## 🚀 Getting Started
+- A check that could not get enough evidence records **not measured**. It is not a pass and not a failure.
+- The catalogue in `schema/check-catalog.json` is the single list of checks. The engine refuses to record a result for a check that is not in it, and the checklist page throws at build time if a check ships without a fix. The catalogue, the engine and the report cannot disagree about what was checked.
 
-### Prerequisites
+## How a scan works
 
-Make sure you have Node.js (v20+) and your preferred package manager (`npm`, `yarn`, or `pnpm`) installed.
+1. Fetch the pages the way a crawler does: a plain HTTP request, no browser, no JavaScript. That is what a search engine and an AI fetcher get.
+2. Read the responses: status, headers, HTML, and the assets the page pulls in.
+3. Run the checks in `lib/engine/checks/`, grouped by pillar: AI visibility, search, speed, trust.
+4. Store the evidence for each finding, then render the report.
+5. Re-scan the same URL on request and keep both reports, so a change is visible.
 
-### 1. Clone the repository
+Nothing here invents a number. There is no aggregate rating, no "SEO score out of 100", and no ranking forecast, because none of those can be evidenced from a response.
+
+## Stack
+
+- Next.js 14 (App Router), React 18, TypeScript
+- Prisma with Postgres
+- Auth.js (NextAuth v5) with a Google provider and an email code flow
+- Google PageSpeed Insights for the speed checks, when a key is present
+- Dodo Payments for the paid plans
+- Tailwind CSS and Radix primitives for the UI
+
+## Run it locally
 
 ```bash
-git clone git@github.com:UserAkku/krillo.git
+git clone https://github.com/UserAkku/krillo.git
 cd krillo
-```
-
-### 2. Install dependencies
-
-```bash
 npm install
-# or
-yarn install
-```
-
-### 3. Setup Environment Variables
-
-Copy the `.env.example` file to `.env` in the root of the project and update the variables (Database URL, NextAuth secrets, Google Gemini API Key):
-
-```bash
-cp .env.example .env
-```
-
-```env
-DATABASE_URL="your_database_connection_string"
-AUTH_SECRET="your_nextauth_secret"
-GOOGLE_GEMINI_API_KEY="your_api_key_here"
-```
-
-### 4. Setup the Database
-
-Generate the Prisma client and push the schema to your database. Note: A `postinstall` script automatically runs `prisma generate`, but pushing the schema is necessary for the first run:
-
-```bash
+cp .env.example .env   # fill in DATABASE_URL and AUTH_SECRET at minimum
+npx prisma generate
 npx prisma db push
-```
-
-### 5. Run the Development Server
-
-Start the Next.js development server:
-
-```bash
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
+Open http://localhost:3000.
 
-## 📦 Build for Production
+### Environment
 
-To create an optimized production build:
+Only two variables are needed for a local scan: `DATABASE_URL` and `AUTH_SECRET` (plus `NEXTAUTH_URL` for auth redirects). The rest are optional and each one turns a feature on:
+
+| Variable | What it does |
+| --- | --- |
+| `PAGESPEED_API_KEY` | Runs the speed checks against Google PageSpeed Insights. Without it those checks record not measured. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Sign in with Google. |
+| `BREVO_*` | Email codes and report emails. |
+| `DODO_PAYMENTS_*` | Paid plans and webhooks. The audit itself does not need them. |
+| `CRON_SECRET` | Protects the scheduled re-scan endpoint. |
+| `NEXT_PUBLIC_SITE_URL` | The canonical host used in canonicals, the sitemap and structured data. Defaults to https://www.krillo.tech. |
+
+## Tests
 
 ```bash
-npm run build
-npm start
+npm test          # engine, report and page tests
+npx tsc --noEmit  # types
+npm run build     # production build
 ```
+
+The tests cover the engine's behaviour on recorded responses rather than live sites, so they run offline.
+
+## Repository layout
+
+```
+app/                routes: landing, /checks, /check/<slug>, content pages, /audit/<id>, dashboard, billing
+components/         report, landing, dashboard and shared chrome
+lib/engine/         catalogue, checks, evidence, business layer, PageSpeed, sample report
+lib/report/         loading a stored report, measurement summaries, verdicts
+schema/             check-catalog.json, the single source of truth for what is checked
+prisma/             schema and migrations
+tests/              engine, report and page tests
+```
+
+## Licence and contact
+
+The repository is public so the checks can be read and argued with. For anything else: akhileshkumaroffical@gmail.com.
