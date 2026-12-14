@@ -804,6 +804,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 /* Prose in a full-width band stays readable instead of running the page width. */
 .r-band .wrap>p{max-width:68ch}
+.r-band .wrap>p+p{margin-top:14px}
 
 /* Business layer: quoted facts, labelled inferences, and the gaps. */
 .r-biz { display: grid; gap: 18px; margin-top: 8px; }
